@@ -1,0 +1,129 @@
+--- tools/baseline/original-prototype.html	2026-12-14 20:42:34.511794594 +0000
++++ public/index.html	2026-12-14 20:42:34.551537563 +0000
+@@ -40,6 +40,7 @@
+ const sc=sun.shadow.camera;sc.left=sc.bottom=-45;sc.right=sc.top=45;sc.near=1;sc.far=200;scene.add(sun,sun.target);
+ 
+ // ---------- noise & terrain ----------
++/*AYE-S0:PURE-BEGIN terrain math below has no THREE/DOM dependency; the Stage 1 server will extract it*/
+ const W=360,N=150,C=W/N,Q=.75,GY=.75,SET={x:0,z:-10};
+ let sd=7;const rnd=()=>(sd=sd*16807%2147483647)/2147483647;
+ const hash=(i,j)=>{const n=Math.sin(i*127.1+j*311.7)*43758.5453;return n-Math.floor(n)};
+@@ -60,6 +61,7 @@
+ function gh(x,z){const u=(x+W/2)/C,v=(z+W/2)/C,i=cl(Math.floor(u),0,N-1),j=cl(Math.floor(v),0,N-1),fx=cl(u-i,0,1),fz=cl(v-j,0,1),k=j*(N+1)+i;
+  return GH[k]*(1-fx)*(1-fz)+GH[k+1]*fx*(1-fz)+GH[k+N+1]*(1-fx)*fz+GH[k+N+2]*fx*fz}
+ const d0=(x,z)=>Math.hypot(x-SET.x,z-SET.z),onRoad=(x,z)=>Math.abs(z-roadZ(x))<4||(z>0&&z<125&&Math.abs(x-roadB(z))<4)||(z<-36&&z>-115&&Math.abs(x-roadN(z))<4)||(z<-30&&z>-112&&Math.abs(x-roadK(z))<4);
++/*AYE-S0:PURE-END*/
+ 
+ let g=new THREE.PlaneGeometry(W,W,N,N);g.rotateX(-Math.PI/2);
+ {const p=g.attributes.position;for(let k=0;k<p.count;k++)p.setY(k,GH[k]);}
+@@ -97,12 +99,14 @@
+ const _lm={},lam=c=>_lm[c]||(_lm[c]=(m=>{if(_wa[c])windify(m,_wa[c]);return m})(new THREE.MeshLambertMaterial({color:c}))),cc=new THREE.Color();
+ function scatter(n,t){const o=[];let k=0;while(o.length<n&&k++<n*40){const x=(rnd()-.5)*(W-30),z=(rnd()-.5)*(W-30),y=gh(x,z);if(t(x,z,y))o.push([x,y,z])}return o}
+ const TS=90,INS=[];
+-function inst(geo,mat,items,fn,sh){const o=new THREE.Object3D(),T={};
++/*AYE-S0*/const SLOTS=new Map();/* items array -> one record per inst() call: {mo:mesh per item, sl:slot per item, xz:placed x,z}; grass excluded */
++function inst(geo,mat,items,fn,sh){const o=new THREE.Object3D(),T={};/*AYE-S0*/const RC=!(geo.userData&&geo.userData.g),PT=RC?{mo:new Array(items.length),sl:new Int32Array(items.length).fill(-1),xz:new Float64Array(items.length*2)}:null;
+  items.forEach((it,i)=>{const k=Math.floor((it[0]+W/2)/TS)+','+Math.floor((it[2]+W/2)/TS);(T[k]=T[k]||[]).push(i)});
+  for(const k in T){const ix=T[k],g=geo.clone(),m=new THREE.InstancedMesh(g,mat,ix.length);let cur=0;const px={setColorAt:(_,c)=>m.setColorAt(cur,c)},bb=new THREE.Box3();
+-  ix.forEach((i,l)=>{cur=l;o.rotation.set(0,0,0);o.scale.set(1,1,1);fn(o,items[i],i,px);o.updateMatrix();m.setMatrixAt(l,o.matrix);bb.expandByPoint(o.position)});
++  ix.forEach((i,l)=>{cur=l;o.rotation.set(0,0,0);o.scale.set(1,1,1);fn(o,items[i],i,px);o.updateMatrix();m.setMatrixAt(l,o.matrix);bb.expandByPoint(o.position);/*AYE-S0*/if(RC){PT.mo[i]=m;PT.sl[i]=l;PT.xz[i*2]=o.position.x;PT.xz[i*2+1]=o.position.z}});
+   bb.expandByScalar(14);g.boundingSphere=new THREE.Sphere();bb.getBoundingSphere(g.boundingSphere);
+   m.castShadow=sh;scene.add(m);INS.push({m,n:ix.length,g:geo.userData&&geo.userData.g,c:g.boundingSphere.center,r:g.boundingSphere.radius})}
++ /*AYE-S0*/if(RC)(SLOTS.get(items)||SLOTS.set(items,[]).get(items)).push(PT);
+  return{instanceColor:{}}}
+ const bg=(w,h,d)=>new THREE.BoxGeometry(w,h,d).translate(0,h/2,0);
+ const AB=[],TR=[],PL=[];
+@@ -245,9 +249,11 @@
+ // ---------- characters ----------
+ function limb(p,w,h,d,c,x,y){const q=new THREE.Group();q.position.set(x,y,0);const m=new THREE.Mesh(bgc(w,h,d),lam(c));m.position.y=-h/2;m.castShadow=true;q.add(m);p.add(q);return q}
+ function part(p,w,h,d,c,x,y,z){const m=new THREE.Mesh(bgc(w,h,d),lam(c));m.position.set(x,y,z);m.castShadow=true;p.add(m);return m}
+-const me=new THREE.Group();
+-const legs=[limb(me,.28,.8,.3,0xe8dcc0,-.18,.8),limb(me,.28,.8,.3,0xe8dcc0,.18,.8)],arms=[limb(me,.22,.75,.25,0x6b3f26,-.5,1.6),limb(me,.22,.75,.25,0x6b3f26,.5,1.6)];
+-part(me,.75,.8,.38,0x2d4a9b,0,1.2,0);part(me,.42,.42,.42,0x6b3f26,0,1.85,0);part(me,.46,.16,.46,0xb03a2e,0,2.1,0);scene.add(me);
++/*AYE-S0*/const AV_DEF={leg:0xe8dcc0,arm:0x6b3f26,torso:0x2d4a9b,head:0x6b3f26,hat:0xb03a2e};
++function makeAvatar(o){o=Object.assign({},AV_DEF,o);const g=new THREE.Group();
++const legs=[limb(g,.28,.8,.3,o.leg,-.18,.8),limb(g,.28,.8,.3,o.leg,.18,.8)],arms=[limb(g,.22,.75,.25,o.arm,-.5,1.6),limb(g,.22,.75,.25,o.arm,.5,1.6)];
++part(g,.75,.8,.38,o.torso,0,1.2,0);part(g,.42,.42,.42,o.head,0,1.85,0);part(g,.46,.16,.46,o.hat,0,2.1,0);return{g,legs,arms}}
++const _av=makeAvatar(),me=_av.g,legs=_av.legs,arms=_av.arms;scene.add(me);
+ 
+ function beast(o){const gp=new THREE.Group(),L=[],E=[];
+  part(gp,o.bw,o.bh,o.bl,o.col,0,o.leg+o.bh/2,0);if(o.hump)part(gp,o.bw*.8,.6,o.bl*.3,o.col,0,o.leg+o.bh+.3,0);
+@@ -393,6 +399,7 @@
+  audioUpdate(dt,rr,l>.05&&P.on);skDome.position.copy(cam.position);skSun.position.copy(cam.position).addScaledVector(SL.clone().normalize(),330);skSun.lookAt(cam.position);skSun.visible=_sa>-.05;
+  skCl.material.color.setRGB(.25+.75*_dy,.25+.75*_dy,.25+.75*_dy).lerp(DUSK,_dk*.3);
+  for(let i=0;i<36;i++){const dx=((((hash(i,1)-.5)*520+t*3-P.x+260)%520)+520)%520-260,dz=((((hash(i,2)-.5)*520-P.z+260)%520)+520)%520-260;_co.position.set(P.x+dx,75+hash(i,3)*25,P.z+dz);_co.scale.set(16+hash(i,4)*26,4,10+hash(i,5)*14);_co.rotation.set(0,0,0);_co.updateMatrix();skCl.setMatrixAt(i,_co.matrix)}skCl.instanceMatrix.needsUpdate=true;
++ /*AYE-S0*/if(AYE.onFrame)try{AYE.onFrame(dt,t)}catch(e){AYE.onFrame=null;console.error('AYE.onFrame disabled:',e)}
+  ren.render(scene,cam)}
+ 
+ // ---------- audio (synthesized, positional) ----------
+@@ -429,5 +436,70 @@
+ ['pointerdown','keydown','touchend'].forEach(ev=>addEventListener(ev,()=>{initAudio();if(AU.c&&AU.c.state!=='running')AU.c.resume()},{passive:true}));
+ document.getElementById('bs').onclick=()=>{AU.mute=!AU.mute;if(AU.l)AU.l.setMasterVolume(AU.mute?0:1);document.getElementById('bs').textContent=AU.mute?'Mute':'Snd'};
+ document.getElementById('bq').onclick=()=>setQL((QL+1)%3);setQL((/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||navigator.maxTouchPoints>1)?1:2);
++/*AYE-S0:BRIDGE-BEGIN Stage 0 networking bridge. Inert offline: nothing in the game calls it except the single AYE.onFrame hook in tick(). Revert: delete this block and the other AYE-S0 lines (see stage0.diff).*/
++window.AYE=(()=>{
++const WORLD_VER='aye-world-1',PROTO=1,DAY_LEN=420/* must match tick(): _tod+dt/420 */,TOD0=_tod;
++const KINDS={acacia:trees,rock:rk,ifeTree:ft,ifeBush:bsh,ifeFlower:fl,palm:pm,reed:rd,dahCrop:cr2,benTree:bt2,benBush:bsh2,yam:yam,baobab:bao,millet:mil,kushRock:kr,kushCrop:kc};
++const ANCH={oyo:SET,ife:IT,dahomey:DT,benin:BT,songhai:ST,kush:KT};
++const ANI=B.map(b=>[b.t,b.g.position.x,b.g.position.z,b.ld?B.indexOf(b.ld):-1]);/* spawn snapshot, taken before the first frame */
++const AB0=AB.map(r=>r.slice()),TR0=TR.map(r=>r.slice()),PL0=PL.map(r=>r.slice());
++const q3=v=>Math.round(v*1000),r3=v=>q3(v)/1000;
++/* ---- world hash: two 32-bit lanes -> 16 hex chars; every float is quantised to 1/1000 first ---- */
++const hasher=()=>{let a=0x811c9dc5|0,b=0x9e3779b9|0;const f={i(v){v|=0;a=Math.imul(a^v,16777619);b=Math.imul(b^(v+0x7f4a7c15|0),0x85ebca6b);b^=b>>>13;return f},s(t){for(let k=0;k<t.length;k++)f.i(t.charCodeAt(k));return f.i(t.length)},x(){return(a>>>0).toString(16).padStart(8,'0')+(b>>>0).toString(16).padStart(8,'0')}};return f};
++const nodeXZ=(k,i)=>{const a=KINDS[k],ps=SLOTS.get(a);if(ps&&ps[0]&&ps[0].sl[i]>=0)return[ps[0].xz[i*2],ps[0].xz[i*2+1]];return[a[i][0],a[i][2]]};
++let cache=null;
++const compute=()=>{const S={},h=hasher;let t=h();
++ t.i(W).i(N).i(q3(Q)).i(q3(GY));for(let k=0;k<GH.length;k++)t.i(Math.round(GH[k]/Q));S.terrain=t.x();
++ t=h();t.i(gr.length);for(let k=0;k<gr.length;k++)t.i(q3(gr[k][0])).i(q3(gr[k][2]));S.grass=t.x();
++ t=h();t.i(AB0.length);AB0.forEach(r=>r.forEach(v=>t.i(q3(v))));t.i(TR0.length);TR0.forEach(r=>r.forEach(v=>t.i(q3(v))));t.i(PL0.length);PL0.forEach(r=>r.forEach(v=>t.i(q3(v))));S.collision=t.x();
++ t=h();t.i(ANI.length);ANI.forEach(a=>{t.s(a[0]).i(q3(a[1])).i(q3(a[2])).i(a[3])});S.animals=t.x();
++ t=h();t.i(q3(DAY_LEN)).i(q3(TOD0));for(const k in ANCH)t.s(k).i(q3(ANCH[k].x)).i(q3(ANCH[k].z));S.constants=t.x();
++ S.nodes={};for(const k in KINDS){const a=KINDS[k];t=h();t.s(k).i(a.length);for(let i=0;i<a.length;i++){const p=nodeXZ(k,i);t.i(q3(p[0])).i(q3(p[1]))}S.nodes[k]=t.x()}
++ t=h();t.s(WORLD_VER);['terrain','grass','collision','animals','constants'].forEach(k=>t.s(S[k]));for(const k in KINDS)t.s(S.nodes[k]);
++ return{hash:t.x(),sections:S}};
++const hashes=()=>cache||(cache=compute());
++const probe=()=>[Math.sin(12345.6789),Math.cos(7777.7),Math.hypot(123.456,654.321),Math.sin(4321.123)*43758.5453].map(v=>v.toPrecision(17));
++const report=()=>{const w=hashes(),n={};for(const k in KINDS)n[k]=KINDS[k].length;return{worldId:WORLD_VER+':'+w.hash,worldVer:WORLD_VER,hash:w.hash,sections:w.sections,counts:{nodes:n,animals:ANI.length,AB:AB0.length,TR:TR0.length,PL:PL0.length},probe:probe(),ua:navigator.userAgent}};
++const fmt=r=>['AYE world '+r.worldId,'sections:'].concat(Object.keys(r.sections).filter(k=>k!=='nodes').map(k=>' '+k+' '+r.sections[k]),Object.keys(r.sections.nodes).map(k=>' n.'+k+' '+r.sections.nodes[k]+' x'+r.counts.nodes[k]),['float probe:'].concat(r.probe.map(v=>' '+v)),[r.ua]).join('\n');
++/* ---- manifest (what the Stage 1 server will load) ---- */
++const rr=a=>a.map(r3);
++const manifest=()=>{const w=hashes(),nodes={},sp={},anchors={};
++ for(const k in KINDS){const a=KINDS[k],o=[];for(let i=0;i<a.length;i++){const p=nodeXZ(k,i);o.push(r3(p[0]),r3(p[1]))}nodes[k]=o}
++ for(const t in TY)sp[t]={sp:TY[t].sp,fl:TY[t].fl?1:0,herd:HERD[t]?1:0};
++ for(const k in ANCH)anchors[k]={x:ANCH[k].x,z:ANCH[k].z};
++ return{format:1,worldVer:WORLD_VER,hash:w.hash,sections:w.sections,constants:{W,N,C,Q,GY,dayLength:DAY_LEN,todStart:TOD0},anchors,species:sp,collision:{AB:AB0.map(rr),TR:TR0.map(rr),PL:PL0.map(rr)},animals:ANI.map(a=>[a[0],r3(a[1]),r3(a[2]),a[3]]),nodes}};
++const manifestJSON=()=>{const m=manifest(),L=['{'],ks=Object.keys(m);
++ ks.forEach((k,ix)=>{const v=m[k],end=ix<ks.length-1?',':'';
++  if(v&&typeof v==='object'&&!Array.isArray(v)){L.push(JSON.stringify(k)+':{');const sk=Object.keys(v);sk.forEach((s,j)=>L.push(' '+JSON.stringify(s)+':'+JSON.stringify(v[s])+(j<sk.length-1?',':'')));L.push('}'+end)}
++  else L.push(JSON.stringify(k)+':'+JSON.stringify(v)+end)});
++ L.push('}');return L.join('\n')+'\n'};
++const exportManifest=()=>{const b=new Blob([manifestJSON()],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='aye-world-manifest-'+hashes().hash+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)};
++/* ---- node (vegetation/resource) instance control: hide = scale 0, show = restore exact matrix ---- */
++const Z=[0,1,2,4,5,6,8,9,10],STASH=new Map(),HID=new Set();
++const setVisible=(k,i,v)=>{const ps=SLOTS.get(KINDS[k]);if(!ps||!(i>=0&&i<KINDS[k].length))return false;const id=k+':'+i;if(!!v!==HID.has(id))return true;
++ ps.forEach((p,j)=>{const m=p.mo[i],l=p.sl[i];if(!m||l<0)return;const a=m.instanceMatrix.array,o=l*16,key=id+':'+j;
++  if(v){const s=STASH.get(key);if(s){a.set(s,o);STASH.delete(key)}}else{STASH.set(key,a.slice(o,o+16));for(let e=0;e<Z.length;e++)a[o+Z[e]]=0}
++  m.instanceMatrix.needsUpdate=true});
++ if(v)HID.delete(id);else HID.add(id);return true};
++const nodes={kinds:()=>Object.keys(KINDS),count:k=>KINDS[k].length,id:(k,i)=>k+':'+i,parse:s=>{const c=s.lastIndexOf(':');return{kind:s.slice(0,c),index:+s.slice(c+1)}},
++ pos:(k,i)=>{const p=nodeXZ(k,i);return{x:p[0],y:gh(p[0],p[1]),z:p[1]}},setVisible,isVisible:(k,i)=>!HID.has(k+':'+i),hiddenCount:()=>HID.size,
++ showAll:()=>{[...HID].forEach(id=>{const c=id.lastIndexOf(':');setVisible(id.slice(0,c),+id.slice(c+1),true)})}};
++/* ---- avatars ---- */
++const avatar={make:makeAvatar,defaults:Object.assign({},AV_DEF),add:av=>{scene.add(av.g);return av},remove:av=>{scene.remove(av.g)},
++ pose:(av,ph,moving)=>{const s=moving?Math.sin(ph)*.7:0;av.legs[0].rotation.x=s;av.legs[1].rotation.x=-s;av.arms[0].rotation.x=-s;av.arms[1].rotation.x=s}};
++/* ---- on-screen diagnostics, only when the URL has ?aye=hash or ?aye=export ---- */
++let box=null;
++const show=withBtn=>{if(box)return box;box=document.createElement('div');box.style.cssText='position:fixed;left:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);z-index:50;background:rgba(0,0,0,.8);color:#cfe;padding:8px 10px;border-radius:8px;font:10px/1.35 ui-monospace,Menlo,monospace;max-width:94vw;max-height:60vh;overflow:auto;user-select:text;-webkit-user-select:text;white-space:pre-wrap;word-break:break-all';
++ const r=report();box.textContent=fmt(r);console.log('[AYE]',r.worldId,r.sections);
++ if(withBtn){const b=document.createElement('button');b.textContent='Download manifest';b.style.cssText='display:block;margin-top:6px;height:36px;border-radius:8px';b.onclick=exportManifest;box.appendChild(b)}
++ document.body.appendChild(box);return box};
++const hide=()=>{if(box){box.remove();box=null}};
++const api={version:{stage:0,proto:PROTO,world:WORLD_VER},onFrame:null,player:P,animals:B,scene,camera:cam,localAvatar:_av,
++ terrain:{W,N,C,Q,GY,anchors:ANCH,gh,ground,blocked,onRoad,regionOf:kOf},
++ time:{dayLength:DAY_LEN,get:()=>_tod,set:v=>{_tod=((v%1)+1)%1}},view:{third:()=>third,dist:()=>dist},
++ avatar,nodes,world:{hash:()=>hashes().hash,id:()=>WORLD_VER+':'+hashes().hash,report,manifest,manifestJSON,exportManifest},debug:{show,hide}};
++try{const qa=new URLSearchParams(location.search).get('aye');if(qa==='hash')show(false);else if(qa==='export')show(true)}catch(e){console.warn('AYE debug',e)}
++return api})();
++/*AYE-S0:BRIDGE-END*/
+ tick();
+ </script></body></html>
