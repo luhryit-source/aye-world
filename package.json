@@ -1,0 +1,21 @@
+{
+  "name": "aye-server",
+  "version": "0.1.0",
+  "private": true,
+  "description": "AYÉ multiplayer server skeleton (Stage 1): hosting, guest sessions, time sync, world check",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node tools/stage-public.mjs",
+    "start": "node server/index.mjs",
+    "pretest": "node tools/stage-public.mjs",
+    "test": "node --test --test-timeout=30000 tests/*.test.mjs",
+    "verify:stage0": "node verify-stage0.mjs index.html original-prototype.html",
+    "loadtest": "node tools/loadtest.mjs"
+  },
+  "dependencies": {
+    "ws": "8.18.3"
+  }
+}
