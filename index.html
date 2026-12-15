@@ -160,10 +160,6 @@ function flushB(){for(const c in BQ){const P=[],N=[];BQ[c].forEach(([g,m])=>{con
  const m=new THREE.Mesh(G,lam(+c));m.castShadow=m.receiveShadow=true;scene.add(m)}}
 function hut(x,z,y,s=1){box(x,z,4.4*s,4.4*s,3,y-.5,0xb5784a);box(x,z+2.25*s,1*s,.2,1.7*s,y,0x2a1a10,false);roof(x,z,6.2*s,6.2*s,y+2.5,2.6*s,0x8a6a2f)}
 const Y=GY,MUD=0xb0714a;
-box(0,-14,22,16,1,Y,0xd9b98a,false);PL.push([-11,11,-22,-6,Y+1]);
-box(0,-16,16,8,5,Y+1,0xc9915c);box(0,-11.9,3,.2,3.5,Y+1,0x2a1a10,false);roof(0,-16,19,11,Y+6,4,0x7a5a2a);
-for(let x=-8;x<=8;x+=3.2)box(x,-8,.9,.9,5,Y+1,0xe0c9a0);
-box(0,-8,19,3.5,.5,Y+6,0xa8703f,false);
 /*AYE-P2:BEGIN Oyo settlement layout: rampart, four gates, street network, courts and zone plots (greybox). Replaces the Phase 0 compound walls and huts. Uses no rnd() of its own.*/
 const CAP=0x8c5a38,STR=0xd0b078,RES=0xbf9a68,MKT=0xcfa760,RSV=0xc4a26a,TWR=0xc58a58,LT=0xe0c9a0,WOOD=0x5a3a22,WH=4.4;
 {/* rampart: 72-sided polygon, rotated visual slabs; collision is a chain of small axis-aligned squares along it */
@@ -185,7 +181,7 @@ pad(-13,13,-30,-5,0xd9b98a,.05);pad(14,25.5,-17,.5,MKT,.05);pad(15,21,-28,-18,RE
 pad(-17,-5,8.5,14,0xa8703f,.05);pad(8,18,7.5,13,0x9a6a45,.05);pad(-20,-14.5,-30,-24,LT,.05);
 strip([[OY.cx,OY.cz+OY.b],[0,-5]],6,STR,.09);strip([[-_gx-1.5,_gz],[_gx+1.5,_gz]],5,STR,.09);strip([[0,OY.cz-OY.b],[0,-31]],4,STR,.09);
 {const r=[];for(let k=0;k<=48;k++)r.push(ept(k/48*Math.PI*2,4.8));strip(r,2.4,STR,.09)}
-strip([[13,_gz],[13,-28]],3,STR,.09);strip([[-13.5,_gz],[-13.5,-29]],3,STR,.09);strip([[-13.5,-27],[-17,-27]],2.5,STR,.09);strip([[13,-25],[18.5,-25]],2.5,STR,.09);
+strip([[13.8,_gz],[13.8,-28]],2.6,STR,.09);strip([[-14.3,_gz],[-14.3,-29]],2.6,STR,.09);strip([[-14.3,-27],[-17,-27]],2.5,STR,.09);strip([[13.8,-25],[18.5,-25]],2.5,STR,.09);
 strip([[-12,_gz],[-12,8.5]],3,STR,.09);strip([[12,_gz],[12,7.5]],3,STR,.09);strip([[8,_gz],[8,14]],2.5,STR,.09);
 pad(-9,9,-6,.5,LT,.13);pad(-5.5,5.5,_gz-5.5,_gz+5.5,LT,.13);rbox(0,_gz,11,11,.13,Y,LT,Math.PI/4);pad(16,24,-15.5,-1,0xd9b98a,.13);
 box(0,_gz,1.4,1.4,3.6,Y,TWR);box(0,_gz,1.9,1.9,.4,Y+3.6,LT,false);/* plaza pillar: the one solid in the middle of the crossing */
@@ -195,6 +191,40 @@ for(let i=0;i<16;i++){const a=i/16*6.283+.2,r=38+rnd()*8,x=SET.x+Math.cos(a)*r,z
 /* no grass inside the rampart: zero those blade instances (positions in the world hash are untouched) */
 INS.forEach(e=>{if(!e.g)return;const A=e.m.instanceMatrix.array;let ch=0;for(let l=0;l<e.n;l++){const o=l*16;if(inOval(A[o+12],A[o+14],2.5)){for(const q of [0,1,2,4,5,6,8,9,10])A[o+q]=0;ch=1}}if(ch)e.m.instanceMatrix.needsUpdate=true});
 /*AYE-P2:END*/
+/*AYE-P3:BEGIN Royal compound (Aafin) and central market. Replaces the Phase 0 palace block. Uses no rnd().*/
+const GOLD=0xc9a227,DARK=0x2a1a10,HALL=0xc9915c,THATCH=0x7a5a2a,DAIS=0x7a4a36,BNR=[0xc0392b,0xe3b341,0x2f6fb0,0x3a8a4a],WT=3.6;
+/* compound wall: x +-11.8, z -30 to -6; main gate south (5.2 clear), rear gate north (5 clear) */
+box(-7.6,-6,10,1.2,WT,Y,MUD);box(7.6,-6,10,1.2,WT,Y,MUD);box(-11.8,-18,1.2,24.6,WT,Y,MUD);box(11.8,-18,1.2,24.6,WT,Y,MUD);box(-7.45,-30,9.9,1.2,WT,Y,MUD);box(7.45,-30,9.9,1.2,WT,Y,MUD);
+[[-11.8,-6],[11.8,-6],[-11.8,-30],[11.8,-30]].forEach(([x,z])=>{box(x,z,2.8,2.8,5.6,Y,TWR);box(x,z,3,3,.4,Y+3.6,LT,false);roof(x,z,4.2,4.2,Y+5.6,2.2,THATCH)});
+[-1,1].forEach(s=>{box(s*3.4,-6,1.6,2,5.4,Y,TWR);box(s*3.4,-6,1.9,2.3,.35,Y+4.2,LT,false);roof(s*3.4,-6,2.8,3,Y+5.4,1.9,THATCH);box(s*3.2,-30,1.4,1.8,4.8,Y,TWR);roof(s*3.2,-30,2.4,2.6,Y+4.8,1.7,THATCH)});
+box(0,-6,5.6,1.4,.7,Y+4.4,WOOD,false);box(0,-6,5.8,1.6,.3,Y+5.1,GOLD,false);box(0,-30,5,1.4,.6,Y+4,WOOD,false);
+/* entrance courtyard, ceremonial way, standards */
+pad(-11,11,-14,-6.7,LT,.13);strip([[0,-6],[0,-15]],3,0xa8703f,.16);pad(-7,7,-22.5,-15.5,LT,.13);pad(-11,11,-29.4,-23.2,0xd9b98a,.13);
+[[-6,-9.5,0],[6,-9.5,2]].forEach(([x,z,c])=>{box(x,z,.4,.4,5.2,Y,WOOD);box(x+.55,z,1.1,.06,1.6,Y+3.4,BNR[c],false);box(x,z,.7,.7,.3,Y,LT,false)});
+/* reception pavilions flanking the courtyard */
+[-1,1].forEach(s=>{const x=s*10,fx=x-s*1.44;box(x,-10.5,2.8,7,3.8,Y,HALL);box(x,-10.5,3,7.2,.35,Y+3.2,LT,false);roof(x,-10.5,4.4,8.6,Y+3.8,2.4,THATCH);
+ box(fx,-10.5,.14,1.6,2.4,Y,DARK,false);box(fx,-8.3,.14,.9,.9,Y+2,DARK,false);box(fx,-12.7,.14,.9,.9,Y+2,DARK,false)});
+/* throne hall: walls on all sides, open doorways front and back so the interior is walkable (future interiors / NPCs) */
+box(-4.75,-22.5,6.5,1,6,Y,HALL);box(4.75,-22.5,6.5,1,6,Y,HALL);box(-7.5,-19,1,8,6,Y,HALL);box(7.5,-19,1,8,6,Y,HALL);box(-5.25,-15.5,5.5,1,6,Y,HALL);box(5.25,-15.5,5.5,1,6,Y,HALL);
+[-1,1].forEach(s=>box(s*2.7,-15,.6,.6,4.2,Y,WOOD,false));box(0,-15,6,.7,.7,Y+4.2,WOOD,false);box(0,-15,6.4,.75,.25,Y+4.9,GOLD,false);
+[-6.5,-4,4,6.5].forEach(x=>box(x,-14.94,.9,.12,1.1,Y+2.6,DARK,false));
+box(0,-21.4,6,2,.5,Y,DAIS,false);box(0,-21.8,1.4,.8,1.4,Y+.5,GOLD,false);
+[-8,-5.5,-3,3,5.5,8].forEach(x=>{box(x,-13.6,.9,.9,5.2,Y,0xe0c9a0);box(x,-13.6,1.3,1.3,.4,Y+5.2,WOOD,false);box(x,-13.6,1.3,1.3,.3,Y,LT,false)});
+box(0,-13.6,17.6,1.4,.5,Y+5.6,WOOD,false);box(0,-13.7,18.4,2.6,.35,Y+6.1,THATCH,false);
+roof(0,-19,19.6,10.6,Y+6,2.6,THATCH);box(0,-19,7,5,2.6,Y+7.6,HALL,false);[-2,0,2].forEach(x=>box(x,-16.47,1,.1,1,Y+8.2,DARK,false));roof(0,-19,8.6,6.6,Y+10.2,3.4,THATCH);box(0,-19,.5,.5,1.4,Y+13.4,GOLD,false);
+/* rear quarters: two dwellings and a treasury tower, with passages between them */
+[-6.6,6.6].forEach(x=>{box(x,-26.7,4.6,3.8,3.6,Y,HALL);roof(x,-26.7,6,5,Y+3.6,2.4,THATCH);box(x,-24.78,1.1,.14,2.1,Y,DARK,false)});
+box(0,-26,3,2.6,6.6,Y,TWR);box(0,-26,3.2,2.8,.4,Y+4.4,LT,false);roof(0,-26,4,3.6,Y+6.6,3.6,THATCH);box(0,-26,.5,.5,1.2,Y+10.2,GOLD,false);
+/* market: stalls round an open trading court, two storehouses, a central standard. Stall frame: u along the row, v outward. */
+const stall=(x0,z0,dir,c)=>{const P=(u,v)=>dir==='E'?[x0+v,z0+u]:dir==='W'?[x0-v,z0+u]:[x0+u,z0+v],B=(u,v,su,sv,h,y,col,k)=>{const p=P(u,v);box(p[0],p[1],dir==='S'?su:sv,dir==='S'?sv:su,h,y,col,k)};
+ B(0,-.9,2.8,.15,2.4,Y,WOOD,false);B(0,0,2.4,.9,1,Y,HALL,true);B(0,.3,2.8,2.6,.2,Y+2.6,c,false);B(-1.3,1.4,.18,.18,2.6,Y,WOOD,false);B(1.3,1.4,.18,.18,2.6,Y,WOOD,false);B(-.6,0,.5,.5,.4,Y+1,BNR[(c+1)%4],false);B(.6,0,.5,.5,.4,Y+1,0xe0c9a0,false)};
+const MK=[];[-11.5,-8.5,-2.5].forEach((z,i)=>{stall(16.9,z,'E',BNR[i%4]);stall(23.6,z,'W',BNR[(i+2)%4]);MK.push([16.9,z],[23.6,z])});stall(20.5,-15.2,'S',BNR[1]);MK.push([20.5,-15.2]);
+[16.8,23.8].forEach(x=>{box(x,-15.7,3,2.2,3,Y,HALL);box(x,-15.7,3.2,2.4,.3,Y+2.6,LT,false);roof(x,-15.7,4.2,3.4,Y+3,2,THATCH);box(x,-14.58,1,.14,2,Y,DARK,false)});
+box(20.5,-7.5,.4,.4,6,Y,WOOD);box(21.05,-7.5,1.1,.06,1.6,Y+4,BNR[0],false);box(20.5,-7.5,1.2,1.2,.25,Y,LT,false);
+strip([[20,_gz],[20,-1]],4,STR,.09);strip([[13.8,-5.5],[16,-5.5]],3,STR,.09);
+/* anchor points for future merchant NPCs / player businesses (not in the world hash) */
+const OYO_SLOTS={market:MK.map(p=>({x:p[0],z:p[1]})),throne:{x:0,z:-21},gate:{x:0,z:-6}};
+/*AYE-P3:END*/
 
 // ---------- IFE: forest, undergrowth, town ----------
 const lush=(x,z,y)=>IW(x,z)>.3&&y>-1.5&&y<8&&!onRoad(x,z)&&Math.abs(x-xs(z))>4&&Math.hypot(x-IT.x,z-IT.z)>20;
@@ -481,7 +511,7 @@ document.getElementById('bs').onclick=()=>{AU.mute=!AU.mute;if(AU.l)AU.l.setMast
 document.getElementById('bq').onclick=()=>setQL((QL+1)%3);setQL((/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||navigator.maxTouchPoints>1)?1:2);
 /*AYE-S0:BRIDGE-BEGIN Stage 0 networking bridge. Inert offline: nothing in the game calls it except the single AYE.onFrame hook in tick(). Revert: delete this block and the other AYE-S0 lines (see stage0.diff).*/
 window.AYE=(()=>{
-const WORLD_VER='aye-world-2',PROTO=1,DAY_LEN=420/* must match tick(): _tod+dt/420 */,TOD0=_tod;
+const WORLD_VER='aye-world-3',PROTO=1,DAY_LEN=420/* must match tick(): _tod+dt/420 */,TOD0=_tod;
 const KINDS={acacia:trees,rock:rk,ifeTree:ft,ifeBush:bsh,ifeFlower:fl,palm:pm,reed:rd,dahCrop:cr2,benTree:bt2,benBush:bsh2,yam:yam,baobab:bao,millet:mil,kushRock:kr,kushCrop:kc};
 const ANCH={oyo:SET,ife:IT,dahomey:DT,benin:BT,songhai:ST,kush:KT};
 const ANI=B.map(b=>[b.t,b.g.position.x,b.g.position.z,b.ld?B.indexOf(b.ld):-1]);/* spawn snapshot, taken before the first frame */
