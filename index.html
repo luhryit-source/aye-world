@@ -643,6 +643,14 @@ const birds=[];for(let i=0;i<16;i++){const q=new THREE.Group();part(q,.3,.2,.5,i
 // ---------- input ----------
 const P={x:4,z:32,y:gh(4,32),vy:0,on:0,yaw:0,pitch:.28,face:0,ph:0};
 let third=true,dist=7;const keys={};
+/* camera rig state: smoothed *view* of the unchanged player state (P is never modified by it) */
+const CM={init:0,yaw:0,pitch:0,ay:0,dz:7,lim:7,tl:7,v:1,ld:0,lv:0,ba:0,sk:0,ak:0,la:0,ar:0,ln:0,px:0,pz:0},
+ RM=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches),TCH=!!(window.matchMedia&&matchMedia('(pointer:coarse)').matches);
+/* camera obstruction test: terrain, building footprints (with margin, roofs can be looked over) and tree trunks; uses the existing collision grid */
+function camHit(x,y,z){if(!GR)bgrid();if(y<ground(x,z)+.45)return 1;const c=GR[cl(Math.floor((z+W/2)/GC),0,GN-1)*GN+cl(Math.floor((x+W/2)/GC),0,GN-1)];
+ for(const a of c.a)if(x>a[0]-.4&&x<a[1]+.4&&z>a[2]-.4&&z<a[3]+.4&&y<a[4]+.25)return 1;
+ for(const t of c.t)if((x-t[0])**2+(z-t[1])**2<(t[2]+.3)**2&&y<gh(t[0],t[1])+4)return 1;return 0}
+function camLand(v){if(RM)return;CM.lv+=cl(v*.2,-2.2,0)*(third?.6:1)}
 const bv=()=>{third=!third};
 addEventListener('keydown',e=>{keys[e.code]=1;if(e.code==='KeyV')bv()});addEventListener('keyup',e=>keys[e.code]=0);
 document.getElementById('bv').onclick=bv;let at=0;document.getElementById('bt').onclick=()=>{at=(at+1)%6;P.x=[4,IT.x+4,DT.x+3,BT.x,ST.x,KT.x][at];P.z=[32,IT.z+26,DT.z+28,BT.z+36,ST.z+36,KT.z+36][at];P.y=gh(P.x,P.z)+2;P.yaw=0;P.vy=0};document.getElementById('bj').onclick=()=>{keys.Space=1;setTimeout(()=>keys.Space=0,120)};
@@ -937,19 +945,36 @@ function tick(){requestAnimationFrame(tick);if(mapOpen){clock.getDelta();return}
  let nx=cl(P.x+vx*dt,-lim,lim);if(!blocked(nx,P.z,.45,P.y)&&!deep(nx,P.z))P.x=nx;
  let nz=cl(P.z+vz*dt,-lim,lim);if(!blocked(P.x,nz,.45,P.y)&&!deep(P.x,nz))P.z=nz;
  const gnd=ground(P.x,P.z);
- if(keys.Space&&P.on){P.vy=8;P.on=0}
- P.vy-=22*dt;P.y+=P.vy*dt;
- if(P.y<gnd){P.y+=(gnd-P.y)*Math.min(1,dt*20);if(P.vy<0)P.vy=0;P.on=1}else P.on=0;
+ if(keys.Space&&P.on){P.vy=8;P.on=0;if(!RM)CM.lv+=.9*(third?.6:1)}
+ const _wo=P.on,_pv=P.vy;P.vy-=22*dt;P.y+=P.vy*dt;
+ if(P.y<gnd){P.y+=(gnd-P.y)*Math.min(1,dt*20);if(P.vy<0)P.vy=0;P.on=1;if(!_wo&&P.vy===0&&_pv-22*dt<-3.5)camLand(_pv-22*dt)}else P.on=0;
  if(l>.05){let a=Math.atan2(vx,vz)-P.face;a=Math.atan2(Math.sin(a),Math.cos(a));P.face+=a*Math.min(1,dt*12)}
- P.ph+=spd*dt*1.6;const sw=spd?Math.sin(P.ph)*.7:0;legs[0].rotation.x=sw;legs[1].rotation.x=-sw;arms[0].rotation.x=-sw;arms[1].rotation.x=sw;
+ P.ph+=spd*dt*1.6;{const q=CM,ks=1-Math.exp(-dt*12);q.la+=((spd>0&&P.on?.7:0)-q.la)*ks;q.ar+=((P.on?0:1)-q.ar)*ks;q.ln+=((spd>0&&P.on?.05+.09*Math.min(1,(spd-6.5)/4.5>0?(spd-6.5)/4.5:0):0)-q.ln)*ks;
+  const sw=Math.sin(P.ph)*q.la;legs[0].rotation.x=sw+q.ar*.3;legs[1].rotation.x=-sw-q.ar*.12;arms[0].rotation.x=-sw-q.ar*.55;arms[1].rotation.x=sw-q.ar*.55;
+  me.rotation.order='YXZ';me.rotation.x=q.ln;const sq=cl(-q.ld,-.1,.2);me.scale.set(1+sq*.5,1-sq*1.1,1+sq*.5)}
  me.position.set(P.x,P.y,P.z);me.rotation.y=P.face;me.visible=third;
- // camera
+ // camera (rig smooths the view; player state P is only read)
  const cp=Math.cos(P.pitch),dx=sy*cp,dy=Math.sin(P.pitch),dz=cy*cp;
- if(third){const tx=P.x,ty=P.y+1.6,tz=P.z;let k=16;
-  for(let s=1;s<=16;s++){const f=s/16*dist,x=tx+dx*f,y=ty+dy*f,z=tz+dz*f;
-   if(y<ground(x,z)+.4||blocked(x,z,0,y-.01)&&AB.some(a=>x>a[0]&&x<a[1]&&z>a[2]&&z<a[3]&&y<a[4])){k=s-1;break}}
-  const f=Math.max(.8,k/16*dist);cam.position.set(tx+dx*f,ty+dy*f,tz+dz*f);cam.lookAt(tx,ty,tz)}
- else{cam.position.set(P.x,P.y+1.85,P.z);cam.lookAt(P.x-dx,P.y+1.85-dy,P.z-dz)}
+ {const R=CM;
+  if(!R.init||Math.hypot(P.x-R.px,P.z-R.pz)>5){R.init=1;R.yaw=P.yaw;R.pitch=P.pitch;R.ay=P.y;R.dz=R.lim=R.tl=dist;R.v=third?1:0;R.ld=R.lv=0}
+  R.px=P.x;R.pz=P.z;
+  const kr=1-Math.exp(-dt*30);R.yaw+=(P.yaw-R.yaw)*kr;R.pitch+=(P.pitch-R.pitch)*kr;/* ~30ms follow: keeps the same sensitivity, removes touch/mouse jitter */
+  R.ay+=(P.y-R.ay)*(1-Math.exp(-dt*(P.on?18:40)));
+  const tv=third?1:0;R.v+=(tv-R.v)*(1-Math.exp(-dt*8));if(Math.abs(R.v-tv)<.002)R.v=tv;const e=R.v*R.v*(3-2*R.v);
+  R.dz+=(dist-R.dz)*(1-Math.exp(-dt*10));
+  R.lv+=(-R.ld*90-R.lv*12)*dt;R.ld+=R.lv*dt;if(Math.abs(R.ld)<.0005&&Math.abs(R.lv)<.003)R.ld=R.lv=0;
+  const run=Math.max(0,Math.min(1,(spd-6.5)/4.5)),mv=P.on&&l>.05?Math.min(1,spd/11):0,ke=1-Math.exp(-dt*7);
+  R.ba+=(mv-R.ba)*ke;R.sk+=(run-R.sk)*(1-Math.exp(-dt*5));R.ak+=((P.on?0:1)-R.ak)*ke;
+  const s2=Math.sin(R.yaw),c2=Math.cos(R.yaw),cp2=Math.cos(R.pitch),dx2=s2*cp2,dy2=Math.sin(R.pitch),dz2=c2*cp2;
+  if(R.v>.01&&(_fc&1)===0){const NS=TCH?12:16,md=R.dz,oy=R.ay+1.6;let k=NS;
+   for(let q=1;q<=NS;q++){const f=q/NS*md;if(camHit(P.x+dx2*f,oy+dy2*f,P.z+dz2*f)){k=q-1;break}}R.tl=k/NS*md}
+  R.lim+=(R.tl-R.lim)*(1-Math.exp(-dt*(R.tl<R.lim?30:3)));/* pull in fast to avoid clipping, ease back out slowly */
+  const dE=e*Math.max(.8,Math.min(R.dz,R.lim)),A=RM?0:.03*(TCH?.7:1)*(1-.65*e)*R.ba;
+  const bob=A*Math.sin(P.ph*2),sw2=A*.5*Math.sin(P.ph),hy=R.ay+1.85-.25*e+bob+R.ld;
+  cam.position.set(P.x+c2*sw2+dx2*dE,hy+dy2*dE,P.z-s2*sw2+dz2*dE);
+  cam.lookAt(cam.position.x-dx2,cam.position.y-dy2,cam.position.z-dz2);
+  me.visible=dE>1.05;
+  const fv=65+(RM?0:3.5*R.sk+1.2*R.ak);if(Math.abs(fv-cam.fov)>.03){cam.fov=fv;cam.updateProjectionMatrix()}}
  if(cam.position.y<gh(cam.position.x,cam.position.z)+.3)cam.position.y=gh(cam.position.x,cam.position.z)+.3;
  {const ff=scene.fog.far+14;INS.forEach(e=>{e.m.visible=Math.hypot(e.c.x-P.x,e.c.z-P.z)-e.r<ff});const fr=scene.fog.far+10,fr2=fr*fr;B.forEach((b,k)=>{const dx=b.g.position.x-P.x,dz=b.g.position.z-P.z,d2=dx*dx+dz*dz;b.g.visible=d2<fr2;if(d2<22500)ub(b,dt);else if((_fc+k)%4===0)ub(b,dt*4)})}
  birds.forEach(b=>{b.a+=b.s*dt;b.q.position.set(b.cx+Math.cos(b.a)*b.r,b.h,b.cz+Math.sin(b.a)*b.r);b.q.rotation.y=Math.atan2(-Math.sin(b.a),Math.cos(b.a));
