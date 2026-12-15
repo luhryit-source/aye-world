@@ -1,0 +1,499 @@
+From d1ba9f230d69d6b73921c7762650ee482ad80c0a Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 15 Dec 2026 05:51:40 +0000
+Subject: [PATCH] Phase 0: dev flags, seeded RNG, perf overlay, dev-world hook,
+ tests (no visible change)
+
+---
+ PHASE0.md                           | 33 ++++++++++
+ aye-dev.js                          | 32 ++++++++++
+ aye-perf.js                         | 40 ++++++++++++
+ aye-rng.js                          | 31 ++++++++++
+ export-manifest.mjs                 | 14 +++--
+ harness.mjs                         |  3 +-
+ index.html                          |  8 ++-
+ phase0.diff                         | 36 +++++++++++
+ tests/phase0-world-default.test.mjs | 27 ++++++++
+ tests/phase0-world-dev.test.mjs     | 30 +++++++++
+ tests/phase0.test.mjs               | 95 +++++++++++++++++++++++++++++
+ tools/stage-public.mjs              |  2 +-
+ 12 files changed, 343 insertions(+), 8 deletions(-)
+ create mode 100644 PHASE0.md
+ create mode 100644 aye-dev.js
+ create mode 100644 aye-perf.js
+ create mode 100644 aye-rng.js
+ create mode 100644 phase0.diff
+ create mode 100644 tests/phase0-world-default.test.mjs
+ create mode 100644 tests/phase0-world-dev.test.mjs
+ create mode 100644 tests/phase0.test.mjs
+
+diff --git a/PHASE0.md b/PHASE0.md
+new file mode 100644
+index 0000000..210bfdf
+--- /dev/null
++++ b/PHASE0.md
+@@ -0,0 +1,33 @@
++# AYÉ — Phase 0 (world-development foundations)
++
++No visible change. Without `?oyo=new` the game, the world and the hash (`aye-world-1:5987631bfa796f8a`) are exactly Stage 0/1.
++
++## What was added
++| File | Purpose |
++|---|---|
++| `aye-dev.js` | URL flags and the dev-world hook registry. `?oyo=new` enables the in-development world; `?aye_perf=1` enables the overlay. |
++| `aye-rng.js` | `AYE_RNG.make('oyo/market')`: independent seeded streams for all new content (never touches the game's shared `rnd()`). |
++| `aye-perf.js` | Phone overlay: fps, avg/p95/max frame ms, draw calls, triangles, geometries, pixel ratio, region. Tap to copy. |
++| `tests/phase0*.test.mjs` | 10 tests (rng, flags, hooks, perf overlay, default-world identity, dev-world gating, ES5 guard, staging). |
++| `phase0.diff` | the exact `index.html` change. `patch -R index.html phase0.diff` restores it. |
++
++## Changes to existing files
++- `index.html`: 6 lines tagged `AYE-W1` (two script tags, one deferred script tag, the `WORLD_VER` suffix, one guarded hook call before the bridge, `renderer` exposed on the bridge).
++- `harness.mjs`: optional `pre` scripts. `tools/stage-public.mjs`: stages the three new files.
++- `export-manifest.mjs`: `--oyo-new` writes `server/data/world-manifest.dev.json`; its default paths now match the repository layout (root `index.html`).
++- Server, protocol, `aye-net.js`, Stage 0 bridge behaviour: untouched.
++
++## How the dev world stays separate from production
++- `?oyo=new` changes the world version to `aye-world-1-dev`, so the Stage 1 server **rejects** it (world mismatch) and the game plays offline. The hash/version check is never bypassed.
++- To exercise the dev world against a local server: `node export-manifest.mjs --oyo-new`, then `MANIFEST_PATH=server/data/world-manifest.dev.json npm start` (server already supported `MANIFEST_PATH`). Production keeps `world-manifest.json`.
++- Promoting the new world later (changing the default, bumping `WORLD_VER`, regenerating the production manifest) is a separate step needing explicit approval.
++
++## Rules for dev-world content (used from PR 2)
++1. Register with `AYE_WORLD.register(name, fn)` in a script loaded before the game script; it runs only with `?oyo=new`, after the original world exists and before the bridge snapshots colliders (so collisions are part of the dev world hash).
++2. Use `AYE_RNG`, never `rnd()`. Do not call `blocked()` in the hook (it freezes the collision grid); if you must, call `invalidateGrid()` afterwards.
++3. Original generation code and its random-number consumption stay untouched.
++
++## Verified (automated, headless: no rendering, no device)
++- `npm test`: 48/48 (38 Stage 1 + 10 Phase 0). `npm run verify:stage0`: all checks pass.
++- Default world id equals the committed production id; `node export-manifest.mjs` reproduces `server/data/world-manifest.json` byte for byte.
++- Not verified: anything visual, frame rate, real iPhone Safari. The perf overlay's rendering and the new `<script>` tags on a real device still need a manual check: open `/?aye_perf=1` and `/?oyo=new&aye_perf=1`.
+diff --git a/aye-dev.js b/aye-dev.js
+new file mode 100644
+index 0000000..f353a57
+--- /dev/null
++++ b/aye-dev.js
+@@ -0,0 +1,32 @@
++/* AYE-W1 development configuration (Phase 0).
++   Loaded as a plain script BEFORE the game script. Everything here is inert unless the URL asks for it:
++     ?oyo=new       enable the in-development world (Oyo rebuild). Uses world version "aye-world-1-dev", so the
++                    Stage 1 server rejects it on purpose (hash/version check is never bypassed) and the game
++                    simply plays offline. Without the flag the world is byte-identical to the Stage 0 world.
++     ?aye_perf=1    show the performance overlay (aye-perf.js).
++   World hooks: dev-world builders register with AYE_WORLD.register(fn). They run once, after the original
++   world has been generated and before the Stage 0 bridge snapshots colliders for the hash, and ONLY in ?oyo=new mode.
++   ES5 syntax on purpose (older iOS Safari). */
++(function (g) {
++  'use strict';
++  var mode = { oyoNew: false, perf: false };
++  try {
++    var q = new URLSearchParams(g.location.search);
++    mode.oyoNew = q.get('oyo') === 'new';
++    mode.perf = q.get('aye_perf') === '1';
++  } catch (e) { /* no URL support: stay in default mode */ }
++  var hooks = [];
++  g.AYE_MODE = mode;
++  g.AYE_WORLD = {
++    register: function (name, fn) { if (typeof fn === 'function') hooks.push({ name: String(name), fn: fn }); },
++    count: function () { return hooks.length; },
++    run: function (ctx) {
++      if (!mode.oyoNew) return 0;
++      var ran = 0;
++      for (var i = 0; i < hooks.length; i++) {
++        try { hooks[i].fn(ctx); ran++; } catch (e) { if (g.console) console.error('[AYE world hook "' + hooks[i].name + '" failed]', e); }
++      }
++      return ran;
++    }
++  };
++})(window);
+diff --git a/aye-perf.js b/aye-perf.js
+new file mode 100644
+index 0000000..02c069b
+--- /dev/null
++++ b/aye-perf.js
+@@ -0,0 +1,40 @@
++/* AYE-W1 performance overlay for phones. Shown only with ?aye_perf=1. Tap the panel to copy its text.
++   Reports frame-time statistics over the last 600 frames plus renderer counters (draw calls, triangles, memory).
++   Reading counters after the game's own render in the same frame, so they describe the last full frame
++   including the shadow pass. Needs AYE.renderer (added to the Stage 0 bridge in Phase 0). ES5. */
++(function () {
++  'use strict';
++  var M = window.AYE_MODE;
++  if (!M || !M.perf || !window.AYE || !AYE.renderer) return;
++  var R = AYE.renderer, N = 600, ft = new Float32Array(N), n = 0, last = performance.now(), nextUi = last + 500;
++  var names = ['OYO', 'IFE', 'DAHOMEY', 'BENIN', 'SONGHAI', 'KUSH'], worldId = '';
++  try { worldId = AYE.world.id(); } catch (e) { worldId = '?'; }
++  var box = document.createElement('div');
++  box.style.cssText = 'position:fixed;right:8px;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:60;background:rgba(0,0,0,.78);color:#dff;padding:6px 8px;border-radius:8px;font:10px/1.35 ui-monospace,Menlo,monospace;white-space:pre;user-select:text;-webkit-user-select:text';
++  document.body.appendChild(box);
++  box.addEventListener('click', function () { try { navigator.clipboard.writeText(box.textContent); } catch (e) { /* selection still works */ } });
++  function update() {
++    var c = Math.min(n, N), a = [], s = 0, i;
++    for (i = 0; i < c; i++) { a.push(ft[i]); s += ft[i]; }
++    a.sort(function (x, y) { return x - y; });
++    var avg = c ? s / c : 0, p95 = c ? a[Math.floor(0.95 * (c - 1))] : 0, mx = c ? a[c - 1] : 0;
++    var inf = R.info, P = AYE.player, reg = '?';
++    try { reg = names[AYE.terrain.regionOf(P.x, P.z)]; } catch (e) { /* ignore */ }
++    box.textContent = [
++      'fps ' + (avg ? (1000 / avg).toFixed(0) : '-') + '  avg ' + avg.toFixed(1) + 'ms',
++      'p95 ' + p95.toFixed(1) + 'ms  max ' + mx.toFixed(0) + 'ms',
++      'calls ' + inf.render.calls + '  tris ' + inf.render.triangles,
++      'geo ' + inf.memory.geometries + '  tex ' + inf.memory.textures,
++      'pxr ' + (R.getPixelRatio ? R.getPixelRatio().toFixed(2) : '?') + '  ' + innerWidth + 'x' + innerHeight,
++      reg + '  ' + P.x.toFixed(0) + ',' + P.z.toFixed(0),
++      worldId + (M.oyoNew ? '  [oyo=new]' : '')
++    ].join('\n');
++  }
++  function frame(now) {
++    var dt = now - last; last = now;
++    if (dt < 500) { ft[n % N] = dt; n++; }
++    if (now >= nextUi) { nextUi = now + 500; try { update(); } catch (e) { /* keep running */ } }
++    requestAnimationFrame(frame);
++  }
++  requestAnimationFrame(frame);
++})();
+diff --git a/aye-rng.js b/aye-rng.js
+new file mode 100644
+index 0000000..5573b6f
+--- /dev/null
++++ b/aye-rng.js
+@@ -0,0 +1,31 @@
++/* AYE-W1 independent seeded randomness for NEW world content.
++   The original world draws from one shared stream (rnd() in index.html); touching it would shift every kingdom.
++   New content must use AYE_RNG.make('oyo/market') etc. Each stream is derived from its name only, so adding or
++   reordering one feature never changes another. Integer arithmetic only: identical output on every engine. ES5. */
++(function (g) {
++  'use strict';
++  function fnv(s) { var h = 2166136261 >>> 0; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h >>> 0; }
++  function mulberry32(a) {
++    return function () {
++      a = (a + 0x6D2B79F5) | 0;
++      var t = Math.imul(a ^ (a >>> 15), 1 | a);
++      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
++      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
++    };
++  }
++  function make(seed) {
++    var name = String(seed), next = mulberry32(fnv(name));
++    var r = {
++      seed: name,
++      next: next,
++      range: function (a, b) { return a + (b - a) * next(); },
++      int: function (a, b) { return a + Math.floor(next() * (b - a + 1)); },
++      chance: function (p) { return next() < p; },
++      pick: function (arr) { return arr[Math.floor(next() * arr.length)]; },
++      shuffle: function (arr) { var o = arr.slice(); for (var i = o.length - 1; i > 0; i--) { var j = Math.floor(next() * (i + 1)), t = o[i]; o[i] = o[j]; o[j] = t; } return o; },
++      fork: function (sub) { return make(name + '/' + sub); }
++    };
++    return r;
++  }
++  g.AYE_RNG = { make: make };
++})(window);
+diff --git a/export-manifest.mjs b/export-manifest.mjs
+index 3c7d62f..b7b8f58 100644
+--- a/export-manifest.mjs
++++ b/export-manifest.mjs
+@@ -1,12 +1,18 @@
+-// Usage: node tools/export-manifest.mjs [html] [out]   (defaults: public/index.html -> server/data/world-manifest.json)
++// Usage: node export-manifest.mjs [html] [out] [--oyo-new]
++//   default      : index.html -> server/data/world-manifest.json            (the production world; do not change casually)
++//   --oyo-new    : index.html -> server/data/world-manifest.dev.json        (the in-development world, version "aye-world-1-dev")
++// A dev manifest is only ever used by pointing a LOCAL server at it: MANIFEST_PATH=server/data/world-manifest.dev.json npm start
++// The server's hash/version check stays strict; production keeps using world-manifest.json.
+ import fs from 'node:fs';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
+ import { load } from './harness.mjs';
+ const here = path.dirname(fileURLToPath(import.meta.url));
+-const html = process.argv[2] || path.join(here, '../public/index.html');
+-const out = process.argv[3] || path.join(here, '../server/data/world-manifest.json');
+-const w = load(html);
++const args = process.argv.slice(2), dev = args.includes('--oyo-new'), pos = args.filter((a) => !a.startsWith('--'));
++const html = pos[0] || path.join(here, 'index.html');
++const out = pos[1] || path.join(here, 'server/data', dev ? 'world-manifest.dev.json' : 'world-manifest.json');
++const pre = dev ? ['aye-dev.js', 'aye-rng.js'].map((f) => path.join(here, f)) : [];
++const w = load(html, { search: dev ? '?oyo=new' : '', pre });
+ fs.mkdirSync(path.dirname(out), { recursive: true });
+ fs.writeFileSync(out, w.run('AYE.world.manifestJSON()'));
+ console.log('wrote', out, '\nworld id', w.run('AYE.world.id()'));
+diff --git a/harness.mjs b/harness.mjs
+index 3adafa7..e84767c 100644
+--- a/harness.mjs
++++ b/harness.mjs
+@@ -84,7 +84,7 @@ function makeThree(DT) {
+ const perturbPrelude = (eps) => `(()=>{const E=${eps},s=Math.sin,c=Math.cos,h=Math.hypot,sg=x=>(Math.imul(Math.floor(x*1024)|0,2654435761)>>>31)?E:-E;
+ Math.sin=x=>s(x)*(1+sg(x));Math.cos=x=>c(x)*(1+sg(x)*.7);Math.hypot=(a,b)=>h(a,b)*(1+sg(a+b*.37));})();`;
+ 
+-export function load(htmlPath, { perturb = 0, search = '', dt = 1 / 60 } = {}) {
++export function load(htmlPath, { perturb = 0, search = '', dt = 1 / 60, pre = [] } = {}) {
+   const { script } = readScript(htmlPath);
+   const els = {}, body = { children: [], appendChild(c) { this.children.push(c); return c; } };
+   let pn = 0;
+@@ -97,6 +97,7 @@ export function load(htmlPath, { perturb = 0, search = '', dt = 1 / 60 } = {}) {
+   sb.window = sb;
+   const ctx = vm.createContext(sb);
+   if (perturb) vm.runInContext(perturbPrelude(perturb), ctx);
++  for (const f of pre) vm.runInContext(fs.readFileSync(f, 'utf8'), ctx, { filename: f }); // AYE-W1: plain scripts the page loads before its inline script
+   vm.runInContext(script, ctx, { filename: htmlPath });
+   return { ctx, sb, body, run: (code) => vm.runInContext(code, ctx), frames(n) { for (let i = 0; i < n; i++) vm.runInContext('tick()', ctx); } };
+ }
+diff --git a/index.html b/index.html
+index 9e6f1bf..ac5a7e0 100644
+--- a/index.html
++++ b/index.html
+@@ -29,7 +29,9 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
+ <div class="btns"><button id="bmap">Map</button><button id="bt">Travel</button><button id="bv">1st/3rd</button><button id="bj">Jump</button><button id="bp">＋</button><button id="bm">－</button><button id="bq">Q</button><button id="bs">Snd</button></div>
+ <div id="map"><canvas id="mc"></canvas><div class="mbar"><b>AYÉ · World Map</b><button id="mn">N↑</button><button id="mclose">✕</button></div><div id="sheet"><b id="sn"></b> <span id="sc" style="opacity:.8"></span><br><span id="sd"></span><button id="stv">Travel here</button></div></div>
+ <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
++<script src="aye-dev.js"></script><script src="aye-rng.js"></script><!--AYE-W1: dev flags and seeded RNG for new content; inert without ?oyo=new, harmless if absent-->
+ <script src="aye-net.js" defer></script><!--AYE-S1: optional multiplayer client; harmless if the file or server is absent-->
++<script src="aye-perf.js" defer></script><!--AYE-W1: performance overlay, only with ?aye_perf=1-->
+ <script>
+ const cv=document.getElementById('c');
+ const ren=new THREE.WebGLRenderer({canvas:cv,antialias:false});
+@@ -437,9 +439,11 @@ function audioUpdate(dt,rr,mv){if(!AU.on)return;const c=AU.c,t=c.currentTime;
+ ['pointerdown','keydown','touchend'].forEach(ev=>addEventListener(ev,()=>{initAudio();if(AU.c&&AU.c.state!=='running')AU.c.resume()},{passive:true}));
+ document.getElementById('bs').onclick=()=>{AU.mute=!AU.mute;if(AU.l)AU.l.setMasterVolume(AU.mute?0:1);document.getElementById('bs').textContent=AU.mute?'Mute':'Snd'};
+ document.getElementById('bq').onclick=()=>setQL((QL+1)%3);setQL((/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||navigator.maxTouchPoints>1)?1:2);
++/*AYE-W1 world hook: runs only with ?oyo=new, after the original world exists and before the bridge snapshots colliders. No-op otherwise.*/
++try{if(window.AYE_WORLD&&AYE_WORLD.run)AYE_WORLD.run({THREE,scene,W,N,C,GY,SET,IT,DT,BT,ST,KT,gh,ground,onRoad,vn,hash,cl,IW,DW,BW,SW,KW,roadZ,roadB,roadN,roadK,AB,TR,PL,INS,B,lam,invalidateGrid:()=>{GR=null}})}catch(e){console.error('AYE world hook failed:',e)}
+ /*AYE-S0:BRIDGE-BEGIN Stage 0 networking bridge. Inert offline: nothing in the game calls it except the single AYE.onFrame hook in tick(). Revert: delete this block and the other AYE-S0 lines (see stage0.diff).*/
+ window.AYE=(()=>{
+-const WORLD_VER='aye-world-1',PROTO=1,DAY_LEN=420/* must match tick(): _tod+dt/420 */,TOD0=_tod;
++const WORLD_VER='aye-world-1'/*AYE-W1*/+(window.AYE_MODE&&AYE_MODE.oyoNew?'-dev':''),PROTO=1,DAY_LEN=420/* must match tick(): _tod+dt/420 */,TOD0=_tod;
+ const KINDS={acacia:trees,rock:rk,ifeTree:ft,ifeBush:bsh,ifeFlower:fl,palm:pm,reed:rd,dahCrop:cr2,benTree:bt2,benBush:bsh2,yam:yam,baobab:bao,millet:mil,kushRock:kr,kushCrop:kc};
+ const ANCH={oyo:SET,ife:IT,dahomey:DT,benin:BT,songhai:ST,kush:KT};
+ const ANI=B.map(b=>[b.t,b.g.position.x,b.g.position.z,b.ld?B.indexOf(b.ld):-1]);/* spawn snapshot, taken before the first frame */
+@@ -495,7 +499,7 @@ const show=withBtn=>{if(box)return box;box=document.createElement('div');box.sty
+  if(withBtn){const b=document.createElement('button');b.textContent='Download manifest';b.style.cssText='display:block;margin-top:6px;height:36px;border-radius:8px';b.onclick=exportManifest;box.appendChild(b)}
+  document.body.appendChild(box);return box};
+ const hide=()=>{if(box){box.remove();box=null}};
+-const api={version:{stage:0,proto:PROTO,world:WORLD_VER},onFrame:null,player:P,animals:B,scene,camera:cam,localAvatar:_av,
++const api={version:{stage:0,proto:PROTO,world:WORLD_VER},onFrame:null,player:P,animals:B,scene,camera:cam,renderer:ren/*AYE-W1*/,localAvatar:_av,
+  terrain:{W,N,C,Q,GY,anchors:ANCH,gh,ground,blocked,onRoad,regionOf:kOf},
+  time:{dayLength:DAY_LEN,get:()=>_tod,set:v=>{_tod=((v%1)+1)%1}},view:{third:()=>third,dist:()=>dist},
+  avatar,nodes,world:{hash:()=>hashes().hash,id:()=>WORLD_VER+':'+hashes().hash,report,manifest,manifestJSON,exportManifest},debug:{show,hide}};
+diff --git a/phase0.diff b/phase0.diff
+new file mode 100644
+index 0000000..7b7b2e2
+--- /dev/null
++++ b/phase0.diff
+@@ -0,0 +1,36 @@
++diff --git a/index.html b/index.html
++index 9e6f1bf..ac5a7e0 100644
++--- a/index.html
+++++ b/index.html
++@@ -29,7 +29,9 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
++ <div class="btns"><button id="bmap">Map</button><button id="bt">Travel</button><button id="bv">1st/3rd</button><button id="bj">Jump</button><button id="bp">＋</button><button id="bm">－</button><button id="bq">Q</button><button id="bs">Snd</button></div>
++ <div id="map"><canvas id="mc"></canvas><div class="mbar"><b>AYÉ · World Map</b><button id="mn">N↑</button><button id="mclose">✕</button></div><div id="sheet"><b id="sn"></b> <span id="sc" style="opacity:.8"></span><br><span id="sd"></span><button id="stv">Travel here</button></div></div>
++ <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+++<script src="aye-dev.js"></script><script src="aye-rng.js"></script><!--AYE-W1: dev flags and seeded RNG for new content; inert without ?oyo=new, harmless if absent-->
++ <script src="aye-net.js" defer></script><!--AYE-S1: optional multiplayer client; harmless if the file or server is absent-->
+++<script src="aye-perf.js" defer></script><!--AYE-W1: performance overlay, only with ?aye_perf=1-->
++ <script>
++ const cv=document.getElementById('c');
++ const ren=new THREE.WebGLRenderer({canvas:cv,antialias:false});
++@@ -437,9 +439,11 @@ function audioUpdate(dt,rr,mv){if(!AU.on)return;const c=AU.c,t=c.currentTime;
++ ['pointerdown','keydown','touchend'].forEach(ev=>addEventListener(ev,()=>{initAudio();if(AU.c&&AU.c.state!=='running')AU.c.resume()},{passive:true}));
++ document.getElementById('bs').onclick=()=>{AU.mute=!AU.mute;if(AU.l)AU.l.setMasterVolume(AU.mute?0:1);document.getElementById('bs').textContent=AU.mute?'Mute':'Snd'};
++ document.getElementById('bq').onclick=()=>setQL((QL+1)%3);setQL((/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||navigator.maxTouchPoints>1)?1:2);
+++/*AYE-W1 world hook: runs only with ?oyo=new, after the original world exists and before the bridge snapshots colliders. No-op otherwise.*/
+++try{if(window.AYE_WORLD&&AYE_WORLD.run)AYE_WORLD.run({THREE,scene,W,N,C,GY,SET,IT,DT,BT,ST,KT,gh,ground,onRoad,vn,hash,cl,IW,DW,BW,SW,KW,roadZ,roadB,roadN,roadK,AB,TR,PL,INS,B,lam,invalidateGrid:()=>{GR=null}})}catch(e){console.error('AYE world hook failed:',e)}
++ /*AYE-S0:BRIDGE-BEGIN Stage 0 networking bridge. Inert offline: nothing in the game calls it except the single AYE.onFrame hook in tick(). Revert: delete this block and the other AYE-S0 lines (see stage0.diff).*/
++ window.AYE=(()=>{
++-const WORLD_VER='aye-world-1',PROTO=1,DAY_LEN=420/* must match tick(): _tod+dt/420 */,TOD0=_tod;
+++const WORLD_VER='aye-world-1'/*AYE-W1*/+(window.AYE_MODE&&AYE_MODE.oyoNew?'-dev':''),PROTO=1,DAY_LEN=420/* must match tick(): _tod+dt/420 */,TOD0=_tod;
++ const KINDS={acacia:trees,rock:rk,ifeTree:ft,ifeBush:bsh,ifeFlower:fl,palm:pm,reed:rd,dahCrop:cr2,benTree:bt2,benBush:bsh2,yam:yam,baobab:bao,millet:mil,kushRock:kr,kushCrop:kc};
++ const ANCH={oyo:SET,ife:IT,dahomey:DT,benin:BT,songhai:ST,kush:KT};
++ const ANI=B.map(b=>[b.t,b.g.position.x,b.g.position.z,b.ld?B.indexOf(b.ld):-1]);/* spawn snapshot, taken before the first frame */
++@@ -495,7 +499,7 @@ const show=withBtn=>{if(box)return box;box=document.createElement('div');box.sty
++  if(withBtn){const b=document.createElement('button');b.textContent='Download manifest';b.style.cssText='display:block;margin-top:6px;height:36px;border-radius:8px';b.onclick=exportManifest;box.appendChild(b)}
++  document.body.appendChild(box);return box};
++ const hide=()=>{if(box){box.remove();box=null}};
++-const api={version:{stage:0,proto:PROTO,world:WORLD_VER},onFrame:null,player:P,animals:B,scene,camera:cam,localAvatar:_av,
+++const api={version:{stage:0,proto:PROTO,world:WORLD_VER},onFrame:null,player:P,animals:B,scene,camera:cam,renderer:ren/*AYE-W1*/,localAvatar:_av,
++  terrain:{W,N,C,Q,GY,anchors:ANCH,gh,ground,blocked,onRoad,regionOf:kOf},
++  time:{dayLength:DAY_LEN,get:()=>_tod,set:v=>{_tod=((v%1)+1)%1}},view:{third:()=>third,dist:()=>dist},
++  avatar,nodes,world:{hash:()=>hashes().hash,id:()=>WORLD_VER+':'+hashes().hash,report,manifest,manifestJSON,exportManifest},debug:{show,hide}};
+diff --git a/tests/phase0-world-default.test.mjs b/tests/phase0-world-default.test.mjs
+new file mode 100644
+index 0000000..6d32d6c
+--- /dev/null
++++ b/tests/phase0-world-default.test.mjs
+@@ -0,0 +1,27 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++import os from 'node:os';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++import { load } from '../harness.mjs';
++
++const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
++const p = (f) => path.join(root, f);
++const manifest = JSON.parse(fs.readFileSync(p('server/data/world-manifest.json'), 'utf8'));
++const PRE = [p('aye-dev.js'), p('aye-rng.js')];
++// A test hook registered before the game script runs. It records the context it receives and adds one collider.
++const hookFile = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'aye-')), 'hook.js');
++fs.writeFileSync(hookFile, 'AYE_WORLD.register("t",function(c){globalThis.__keys=Object.keys(c).sort().join();c.AB.push([0,1,0,1,2]);c.invalidateGrid()})');
++
++// One world generation per file (~10 s each); the files run in parallel.
++test('default mode, with a dev hook registered: world is exactly the committed production world and the hook never runs', () => {
++  assert.equal(manifest.worldVer + ':' + manifest.hash, 'aye-world-1:5987631bfa796f8a');
++  const w = load(p('index.html'), { pre: [...PRE, hookFile] });
++  assert.equal(w.run('AYE.world.id()'), 'aye-world-1:5987631bfa796f8a');
++  assert.equal(w.run('AYE.version.world'), 'aye-world-1');
++  assert.deepEqual(JSON.parse(w.run('JSON.stringify(AYE.world.report().sections)')), manifest.sections);
++  assert.equal(w.run('typeof globalThis.__keys'), 'undefined', 'hook must not run without ?oyo=new');
++  assert.ok(w.run('AYE.renderer') !== undefined, 'bridge exposes the renderer for the perf overlay');
++});
++// The same world with aye-dev.js absent entirely (404) is covered by `npm run verify:stage0`, which loads index.html with no extra scripts.
+diff --git a/tests/phase0-world-dev.test.mjs b/tests/phase0-world-dev.test.mjs
+new file mode 100644
+index 0000000..155f1f9
+--- /dev/null
++++ b/tests/phase0-world-dev.test.mjs
+@@ -0,0 +1,30 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++import os from 'node:os';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++import { load } from '../harness.mjs';
++
++const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
++const p = (f) => path.join(root, f);
++const manifest = JSON.parse(fs.readFileSync(p('server/data/world-manifest.json'), 'utf8'));
++const PRE = [p('aye-dev.js'), p('aye-rng.js')];
++// A test hook registered before the game script runs. It records the context it receives and adds one collider.
++const hookFile = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'aye-')), 'hook.js');
++fs.writeFileSync(hookFile, 'AYE_WORLD.register("t",function(c){globalThis.__keys=Object.keys(c).sort().join();c.AB.push([0,1,0,1,2]);c.invalidateGrid()})');
++
++test('?oyo=new is a distinct dev world; the hook runs once with the documented context; only the collision section changes', () => {
++  const w = load(p('index.html'), { pre: [...PRE, hookFile], search: '?oyo=new' });
++  const r = JSON.parse(w.run('JSON.stringify(AYE.world.report())'));
++  assert.equal(r.worldVer, 'aye-world-1-dev'); assert.notEqual(r.worldId, manifest.worldVer + ':' + manifest.hash);
++  assert.equal(w.run('AYE.version.world'), 'aye-world-1-dev');
++  for (const k of ['terrain', 'grass', 'animals', 'constants']) assert.equal(r.sections[k], manifest.sections[k], k + ' unchanged');
++  assert.deepEqual(r.sections.nodes, manifest.sections.nodes, 'vegetation nodes unchanged');
++  assert.notEqual(r.sections.collision, manifest.sections.collision, 'the hook collider is part of the dev world hash');
++  const keys = w.run('globalThis.__keys').split(',');
++  for (const k of ['THREE', 'scene', 'W', 'gh', 'ground', 'AB', 'TR', 'PL', 'IW', 'KW', 'roadZ', 'lam', 'invalidateGrid']) assert.ok(keys.includes(k), 'context has ' + k);
++  assert.ok(!keys.includes('blocked'), 'blocked() is deliberately not exposed: calling it early would freeze the collision grid');
++  const m = /WORLD_VER\s*=\s*'([^']+)'/.exec(fs.readFileSync(p('index.html'), 'utf8'));
++  assert.equal(m[1], 'aye-world-1', 'server boot check still reads the base version');
++});
+diff --git a/tests/phase0.test.mjs b/tests/phase0.test.mjs
+new file mode 100644
+index 0000000..0377fac
+--- /dev/null
++++ b/tests/phase0.test.mjs
+@@ -0,0 +1,95 @@
++// Phase 0: seeded RNG, dev flags/hooks, default-world identity (hash regression), dev-world gating, staging.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++import path from 'node:path';
++import vm from 'node:vm';
++import { fileURLToPath } from 'node:url';
++
++const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
++const p = (f) => path.join(root, f);
++
++const sandbox = (search = '') => { const sb = { URLSearchParams, console, location: { search } }; sb.window = sb; return vm.createContext(sb); };
++const runFile = (ctx, f) => vm.runInContext(fs.readFileSync(p(f), 'utf8'), ctx, { filename: f });
++
++test('rng: same name gives the same stream, different names differ, output in [0,1)', () => {
++  const c = sandbox(); runFile(c, 'aye-rng.js');
++  const a = vm.runInContext('AYE_RNG.make("oyo/market")', c), b = vm.runInContext('AYE_RNG.make("oyo/market")', c), d = vm.runInContext('AYE_RNG.make("oyo/walls")', c);
++  const xs = Array.from({ length: 1000 }, () => a.next()), ys = Array.from({ length: 1000 }, () => b.next()), zs = Array.from({ length: 1000 }, () => d.next());
++  assert.deepEqual(xs, ys); assert.notDeepEqual(xs, zs);
++  assert.ok(xs.every((v) => v >= 0 && v < 1));
++  const mean = xs.reduce((s, v) => s + v, 0) / xs.length; assert.ok(Math.abs(mean - 0.5) < 0.05, 'mean ' + mean);
++});
++
++test('rng: pinned reference values (regression guard: changing the generator would reshuffle the whole dev world)', () => {
++  const c = sandbox(); runFile(c, 'aye-rng.js');
++  const r = vm.runInContext('AYE_RNG.make("aye")', c);
++  assert.deepEqual([r.next(), r.next(), r.next()].map((v) => Math.round(v * 1e9)), PIN);
++});
++
++test('rng: streams are independent; fork is deterministic; helpers stay in bounds', () => {
++  const c = sandbox(); runFile(c, 'aye-rng.js');
++  const mk = (s) => vm.runInContext(`AYE_RNG.make(${JSON.stringify(s)})`, c);
++  const solo = mk('oyo/a'), x = Array.from({ length: 50 }, () => solo.next());
++  const a2 = mk('oyo/a'), other = mk('oyo/b'); for (let i = 0; i < 500; i++) other.next();
++  assert.deepEqual(Array.from({ length: 50 }, () => a2.next()), x, 'consuming another stream must not affect this one');
++  assert.deepEqual(mk('q').fork('z').next(), mk('q/z').next());
++  const r = mk('bounds');
++  for (let i = 0; i < 2000; i++) { const v = r.int(3, 7); assert.ok(v >= 3 && v <= 7 && Number.isInteger(v)); const f = r.range(-2, 5); assert.ok(f >= -2 && f < 5); }
++  const seen = new Set(Array.from({ length: 500 }, () => r.int(3, 7))); assert.equal(seen.size, 5, 'int() must reach both ends');
++  const arr = [1, 2, 3, 4, 5, 6], sh = r.shuffle(arr); assert.deepEqual(arr, [1, 2, 3, 4, 5, 6]); assert.deepEqual([...sh].sort(), arr);
++});
++
++test('mode flags: parsed from the URL, default off, broken URL support is harmless', () => {
++  const get = (search) => { const c = sandbox(search); runFile(c, 'aye-dev.js'); return JSON.parse(vm.runInContext('JSON.stringify(AYE_MODE)', c)); };
++  assert.deepEqual(get(''), { oyoNew: false, perf: false });
++  assert.deepEqual(get('?oyo=new'), { oyoNew: true, perf: false });
++  assert.deepEqual(get('?oyo=old&aye=hash'), { oyoNew: false, perf: false });
++  assert.deepEqual(get('?oyo=new&aye_perf=1'), { oyoNew: true, perf: true });
++  const c = vm.createContext({ console }); c.window = c; runFile(c, 'aye-dev.js'); // no URLSearchParams / location at all
++  assert.equal(vm.runInContext('AYE_MODE.oyoNew', c), false);
++});
++
++test('world hooks: run only in ?oyo=new, once each, a throwing hook does not stop the others', () => {
++  const run = (search) => { const c = sandbox(search); runFile(c, 'aye-dev.js');
++    vm.runInContext('var n=0;AYE_WORLD.register("bad",()=>{throw new Error("x")});AYE_WORLD.register("ok",()=>{n++})', c);
++    const origErr = c.console.error; c.console = { error() {} };
++    const ran = vm.runInContext('AYE_WORLD.run({})', c); c.console.error = origErr; return [ran, vm.runInContext('n', c)]; };
++  assert.deepEqual(run(''), [0, 0]);
++  assert.deepEqual(run('?oyo=new'), [1, 1]);
++});
++
++test('perf overlay: inert without the flag; with it, reports fps, percentiles and renderer counters', () => {
++  const mkEnv = (perf) => {
++    const cbs = [], els = [];
++    const doc = { createElement: () => { const e = { style: {}, textContent: '', addEventListener() {} }; els.push(e); return e; }, body: { appendChild() {} } };
++    const sb = { console, document: doc, performance: { now: () => 0 }, innerWidth: 390, innerHeight: 844, navigator: {}, requestAnimationFrame: (f) => cbs.push(f),
++      AYE_MODE: { perf }, AYE: { renderer: { info: { render: { calls: 41, triangles: 12345 }, memory: { geometries: 90, textures: 2 } }, getPixelRatio: () => 1.25 },
++        player: { x: 4, z: 32 }, terrain: { regionOf: () => 0 }, world: { id: () => 'aye-world-1:abc' } } };
++    sb.window = sb; return { sb, cbs, els, ctx: vm.createContext(sb) };
++  };
++  const off = mkEnv(false); runFile(off.ctx, 'aye-perf.js'); assert.equal(off.cbs.length, 0); assert.equal(off.els.length, 0);
++  const on = mkEnv(true); runFile(on.ctx, 'aye-perf.js'); assert.equal(on.els.length, 1);
++  let t = 0; for (let i = 0; i < 120; i++) { t += i === 60 ? 100 : 16.7; const f = on.cbs.shift(); f(t); }   // one 100 ms hitch among 16.7 ms frames
++  const txt = on.els[0].textContent;
++  assert.match(txt, /fps 5\d|fps 6\d/); assert.match(txt, /max 100ms/); assert.match(txt, /calls 41\s+tris 12345/); assert.match(txt, /OYO\s+4,32/); assert.match(txt, /aye-world-1:abc/);
++  assert.ok(on.cbs.length === 1, 'keeps scheduling exactly one next frame');
++});
++
++test('Phase 0 additions avoid ES2020 syntax (older iOS Safari) and index.html changes are all tagged', () => {
++  const bad = /\?\?|\w\?\.[A-Za-z_\[(]/;
++  for (const f of ['aye-dev.js', 'aye-rng.js', 'aye-perf.js']) assert.ok(!bad.test(fs.readFileSync(p(f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')), f);
++  const lines = fs.readFileSync(p('index.html'), 'utf8').split('\n').filter((l) => l.includes('AYE-W1'));
++  assert.ok(lines.length >= 5 && lines.length <= 8, 'expected a handful of tagged lines, got ' + lines.length);
++  for (const l of lines) assert.ok(!bad.test(l.replace(/\/\*AYE-W1[^*]*\*\//g, '')), l.slice(0, 60));
++});
++
++test('build stages every browser file into public/', () => {
++  const stage = fs.readFileSync(p('tools/stage-public.mjs'), 'utf8');
++  for (const f of ['aye-dev.js', 'aye-rng.js', 'aye-perf.js', 'aye-net.js', 'index.html']) assert.ok(stage.includes("'" + f + "'"), f);
++  const html = fs.readFileSync(p('index.html'), 'utf8');
++  for (const f of ['aye-dev.js', 'aye-rng.js', 'aye-perf.js']) assert.ok(html.includes('src="' + f + '"'), f + ' is referenced by index.html');
++});
++
++// Computed by an independent Python implementation of FNV-1a("aye") -> mulberry32, not by this JS code.
++const PIN = [959892617, 201455194, 379346191];
+diff --git a/tools/stage-public.mjs b/tools/stage-public.mjs
+index f47163f..566e753 100644
+--- a/tools/stage-public.mjs
++++ b/tools/stage-public.mjs
+@@ -7,5 +7,5 @@ const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+ const out = path.join(root, 'public');
+ fs.rmSync(out, { recursive: true, force: true });
+ fs.mkdirSync(out);
+-for (const f of ['index.html', 'aye-net.js']) fs.copyFileSync(path.join(root, f), path.join(out, f));
++for (const f of ['index.html', 'aye-net.js', 'aye-dev.js', 'aye-rng.js', 'aye-perf.js']) fs.copyFileSync(path.join(root, f), path.join(out, f));
+ console.log('staged public/:', fs.readdirSync(out).join(', '));
+-- 
+2.43.0
+
