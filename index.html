@@ -57,7 +57,48 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 #kn[data-k="4"]{--ac:#e8c27a}#kn[data-k="4"] .kd{background:linear-gradient(90deg,transparent,var(--ac) 35%,var(--ac) 65%,transparent);height:3px;border-radius:3px}
 #kn[data-k="5"]{--ac:#d9654a}#kn[data-k="5"] .kd{background:repeating-linear-gradient(90deg,var(--ac) 0 6px,transparent 6px 12px);height:4px}
 @media(prefers-reduced-motion:reduce){#kn,#kn.on,#kn .kt,#kn .kd{transition:opacity .4s linear!important;transform:translate(-50%,0)!important}#kn .kt{letter-spacing:.2em!important}#kn .kd{width:78%!important}}
+
+/* loading screen + travel fade */
+#ld{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;box-sizing:border-box;padding:calc(env(safe-area-inset-top,0px) + 24px) 24px calc(env(safe-area-inset-bottom,0px) + 28px);color:#fff7e6;text-align:center;overflow:hidden;
+ background:radial-gradient(ellipse 85% 65% at 50% 38%,#432c15 0%,#251709 55%,#150e07 100%);transition:opacity .8s ease,visibility 0s .8s}
+#ld.out{opacity:0;visibility:hidden;pointer-events:none}
+#ld .hz{position:absolute;left:0;right:0;bottom:0;width:100%;height:24vh;min-height:110px;pointer-events:none}
+#ld .bd{position:absolute;left:0;right:0;bottom:0;height:4px;display:flex;opacity:.75}
+#ld .bd i{flex:1}
+#ld .in{position:relative;display:flex;flex-direction:column;align-items:center;width:100%;animation:ldin 1s ease both}
+@keyframes ldin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+#ld .dm{width:9px;height:9px;transform:rotate(45deg);background:#e3b341;margin-bottom:18px;box-shadow:0 0 0 4px rgba(227,179,65,.18)}
+#ld h1{margin:0;font-size:clamp(60px,18vw,116px);font-weight:300;line-height:1;letter-spacing:.3em;padding-left:.3em;color:#fff7e6;text-shadow:0 2px 24px rgba(227,179,65,.18)}
+#ld .rl{width:min(60vw,260px);height:1px;margin:20px 0 14px;background:linear-gradient(90deg,transparent,rgba(227,179,65,.7),transparent)}
+#ld ul{display:flex;justify-content:space-between;gap:6px;width:min(88vw,380px);margin:0 0 30px;padding:0;list-style:none}
+#ld li{flex:1 1 0;font-size:10px;letter-spacing:.14em;text-transform:uppercase;opacity:.38;transition:opacity .6s ease}
+#ld li i{display:block;width:7px;height:7px;margin:0 auto 7px;transform:rotate(45deg);border:1px solid var(--c);transition:background .6s ease,box-shadow .6s ease}
+#ld li.on{opacity:1}#ld li.on i{background:var(--c);box-shadow:0 0 8px var(--c)}
+#ld .tr{width:min(78vw,360px);height:3px;background:rgba(255,247,230,.14);border-radius:2px;overflow:hidden}
+#ld .fl{height:100%;width:100%;transform:scaleX(0);transform-origin:left;transition:transform .55s cubic-bezier(.3,.7,.2,1);background:linear-gradient(90deg,#c9921f,#e3b341 60%,#f3d58a);position:relative;overflow:hidden}
+#ld .fl:after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-40%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);animation:ldsh 1.8s ease-in-out infinite}
+@keyframes ldsh{to{left:100%}}
+#ld .mg{margin-top:18px;min-height:44px}
+#ld .mg b{display:block;font-size:15px;font-weight:500;letter-spacing:.06em}
+#ld .mg span{display:block;margin-top:5px;font-size:12px;letter-spacing:.05em;opacity:.6;min-height:16px}
+#ld .ep{display:none;margin-top:6px;max-width:min(88vw,380px)}
+#ld .ep b{display:block;font-size:17px;font-weight:600;letter-spacing:.04em}
+#ld .ep p{margin:8px 0 16px;font-size:13px;line-height:1.45;opacity:.8}
+#ld .ep button{min-width:140px;height:46px;border:0;border-radius:12px;background:#e3b341;color:#2a1a08;font-weight:600;font-size:15px;touch-action:manipulation}
+#ld.er .tr,#ld.er .mg{display:none}#ld.er .ep{display:block}
+#fv{position:fixed;inset:0;z-index:30;background:#140d06;opacity:0;pointer-events:none;transition:opacity .26s ease}
+#fv.on{opacity:1}
+@media(prefers-reduced-motion:reduce){#ld .in{animation:none}#ld .fl:after{animation:none}#ld,#fv{transition-duration:.2s}}
 </style></head><body>
+<div id="ld" role="status" aria-live="polite" aria-busy="true"><svg class="hz" viewBox="0 0 400 100" preserveAspectRatio="none" aria-hidden="true"><circle cx="300" cy="46" r="26" fill="#e3b341" opacity=".07"/><path d="M0 100V70h32V62h40V74h30V58h26V66h44V52h24V64h40V72h30V60h36V68h34V56h28V70h36V100Z" fill="#1a1008" opacity=".9"/><path d="M0 100V84h40V78h34V88h48V80h30V90h60V82h44V76h28V86h46V80h32V90h38V100Z" fill="#110a05"/></svg>
+<div class="bd" aria-hidden="true"><i style="background:#e3b341"></i><i style="background:#6dbb4a"></i><i style="background:#45c3b3"></i><i style="background:#d07a45"></i><i style="background:#e8c27a"></i><i style="background:#d9654a"></i></div>
+<div class="in"><div class="dm"></div><h1>AYÉ</h1><div class="rl"></div>
+<ul aria-hidden="true"><li id="ldk0" style="--c:#e3b341"><i></i>Oyo</li><li id="ldk1" style="--c:#6dbb4a"><i></i>Ife</li><li id="ldk2" style="--c:#45c3b3"><i></i>Dahomey</li><li id="ldk3" style="--c:#d07a45"><i></i>Benin</li><li id="ldk4" style="--c:#e8c27a"><i></i>Songhai</li><li id="ldk5" style="--c:#d9654a"><i></i>Kush</li></ul>
+<div class="tr"><div class="fl" id="ldf"></div></div>
+<div class="mg"><b id="ldm">Preparing the world.</b><span id="ldd"></span></div>
+<div class="ep"><b id="ldet"></b><p id="lded"></p><button id="ldr" type="button">Retry</button></div></div></div>
+<div id="fv" aria-hidden="true"></div>
+
 <canvas id="c"></canvas>
 <div id="kn" role="status" aria-live="polite"><div class="ke"></div><div class="kt"></div><div class="kd"></div><div class="ks"></div></div>
 <div id="nav" data-k="0" data-m="0" aria-label="Compass"><div class="nt"><div class="ns"></div></div><i class="nm"></i><div class="nk"><b id="rg">OYO</b><span id="rs">Savanna kingdom</span></div><div class="nc"></div></div>
@@ -66,8 +107,8 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 <div class="btns"><button id="bmap">Map</button><button id="bt">Travel</button><button id="bn" aria-pressed="true" title="Compass / coordinates (N)">Nav</button><button id="bv">1st/3rd</button><button id="bj">Jump</button><button id="bp">＋</button><button id="bm">－</button><button id="bq">Q</button><button id="bs">Snd</button></div>
 <div id="map"><canvas id="mc"></canvas><div class="mbar"><b>AYÉ · World Map</b><button id="mn">N↑</button><button id="mclose">✕</button></div><div id="sheet"><b id="sn"></b> <span id="sc" style="opacity:.8"></span><br><span id="sd"></span><button id="stv">Travel here</button></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="aye-net.js" defer></script><!--AYE-S1: optional multiplayer client; harmless if the file or server is absent-->
-<script>
+<!--AYE-S1: optional multiplayer client; harmless if the file or server is absent-->
+<script type="text/plain" data-aye-chunk="0" data-m="Preparing the world." data-d="Starting the engine">
 const cv=document.getElementById('c');
 const ren=new THREE.WebGLRenderer({canvas:cv,antialias:false});
 ren.setPixelRatio(Math.min(devicePixelRatio,1.5));ren.shadowMap.enabled=true;
@@ -75,7 +116,8 @@ const scene=new THREE.Scene();scene.background=new THREE.Color(0x9ccfe8);scene.f
 const cam=new THREE.PerspectiveCamera(65,1,.1,400);
 const hemi=new THREE.HemisphereLight(0xcfe8ff,0x9a7b45,.8);scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xfff0d0,1.1);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
-const sc=sun.shadow.camera;sc.left=sc.bottom=-45;sc.right=sc.top=45;sc.near=1;sc.far=200;scene.add(sun,sun.target);
+const sc=sun.shadow.camera;sc.left=sc.bottom=-45;sc.right=sc.top=45;sc.near=1;sc.far=200;scene.add(sun,sun.target);</script>
+<script type="text/plain" data-aye-chunk="1" data-m="Preparing the world." data-d="Shaping terrain, rivers and kingdoms">
 
 // ---------- noise & terrain ----------
 /*AYE-S0:PURE-BEGIN terrain math below has no THREE/DOM dependency; the Stage 1 server will extract it*/
@@ -192,7 +234,8 @@ void main(){
 scene.add(water);
 let _tod=.28,_sa=1,_dy=1,_dk=0;const DUSK=new THREE.Color(0xf0a060),skD=new THREE.Color(0x5aa8e0),skT={value:new THREE.Color(0x5aa8e0)},skH={value:new THREE.Color(0xd8e6cf)};
 const skDome=new THREE.Mesh(new THREE.SphereGeometry(350,16,8),new THREE.ShaderMaterial({uniforms:{top:skT,hor:skH},side:THREE.BackSide,depthWrite:false,fog:false,vertexShader:'varying vec3 vP;void main(){vP=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform vec3 top,hor;varying vec3 vP;void main(){float h=clamp(vP.y,0.,1.);gl_FragColor=vec4(mix(hor,top,pow(h,.55)),1.);}'}));skDome.frustumCulled=false;skDome.renderOrder=-10;scene.add(skDome);
-const skSun=new THREE.Mesh(new THREE.PlaneGeometry(36,36),new THREE.MeshBasicMaterial({color:0xfff3c0,fog:false,depthWrite:false}));skSun.renderOrder=-9;scene.add(skSun);
+const skSun=new THREE.Mesh(new THREE.PlaneGeometry(36,36),new THREE.MeshBasicMaterial({color:0xfff3c0,fog:false,depthWrite:false}));skSun.renderOrder=-9;scene.add(skSun);</script>
+<script type="text/plain" data-aye-chunk="2" data-m="Preparing the world." data-d="Gathering clouds">
 // ---------- clouds (Enhancement 02): block-voxel cloud layers; drift, wrap and fade run in the shaders (no per-cloud CPU work) ----------
 const CLD=(()=>{const SPAN=700;let sd0=0x2f6e2b1;const R=()=>{sd0=sd0+0x6D2B79F5|0;let t=Math.imul(sd0^sd0>>>15,1|sd0);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};/* private PRNG: never touches the world's rnd() */
 const FC=[[1,0,0,[[1,0,1],[1,0,0],[1,1,0],[1,1,1]]],[-1,0,0,[[0,0,0],[0,0,1],[0,1,1],[0,1,0]]],[0,1,0,[[0,1,1],[1,1,1],[1,1,0],[0,1,0]]],[0,-1,0,[[0,0,0],[1,0,0],[1,0,1],[0,0,1]]],[0,0,1,[[0,0,1],[1,0,1],[1,1,1],[0,1,1]]],[0,0,-1,[[1,0,0],[0,0,0],[0,1,0],[1,1,0]]]];
@@ -239,7 +282,8 @@ function update(dt){T+=dt;/* own clock: no jump after the map is closed */
  U.lit.value.copy(WH).lerp(sun.color,.55+.3*dk).lerp(tmp,1-gl);
  for(const l of LY)l.u.op.value=l.o.op*(.4+.6*gl)}
 return{update,LY,SPAN,U,build,FC,defs}})();
-function cloudsUpdate(dt){CLD.update(dt)}
+function cloudsUpdate(dt){CLD.update(dt)}</script>
+<script type="text/plain" data-aye-chunk="3" data-m="Loading the environment." data-d="Preparing building blocks">
 
 // ---------- helpers ----------
 const wT={value:0},_wa={0xffffff:.18,0x5f8a3a:.03,0x7aa347:.03,0x2f6b2f:.03,0x3b8238:.03,0x3f7d2c:.04,0x1f5a2a:.025,0x2a7233:.025,0x338a3c:.025,0x6a8a3a:.03,0x7a9a45:.03};
@@ -265,7 +309,8 @@ function bgrid(){GR=Array.from({length:GN*GN},()=>({a:[],t:[]}));const put=(l,x0
 function blocked(x,z,r,y){if(!GR)bgrid();const c=GR[cl(Math.floor((z+W/2)/GC),0,GN-1)*GN+cl(Math.floor((x+W/2)/GC),0,GN-1)];
  for(const a of c.a)if(x>a[0]-r&&x<a[1]+r&&z>a[2]-r&&z<a[3]+r&&(y===undefined||y<a[4]-.4))return 1;
  for(const t of c.t)if((x-t[0])**2+(z-t[1])**2<(t[2]+r)**2)return 1;return 0}
-const ground=(x,z)=>{let h=gh(x,z);for(const p of PL)if(x>p[0]&&x<p[1]&&z>p[2]&&z<p[3])h=Math.max(h,p[4]);return h};
+const ground=(x,z)=>{let h=gh(x,z);for(const p of PL)if(x>p[0]&&x<p[1]&&z>p[2]&&z<p[3])h=Math.max(h,p[4]);return h};</script>
+<script type="text/plain" data-aye-chunk="4" data-m="Loading the environment." data-d="Planting vegetation">
 
 // ---------- AYE-P2: Oyo settlement layout constants (pure maths) ----------
 /*AYE-P2*/const OY={cx:SET.x,cz:SET.z,a:31,b:34};/* oval rampart: semi-axes 31 (x) by 34 (z) about the settlement anchor; all inside the flat r<36 ground */
@@ -292,7 +337,8 @@ const blade=new THREE.CylinderGeometry(0,.13,1,4,1,true).translate(0,.5,0);blade
  cc.setHSL(.1+rnd()*.12+IW(t[0],t[2])*.1+BW(t[0],t[2])*.1-(SW(t[0],t[2])+KW(t[0],t[2]))*.03,.5,.3+rnd()*.17);m.setColorAt(i,cc)},false);gm.instanceColor.needsUpdate=true;
 inst(blade,lam(0xffffff),gr,(o,t,i,m)=>{const a=hash(i,3),b=hash(i,5),x=t[0]+(a-.5)*2.4,z=t[2]+(b-.5)*2.4;o.position.set(x,gh(x,z),z);o.rotation.y=a*6;o.scale.set(1,.5+hash(i,7)*1.4,1);cc.setHSL(.1+hash(i,9)*.12+IW(x,z)*.1+BW(x,z)*.1-(SW(x,z)+KW(x,z))*.03,.5,.3+hash(i,11)*.17);m.setColorAt(i,cc)},false);
 const rk=scatter(90,(x,z,y)=>y>2.5&&d0(x,z)>40);
-inst(bg(1,1,1),lam(0x8a7d6c),rk,(o,t)=>{const s=1+rnd()*2.5;o.position.set(t[0],t[1]-.3,t[2]);o.rotation.set(rnd(),rnd()*3,rnd()*.4);o.scale.set(s*1.3,s,s)},true);
+inst(bg(1,1,1),lam(0x8a7d6c),rk,(o,t)=>{const s=1+rnd()*2.5;o.position.set(t[0],t[1]-.3,t[2]);o.rotation.set(rnd(),rnd()*3,rnd()*.4);o.scale.set(s*1.3,s,s)},true);</script>
+<script type="text/plain" data-aye-chunk="5" data-m="Loading the environment." data-d="Raising Oyo-Ile" data-k="0">
 
 // ---------- Oyo palace & settlement ----------
 const coneG=new THREE.ConeGeometry(1,1,4).rotateY(Math.PI/4);
@@ -371,7 +417,8 @@ const MK=[];[-11.5,-8.5,-2.5].forEach((z,i)=>{stall(16.9,z,'E',BNR[i%4]);stall(2
 box(20.5,-7.5,.4,.4,6,Y,WOOD);box(21.05,-7.5,1.1,.06,1.6,Y+4,BNR[0],false);box(20.5,-7.5,1.2,1.2,.25,Y,LT,false);
 strip([[20,_gz],[20,-1]],4,STR,.09);strip([[13.8,-5.5],[16,-5.5]],3,STR,.09);
 /* anchor points for future merchant NPCs / player businesses (not in the world hash) */
-const OYO_SLOTS={market:MK.map(p=>({x:p[0],z:p[1]})),throne:{x:0,z:-21},gate:{x:0,z:-6}};
+const OYO_SLOTS={market:MK.map(p=>({x:p[0],z:p[1]})),throne:{x:0,z:-21},gate:{x:0,z:-6}};</script>
+<script type="text/plain" data-aye-chunk="6" data-m="Loading the environment." data-d="Ife and Dahomey" data-k="1,2">
 /*AYE-P3:END*/
 
 // ---------- IFE: forest, undergrowth, town ----------
@@ -408,7 +455,8 @@ const cr2=scatter(2600,(x,z,y)=>DW(x,z)>.5&&y>0&&y<2&&vn(x*.04+30,z*.04)>.6&&Mat
  [-10,10].forEach(x=>{box(X+x,Z+3,6,5,3.2,Y,0xb4552f);roof(X+x,Z+3,8,7,Y+3.2,3.4,0x7d6b2f)});
  box(X,Z+5,2,2,1,Y,0x6a4a3a);box(X,Z+5,1.4,1.4,.3,Y+1,0xc9a227,false);
  for(let i=0;i<12;i++){const a=i/12*6.283+.2,r=38+rnd()*8,x=X+Math.cos(a)*r,z=Z+Math.sin(a)*r;
-  if(DW(x,z)>.5&&gh(x,z)>0&&Math.abs(z-roadZ(x))>6&&Math.abs(z)<W/2-15)hut(x,z,gh(x,z),.9+rnd()*.3)}}
+  if(DW(x,z)>.5&&gh(x,z)>0&&Math.abs(z-roadZ(x))>6&&Math.abs(z)<W/2-15)hut(x,z,gh(x,z),.9+rnd()*.3)}}</script>
+<script type="text/plain" data-aye-chunk="7" data-m="Loading the environment." data-d="Benin and Songhai" data-k="3,4">
 
 // ---------- BENIN: rainforest, rivers, palace ----------
 const bl=(x,z,y)=>BW(x,z)>.35&&y>-1.5&&y<8&&!onRoad(x,z)&&Math.hypot(x-BT.x,z-BT.z)>34&&Math.abs(x-xs(z))>5&&Math.abs(z-(135+Math.sin(x*.035)*14))>7;
@@ -446,7 +494,8 @@ const rv=x=>-70+Math.sin(x*.03)*8,mil=scatter(1800,(x,z,y)=>SW(x,z)>.4&&y>-1&&y<
  box(X-10,Z+4,5,5,10,Y,M2);box(X-10,Z+4,3.6,3.6,2,Y+10,M);roof(X-10,Z+4,3.6,3.6,Y+12,2.2,0x8a6a3a);box(X-10,Z+4,.5,.7,.5,Y+14.2,0xf5f0e0,false);
  [3,15].forEach(x=>{box(X+x,Z+8.5,2.6,2.6,7,Y,M2);roof(X+x,Z+8.5,2.8,2.8,Y+7,1.8,0x8a6a3a);box(X+x,Z+8.5,.4,.6,.4,Y+8.8,0xf5f0e0,false)});
  for(let i=0;i<14;i++){const a=i/14*6.283+.2,r=38+rnd()*14,x=X+Math.cos(a)*r,z=Z+Math.sin(a)*r;
-  if(SW(x,z)>.5&&gh(x,z)>-.5&&Math.abs(z-rv(x))>16&&Math.abs(x)<W/2-15&&z>-W/2+15&&!onRoad(x,z)){const y=gh(x,z)-.5;box(x,z,6,5,3.2,y,M);box(x,z,6.6,5.6,.4,y+3.2,M2,false);box(x,z+2.55,1,.2,1.7,y+.5,0x2a1a10,false)}}}
+  if(SW(x,z)>.5&&gh(x,z)>-.5&&Math.abs(z-rv(x))>16&&Math.abs(x)<W/2-15&&z>-W/2+15&&!onRoad(x,z)){const y=gh(x,z)-.5;box(x,z,6,5,3.2,y,M);box(x,z,6.6,5.6,.4,y+3.2,M2,false);box(x,z+2.55,1,.2,1.7,y+.5,0x2a1a10,false)}}}</script>
+<script type="text/plain" data-aye-chunk="8" data-m="Loading the environment." data-d="Kush and the Nile valley" data-k="5">
 
 // ---------- KUSH: plateaus, Nile valley, Meroë ----------
 const xk=z=>128+Math.sin(z*.035)*10;
@@ -460,7 +509,8 @@ const kc=scatter(1500,(x,z,y)=>KW(x,z)>.4&&y>-1&&y<1.5&&Math.abs(x-xk(z))>7&&Mat
  for(let k=0;k<5;k++)[-3.5,3.5].forEach(s=>{box(X+s,Z+1+k*2.6,1,2,1.1,Y,M2,false);box(X+s,Z-.2+k*2.6,.8,.8,.8,Y+1.1,M2,false)});
  [[-30,-26],[-18,-30],[-6,-27],[6,-30],[18,-27],[30,-26]].forEach(([a,b])=>{const x=X+a,z=Z+b;roof(x,z,7,7,Y,11,0xb5683a);AB.push([x-3.2,x+3.2,z-3.2,z+3.2,Y+11]);box(x,z+4.2,3.2,2,3,Y,M)});
  for(let i=0;i<12;i++){const a=i/12*6.283+.2,r=40+rnd()*14,x=X+Math.cos(a)*r,z=Z+Math.sin(a)*r;
-  if(KW(x,z)>.5&&gh(x,z)>-.5&&Math.abs(x-xk(z))>14&&Math.abs(x)<W/2-15&&z>-W/2+15&&!onRoad(x,z)){const y=gh(x,z)-.5;box(x,z,6,5,3.2,y,M);box(x,z,6.6,5.6,.4,y+3.2,M2,false);box(x,z+2.55,1,.2,1.7,y+.5,0x2a1a10,false)}}}
+  if(KW(x,z)>.5&&gh(x,z)>-.5&&Math.abs(x-xk(z))>14&&Math.abs(x)<W/2-15&&z>-W/2+15&&!onRoad(x,z)){const y=gh(x,z)-.5;box(x,z,6,5,3.2,y,M);box(x,z,6.6,5.6,.4,y+3.2,M2,false);box(x,z+2.55,1,.2,1.7,y+.5,0x2a1a10,false)}}}</script>
+<script type="text/plain" data-aye-chunk="9" data-m="Loading the environment." data-d="Neighbourhoods and craft quarter">
 
 /*AYE-P4:BEGIN Neighbourhoods, craft quarter, shrine, stables (invented, Yoruba-inspired; not claimed as historically accurate). Uses no rnd(): world hash is unchanged.*/
 const OYA=[],GW=[],LN=[],SMK=[],BAN=[],NPCS=[];
@@ -525,7 +575,8 @@ box(-11,11.4,1.5,1.5,.8,Y,STN);box(-11,11.4,.9,.9,.04,Y+.8,0x1a3a4a,false);[-.6,
 NPCS.push(['walk',-14.3,-18,-14.3,-4,{torso:IND}],['walk',13.8,-26,13.8,-4,{torso:RD,hat:WHT}],['walk',8,5,8,12,{torso:0x3a8a4a}],['idle',20.5,-4.6,20.5,-7.5,{torso:OCH}],['walk',0,18,0,8,{torso:WHT}]);
 [[3.7,20],[-3.7,20],[3.7,12],[-3.7,12],[6.3,9.4],[-6.3,-3],[6.3,-3],[4.2,-11.5],[-4.2,-11.5],[20.4,-3.5],[20.4,-12.4],[-14.8,-14.4],[-14.8,-7]].forEach(p=>lan(p[0],p[1]));
 OG.forEach((g,i)=>{[-1,1].forEach(s=>{const p=gw(g,s*3.4,-5.4);lan(p[0],p[1],2.2)});const p=gw(g,5.5,0);box(p[0],p[1],.22,.22,2.8,Y+12.2,WOOD,false);BAN.push([p[0],Y+14.5,p[1],BNR[i%4],2.2])});
-[[-8,-4.5],[9,-3],[-9,16],[3,25],[-2,-33],[11,-31]].forEach(([x,z])=>{pot(x,z);pot(x+.7,z+.3,.8,RD)});[[-12.4,15.2],[7.2,10.2],[-24.4,-9]].forEach(([x,z])=>{box(x,z,1.4,.7,.7,Y,0x6b4a2b,false);box(x,z,1.2,.6,.5,Y+.7,0x7a5a3a,false)});
+[[-8,-4.5],[9,-3],[-9,16],[3,25],[-2,-33],[11,-31]].forEach(([x,z])=>{pot(x,z);pot(x+.7,z+.3,.8,RD)});[[-12.4,15.2],[7.2,10.2],[-24.4,-9]].forEach(([x,z])=>{box(x,z,1.4,.7,.7,Y,0x6b4a2b,false);box(x,z,1.2,.6,.5,Y+.7,0x7a5a3a,false)});</script>
+<script type="text/plain" data-aye-chunk="10" data-m="Loading the environment." data-d="Fields, trails and outskirts">
 /*AYE-P4:END*/
 /*AYE-P5:BEGIN Outskirts: fields, trails, pond, trees, rocks, rural structures. Deterministic hash scatter (no rnd()).*/
 const sc2=(n,f,s)=>{const o=[];for(let i=0;i<n*40&&o.length<n;i++){const a=hash(i,s)*6.283,r=37+hash(i,s+1)*46,x=SET.x+Math.cos(a)*r,z=SET.z+Math.sin(a)*r;if(Math.abs(x)>W/2-14||Math.abs(z)>W/2-14)continue;const y=gh(x,z);if(y>-.9&&y<6&&!onRoad(x,z)&&IW(x,z)<.4&&DW(x,z)<.4&&BW(x,z)<.4&&SW(x,z)<.4&&KW(x,z)<.4&&(!f||f(x,z,y)))o.push([x,y,z])}return o};
@@ -549,14 +600,16 @@ const lg4=sc2(10,(x,z)=>!inOval(x,z,4));lg4.forEach((t,i)=>rbox(t[0],t[2],.6,2.6
  fx(34,-6,46,-6);fx(46,-6,46,8);fx(46,8,34,8);fx(34,8,34,2);fx(34,-2,34,-6);OYO_SLOTS.paddock={x:40,z:1};
  let best=null;for(let a=0;a<6.283;a+=.4)for(let r=42;r<=74;r+=4){const x=SET.x+Math.cos(a)*r,z=SET.z+Math.sin(a)*r,c=gh(x,z);if(c<-.6||c>2||onRoad(x,z)||Math.abs(x)>W/2-22||Math.abs(z)>W/2-22||IW(x,z)>.3||DW(x,z)>.3||BW(x,z)>.3||FL.some(f=>Math.abs(x-f[0])<f[2]&&Math.abs(z-f[1])<f[3]))continue;let mn=9,mx=-9;for(let k=0;k<8;k++){const h=gh(x+Math.cos(k*.785)*5,z+Math.sin(k*.785)*5);mn=Math.min(mn,h);mx=Math.max(mx,h)}if(mn-c>.3&&mx-mn<1.6&&(!best||mn-c>best.d))best={x,z,y:mn-.12,d:mn-c}}
  if(best){const pw=new THREE.Mesh(new THREE.CylinderGeometry(5,5,.1,14),new THREE.MeshLambertMaterial({color:0x3f7f8f,transparent:true,opacity:.85}));pw.position.set(best.x,best.y,best.z);scene.add(pw);OYO_SLOTS.pond={x:best.x,z:best.z};
-  for(let i=0;i<22;i++){const a=hash(i,21)*6.283,r=4.4+hash(i,22)*1.6,x=best.x+Math.cos(a)*r,z=best.z+Math.sin(a)*r;box(x,z,.12,.12,1.2+hash(i,23)*1.2,gh(x,z)-.1,0x8a9a45,false)}}}
+  for(let i=0;i<22;i++){const a=hash(i,21)*6.283,r=4.4+hash(i,22)*1.6,x=best.x+Math.cos(a)*r,z=best.z+Math.sin(a)*r;box(x,z,.12,.12,1.2+hash(i,23)*1.2,gh(x,z)-.1,0x8a9a45,false)}}}</script>
+<script type="text/plain" data-aye-chunk="11" data-m="Loading the environment." data-d="Finalising the landscape">
 /*AYE-P5:END*/
 
 flushB();
 const _gc={},bgc=(w,h,d)=>{const k=w+'_'+h+'_'+d;return _gc[k]||(_gc[k]=new THREE.BoxGeometry(w,h,d))};
 const SL=new THREE.Vector3(40,60,25),SR=new THREE.Vector3(0,1,0).cross(SL.clone().normalize()).normalize(),SU=SL.clone().normalize().cross(SR);
 let _pr=Math.min(devicePixelRatio,1.5),_pm=_pr,_fe=16,_lt=performance.now(),_ac=0,_oc=0,_fc=0,_bd=0,QL=2;
-function setQL(v){QL=v;_pm=Math.min(devicePixelRatio,[1,1.25,1.5][v]);_pr=Math.min(_pr,_pm);ren.setPixelRatio(_pr);resize();sun.castShadow=v>0;INS.forEach(e=>{if(e.g)e.m.count=Math.ceil(e.n*[.35,.65,1][v])});document.getElementById('bq').textContent='Q:'+'LMH'[v]}
+function setQL(v){QL=v;_pm=Math.min(devicePixelRatio,[1,1.25,1.5][v]);_pr=Math.min(_pr,_pm);ren.setPixelRatio(_pr);resize();sun.castShadow=v>0;INS.forEach(e=>{if(e.g)e.m.count=Math.ceil(e.n*[.35,.65,1][v])});document.getElementById('bq').textContent='Q:'+'LMH'[v]}</script>
+<script type="text/plain" data-aye-chunk="12" data-m="Preparing wildlife." data-d="Animals and villagers">
 // ---------- characters ----------
 function limb(p,w,h,d,c,x,y){const q=new THREE.Group();q.position.set(x,y,0);const m=new THREE.Mesh(bgc(w,h,d),lam(c));m.position.y=-h/2;m.castShadow=true;q.add(m);p.add(q);return q}
 function part(p,w,h,d,c,x,y,z){const m=new THREE.Mesh(bgc(w,h,d),lam(c));m.position.set(x,y,z);m.castShadow=true;p.add(m);return m}
@@ -675,7 +728,8 @@ function ub(b,dt){unap(b);ub0(b,dt);idle(b,dt)}
 OYA.push((dt)=>{for(const b of STATIC){unap(b);idle(b,dt)}});
 const birds=[];for(let i=0;i<16;i++){const q=new THREE.Group();part(q,.3,.2,.5,i%3?0x222222:0xf2f2f2,0,0,0);
  const wl=new THREE.Group(),wr=new THREE.Group();part(wl,.9,.05,.3,0x333333,-.45,0,0);part(wr,.9,.05,.3,0x333333,.45,0,0);q.add(wl,wr);
- birds.push({q,wl,wr,cx:(rnd()-.5)*300,cz:(rnd()-.5)*300,r:20+rnd()*40,a:rnd()*6,h:16+rnd()*14,s:.15+rnd()*.15});scene.add(q)}
+ birds.push({q,wl,wr,cx:(rnd()-.5)*300,cz:(rnd()-.5)*300,r:20+rnd()*40,a:rnd()*6,h:16+rnd()*14,s:.15+rnd()*.15});scene.add(q)}</script>
+<script type="text/plain" data-aye-chunk="13" data-m="Setting up controls." data-d="Movement and camera">
 
 // ---------- input ----------
 const P={x:4,z:32,y:gh(4,32),vy:0,on:0,yaw:0,pitch:.28,face:0,ph:0};
@@ -701,7 +755,8 @@ cv.addEventListener('pointermove',e=>{
  if(joy&&e.pointerId===joy.id){jv.x=cl((e.clientX-joy.x)/50,-1,1);jv.y=cl((e.clientY-joy.y)/50,-1,1);knob.style.transform=`translate(${jv.x*30}px,${jv.y*30}px)`}
  else if(lk&&e.pointerId===lk.id){P.yaw-=(e.clientX-lk.x)*.006;P.pitch=cl(P.pitch+(e.clientY-lk.y)*.006,-1.3,1.3);lk.x=e.clientX;lk.y=e.clientY}});
 const up=e=>{if(joy&&e.pointerId===joy.id){joy=null;jv.x=jv.y=0;ring.style.display='none';knob.style.transform=''}if(lk&&e.pointerId===lk.id)lk=null};
-cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);</script>
+<script type="text/plain" data-aye-chunk="14" data-m="Setting up controls." data-d="The world map">
 
 // ---------- world map ----------
 const KG=[['OYO','Oyo-Ile','Open savanna, rolling grassland and rocky hills.',SET,[4,32]],['IFE','Ile-Ife','Dense woodland, fertile valleys and streams.',IT,[IT.x+4,IT.z+26]],['DAHOMEY','Abomey','Coastal lagoons, palms and open farmland.',DT,[DT.x+3,DT.z+28]],['BENIN','Benin City','Dense rainforest, winding rivers and fertile plains.',BT,[BT.x,BT.z+36]],['SONGHAI','Gao','Dry savanna, sandy plains and the broad river.',ST,[ST.x,ST.z+36]],['KUSH','Meroë','Arid highlands, rocky plateaus and the river valley.',KT,[KT.x,KT.z+36]]];
@@ -748,7 +803,8 @@ mc.addEventListener('pointermove',e=>{if(!mp.has(e.pointerId))return;const o=mp.
  mp.set(e.pointerId,[e.clientX,e.clientY]);drawMap()});
 const mUp=e=>{if(mp.size===1&&mm<8&&mp.has(e.pointerId)){const sx=e.clientX-innerWidth/2,sy=e.clientY-innerHeight/2,cr=Math.cos(V.r),sr=Math.sin(V.r),wx=V.x+(sx*cr+sy*sr)/V.s,wz=V.z+(-sx*sr+sy*cr)/V.s;if(Math.abs(wx)<W/2&&Math.abs(wz)<W/2)selectK(kOf(wx,wz))}mp.delete(e.pointerId)};
 mc.addEventListener('pointerup',mUp);mc.addEventListener('pointercancel',e=>mp.delete(e.pointerId));
-mc.addEventListener('wheel',e=>{e.preventDefault();V.s=cl(V.s*Math.exp(-e.deltaY*.001),.8,8);drawMap()},{passive:false});
+mc.addEventListener('wheel',e=>{e.preventDefault();V.s=cl(V.s*Math.exp(-e.deltaY*.001),.8,8);drawMap()},{passive:false});</script>
+<script type="text/plain" data-aye-chunk="15" data-m="Setting up controls." data-d="Atmosphere and ambience">
 
 // ---------- loop ----------
 function resize(){ren.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
@@ -1044,7 +1100,8 @@ function tick(){requestAnimationFrame(tick);if(mapOpen){clock.getDelta();return}
  cloudsUpdate(dt);
  for(const f of OYA)f(dt,t);
  /*AYE-S0*/if(AYE.onFrame)try{AYE.onFrame(dt,t)}catch(e){AYE.onFrame=null;console.error('AYE.onFrame disabled:',e)}
- ren.render(scene,cam)}
+ ren.render(scene,cam)}</script>
+<script type="text/plain" data-aye-chunk="16" data-m="Setting up controls." data-d="Sound">
 
 // ---------- audio (synthesized, positional) ----------
 const AU={};
@@ -1143,7 +1200,39 @@ const api={version:{stage:0,proto:PROTO,world:WORLD_VER},onFrame:null,player:P,a
  time:{dayLength:DAY_LEN,get:()=>_tod,set:v=>{_tod=((v%1)+1)%1}},view:{third:()=>third,dist:()=>dist},
  avatar,nodes,world:{hash:()=>hashes().hash,id:()=>WORLD_VER+':'+hashes().hash,report,manifest,manifestJSON,exportManifest},debug:{show,hide}};
 try{const qa=new URLSearchParams(location.search).get('aye');if(qa==='hash')show(false);else if(qa==='export')show(true)}catch(e){console.warn('AYE debug',e)}
-return api})();
+return api})();</script>
+<script type="text/plain" data-aye-chunk="17" data-m="Entering AYÉ." data-d="">
 /*AYE-S0:BRIDGE-END*/
 tick();
+</script>
+<script>
+/* Staged start-up. The original world script is stored below as ordered, unmodified chunks (same order, same global scope) and run one per frame, so the loading screen can paint real progress between stages. */
+(function(){
+ const $=id=>document.getElementById(id),ov=$('ld'),bar=$('ldf'),msg=$('ldm'),det=$('ldd'),chunks=[].slice.call(document.querySelectorAll('script[data-aye-chunk]'));
+ const total=chunks.length+2;let done=0,where='engine';
+ const prog=()=>{bar.style.transform='scaleX('+Math.min(1,done/total).toFixed(4)+')'};
+ const frame=()=>new Promise(r=>{let d=0;const f=()=>{if(!d){d=1;r()}};requestAnimationFrame(()=>setTimeout(f,0));setTimeout(f,120)});/* paint, then continue (timer fallback for background tabs) */
+ const wait=ms=>new Promise(r=>setTimeout(r,ms));
+ function fail(title,text){where=where;ov.classList.add('er');ov.setAttribute('aria-busy','false');$('ldet').textContent=title;$('lded').textContent=text;const b=$('ldr');b.onclick=()=>where==='engine'?start():location.reload();try{b.focus({preventScroll:true})}catch(e){}}
+ function load(src){return new Promise((res,rej)=>{const s=document.createElement('script');const t=setTimeout(()=>rej(new Error('timeout')),15000);s.onload=()=>{clearTimeout(t);res()};s.onerror=()=>{clearTimeout(t);rej(new Error('load'))};s.src=src;document.head.appendChild(s)})}
+ function exec(code){let er=null;const h=e=>{er=er||e.error||new Error(e.message||'Script error')};addEventListener('error',h);try{const s=document.createElement('script');s.text=code;document.head.appendChild(s);s.remove()}finally{removeEventListener('error',h)}if(er)throw er}
+ async function engine(){if(typeof THREE!=='undefined')return true;ov.classList.remove('er');msg.textContent='Loading the game engine.';det.textContent='';
+  for(const u of['https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js','https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js']){try{await load(u);if(typeof THREE!=='undefined')return true}catch(e){}}
+  fail('AYÉ needs a connection to start',navigator.onLine===false?'You appear to be offline. Connect to the internet and try again.':'The game engine could not be downloaded. Check your connection and try again.');return false}
+ /* multiplayer client: formerly a deferred script (ran after the world script, before DOMContentLoaded); it still starts right after the world is built, with the same events replayed for it */
+ function net(){const dA=document.addEventListener,wA=addEventListener,rs=()=>{document.addEventListener=dA;window.addEventListener=wA};
+  document.addEventListener=function(t,f,o){if(t==='DOMContentLoaded'){queueMicrotask(()=>{try{f.call(document,new Event('DOMContentLoaded'))}catch(e){console.error(e)}});return}return dA.call(this,t,f,o)};
+  window.addEventListener=function(t,f,o){if(t==='load'&&document.readyState==='complete'){queueMicrotask(()=>{try{f.call(window,new Event('load'))}catch(e){console.error(e)}});return}return wA.call(this,t,f,o)};
+  const s=document.createElement('script');s.src='aye-net.js';s.onload=s.onerror=rs;document.head.appendChild(s)}
+ /* travel: short fade around the existing Travel / Travel here actions; one at a time, controls stay live */
+ function veil(){const v=$('fv');let busy=0;['bt','stv'].forEach(id=>{const b=$(id),f=b&&b.onclick;if(!f)return;b.onclick=function(ev){if(busy)return;busy=1;v.classList.add('on');setTimeout(()=>{try{f.call(b,ev)}finally{frame().then(frame).then(()=>wait(140)).then(()=>{v.classList.remove('on');return wait(320)}).then(()=>{busy=0})}},270)}})}
+ async function start(){where='engine';if(!await engine())return;if(!done){done=1;prog()}where='stage';
+  for(let i=0;i<chunks.length;i++){const c=chunks[i];msg.textContent=c.dataset.m;det.textContent=c.dataset.d||'';await frame();
+   try{exec(c.text+'\n//# sourceURL=aye-stage-'+i+'.js')}catch(e){console.error(e);const gl=/webgl|context/i.test(String(e&&e.message));
+    fail(gl?'3D graphics are unavailable':'AYÉ couldn\u2019t finish loading',gl?'Your browser couldn\u2019t start WebGL. Try closing other tabs or apps, or use a different browser.':'Something went wrong while '+(c.dataset.d||'starting').toLowerCase()+'. Retrying usually fixes it.');return}
+   done++;prog();if(c.dataset.k)c.dataset.k.split(',').forEach(k=>$('ldk'+k).classList.add('on'))}
+  net();await frame();await frame();done++;prog();await wait(350);veil();
+  ov.classList.add('out');ov.setAttribute('aria-busy','false');setTimeout(()=>ov.remove(),1000)}
+ start();
+})();
 </script></body></html>
