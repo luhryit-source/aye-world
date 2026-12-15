@@ -4,27 +4,43 @@
 <meta name="claude:search" content="A playable blocky 3D prototype of the Oyo kingdom from the AYÉ game, now with courtyard neighbourhoods, a craft quarter, a shrine, stables, farms, a night lantern mode and ambient smoke, banners and villagers. Walk through open savanna with acacia trees, rocky hills, a dirt trade road, a walled Yoruba palace compound and huts, with antelopes, elephants, lions and birds. Switch between first-person and third-person views; works with touch controls. Resembles a low-poly Minecraft-style African open world.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
-:root{--bg:#cfe3c8;--chip:rgba(40,28,14,.62);--fg:#fff7e6;box-sizing:border-box}
+:root{--bg:#cfe3c8;--chip:rgba(40,28,14,.62);--fg:#fff7e6;--gold:#e3b341;--line:rgba(227,179,65,.3);box-sizing:border-box}
 @media(prefers-color-scheme:dark){:root{--bg:#1c2a1a}}
 :root[data-theme=dark]{--bg:#1c2a1a}
 html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);font-family:system-ui,sans-serif;color:var(--fg)}
 canvas{display:block;width:100%;height:100%;touch-action:none}
-.hud{position:fixed;left:12px;top:calc(env(safe-area-inset-top,0px) + 10px);background:var(--chip);padding:8px 12px;border-radius:10px;font-size:13px;line-height:1.35;pointer-events:none}
-.hud b{font-size:16px;letter-spacing:.04em}
-.btns{position:fixed;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);display:flex;flex-direction:column;gap:8px}
-.btns button{background:var(--chip);color:var(--fg);border:1px solid rgba(255,255,255,.25);border-radius:12px;min-width:56px;height:44px;font-size:15px;touch-action:manipulation}
+.hud{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);transform:translateX(-50%);max-width:calc(100vw - 170px);background:var(--chip);border:1px solid var(--line);padding:6px 12px;border-radius:10px;font-size:12px;letter-spacing:.03em;line-height:1.35;text-align:center;pointer-events:none;animation:hf 1.2s 14s forwards}
+@keyframes hf{to{opacity:0}}
+/* compass / navigation readout */
+#nav{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 8px);transform:translateX(-50%);width:min(90vw,340px);box-sizing:border-box;z-index:4;pointer-events:none;background:var(--chip);border:1px solid var(--line);border-radius:12px;padding:5px 10px 6px;text-align:center;--ac:#e3b341;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+#nav .nt{position:relative;height:26px;overflow:hidden;border-bottom:1px solid var(--line);-webkit-mask-image:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent);mask-image:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent)}
+#nav .ns{position:absolute;left:50%;top:0;height:100%;will-change:transform}
+#nav .tk{position:absolute;bottom:0;width:1px;height:6px;background:rgba(255,247,230,.4)}
+#nav .tk.m{height:9px;background:rgba(255,247,230,.6)}#nav .tk.c{height:11px;background:#fff7e6}
+#nav .lb{position:absolute;top:1px;transform:translateX(-50%);font-size:10px;font-weight:600;letter-spacing:.06em;opacity:.78}
+#nav .lb.c{font-size:13px;opacity:1}#nav .lb.n{color:var(--gold)}
+#nav .nm{position:absolute;left:50%;top:27px;width:7px;height:7px;margin-left:-3.5px;transform:rotate(45deg);background:var(--ac);box-shadow:0 0 0 2px rgba(36,24,10,.8)}
+#nav .nk{margin-top:7px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#nav #rg{color:var(--ac);font-size:12px;letter-spacing:.16em}
+#nav #rs{opacity:.75;text-transform:none;letter-spacing:.03em}#nav #rs:before{content:" \00b7  "}
+#nav .nc{display:none;margin-top:2px;font-size:11px;opacity:.8;letter-spacing:.05em;font-variant-numeric:tabular-nums}
+#nav[data-m="1"] .nc{display:block}#nav[data-m="2"]{display:none}
+#nav[data-k="1"]{--ac:#6dbb4a}#nav[data-k="2"]{--ac:#45c3b3}#nav[data-k="3"]{--ac:#d07a45}#nav[data-k="4"]{--ac:#e8c27a}#nav[data-k="5"]{--ac:#d9654a}
+#bn[aria-pressed=false]{opacity:.6}
+.btns{position:fixed;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);display:flex;flex-direction:column;flex-wrap:wrap-reverse;justify-content:flex-end;align-content:flex-end;gap:8px;max-height:calc(100vh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 110px)}
+.btns button{background:var(--chip);color:var(--fg);border:1px solid var(--line);border-radius:12px;min-width:56px;height:44px;font-size:15px;touch-action:manipulation}
 #map{position:fixed;inset:0;z-index:20;display:none;background:#10201a}
 #mc{width:100%;height:100%;touch-action:none;display:block}
 .mbar{position:absolute;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 10px);display:flex;gap:8px;align-items:center;pointer-events:none}
 .mbar b{background:var(--chip);padding:8px 12px;border-radius:10px;font-size:15px;letter-spacing:.04em;flex:1}
-.mbar button{pointer-events:auto;background:var(--chip);color:var(--fg);border:1px solid rgba(255,255,255,.25);border-radius:12px;height:40px;min-width:44px;font-size:15px}
+.mbar button{pointer-events:auto;background:var(--chip);color:var(--fg);border:1px solid var(--line);border-radius:12px;height:40px;min-width:44px;font-size:15px}
 #sheet{position:absolute;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);background:var(--chip);border-radius:14px;padding:12px 14px;display:none;line-height:1.35}
 #sheet button{margin-top:8px;width:100%;height:44px;border-radius:12px;border:0;background:#e3b341;color:#2a1a08;font-weight:600;font-size:15px}
 #ring{position:fixed;display:none;width:110px;height:110px;margin:-55px 0 0 -55px;border:2px solid rgba(255,255,255,.5);border-radius:50%;pointer-events:none}
 #knob{position:absolute;left:35px;top:35px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.5)}
 
 /* kingdom notification */
-#kn{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 13vh);transform:translate(-50%,-8px);width:min(92vw,440px);box-sizing:border-box;padding:12px 20px 14px;text-align:center;pointer-events:none;z-index:5;opacity:0;transition:opacity .9s ease,transform .9s ease;--ac:#e3b341;--ac2:#8a5a14;
+#kn{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + max(13vh,96px));transform:translate(-50%,-8px);width:min(92vw,440px);box-sizing:border-box;padding:12px 20px 14px;text-align:center;pointer-events:none;z-index:5;opacity:0;transition:opacity .9s ease,transform .9s ease;--ac:#e3b341;--ac2:#8a5a14;
  background:linear-gradient(90deg,transparent,rgba(36,24,10,.6) 16%,rgba(36,24,10,.6) 84%,transparent);text-shadow:0 1px 3px rgba(0,0,0,.65)}
 #kn.on{opacity:1;transform:translate(-50%,0);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.8,.2,1)}
 #kn .ke{font-size:11px;letter-spacing:.32em;text-transform:uppercase;opacity:.85;color:var(--ac)}
@@ -44,9 +60,10 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 </style></head><body>
 <canvas id="c"></canvas>
 <div id="kn" role="status" aria-live="polite"><div class="ke"></div><div class="kt"></div><div class="kd"></div><div class="ks"></div></div>
-<div class="hud"><b id="rg">AYÉ · OYO</b><br><span id="rs">Savanna kingdom</span><br><span style="opacity:.8">Move: WASD / left thumb · Look: drag</span></div>
+<div id="nav" data-k="0" data-m="0" aria-label="Compass"><div class="nt"><div class="ns"></div></div><i class="nm"></i><div class="nk"><b id="rg">OYO</b><span id="rs">Savanna kingdom</span></div><div class="nc"></div></div>
+<div class="hud">Move: WASD / left thumb · Look: drag</div>
 <div id="ring"><div id="knob"></div></div>
-<div class="btns"><button id="bmap">Map</button><button id="bt">Travel</button><button id="bv">1st/3rd</button><button id="bj">Jump</button><button id="bp">＋</button><button id="bm">－</button><button id="bq">Q</button><button id="bs">Snd</button></div>
+<div class="btns"><button id="bmap">Map</button><button id="bt">Travel</button><button id="bn" aria-pressed="true" title="Compass / coordinates (N)">Nav</button><button id="bv">1st/3rd</button><button id="bj">Jump</button><button id="bp">＋</button><button id="bm">－</button><button id="bq">Q</button><button id="bs">Snd</button></div>
 <div id="map"><canvas id="mc"></canvas><div class="mbar"><b>AYÉ · World Map</b><button id="mn">N↑</button><button id="mclose">✕</button></div><div id="sheet"><b id="sn"></b> <span id="sc" style="opacity:.8"></span><br><span id="sd"></span><button id="stv">Travel here</button></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="aye-net.js" defer></script><!--AYE-S1: optional multiplayer client; harmless if the file or server is absent-->
@@ -957,11 +974,24 @@ const KN=(()=>{const el=document.getElementById('kn'),e=el.querySelector('.ke'),
   go=setTimeout(()=>{el.classList.add('on');hide=setTimeout(()=>el.classList.remove('on'),4800)},first||!1?0:140)};
  return(rr,dt)=>{if(rr===cur){cand=-1;hold=0;return}if(rr!==cand){cand=rr;hold=0}hold+=dt;if(hold>=.9){const first=cur<0;cur=rr;cand=-1;hold=0;show(rr,first)}}})();
 function kingNote(rr,dt){KN(rr,dt)}
+/* compass + navigation readout: reads the existing player/camera state (CM.yaw = smoothed camera yaw, P.x/P.z) and the HUD region id; north is world -z, the same orientation as the world map */
+const NAV=(()=>{const nav=document.getElementById('nav'),st=nav.querySelector('.ns'),nc=nav.querySelector('.nc'),bn=document.getElementById('bn'),PPD=2.2,N8=['N','NE','E','SE','S','SW','W','NW'];
+ {const f=document.createDocumentFragment();for(let a=-360;a<=720;a+=15){const x=(a+360)*PPD+'px',i=document.createElement('i');i.className='tk'+(a%45?'':a%90?' m':' c');i.style.left=x;f.appendChild(i);
+  if(a%45===0){const b=document.createElement('b');b.className='lb'+(a%90?'':' c')+(((a%360)+360)%360?'':' n');b.textContent=N8[(((a/45)%8)+8)%8];b.style.left=x;f.appendChild(b)}}st.appendChild(f)}
+ let mode=0,lh=-999,ls='',lk=-1;try{mode=+localStorage.getItem('aye-nav')||0}catch(e){}if(mode<0||mode>2)mode=0;
+ const set=m=>{mode=m;nav.dataset.m=m;bn.setAttribute('aria-pressed',m!==2);lh=-999;ls='';try{localStorage.setItem('aye-nav',m)}catch(e){}};
+ const cycle=()=>set((mode+1)%3);set(mode);bn.onclick=cycle;addEventListener('keydown',e=>{if(e.code==='KeyN'&&!e.repeat)cycle()});
+ const mi=n=>(n<0?'\u2212':'')+Math.abs(n);
+ return rr=>{if(mode===2)return;
+  if(rr!==lk){lk=rr;nav.dataset.k=rr}
+  let hd=(-CM.yaw*57.29578)%360;if(hd<0)hd+=360;
+  if(Math.abs(hd-lh)>.08){lh=hd;st.style.transform='translate3d('+(-(hd+360)*PPD).toFixed(1)+'px,0,0)'}
+  if(mode===1){const d=Math.round(hd)%360,t='X '+mi(Math.round(P.x))+'  \u00b7  Z '+mi(Math.round(P.z))+'  \u00b7  '+N8[Math.round(hd/45)%8]+' '+String(d).padStart(3,'0')+'\u00b0';if(t!==ls){ls=t;nc.textContent=t}}}})();
 function tick(){requestAnimationFrame(tick);if(mapOpen){clock.getDelta();return}const dt=Math.min(.05,clock.getDelta()),t=clock.elapsedTime;
  {const nt=performance.now();_fe+=(Math.min(100,nt-_lt)-_fe)*.05;_lt=nt;_fc++;
   if(++_ac>=120){_ac=0;if(_fe>24&&_pr>1){_pr=Math.max(1,_pr-.25);_oc=0;ren.setPixelRatio(_pr);resize()}else if(_fe<18&&_pr<_pm&&++_oc>=5){_pr=Math.min(_pm,_pr+.25);_oc=0;ren.setPixelRatio(_pr);resize()}else if(_fe>28&&_pr<=1&&QL>0&&++_bd>=3){_bd=0;setQL(QL-1)}else if(_fe>=18)_oc=0;if(_fe<=28)_bd=0}}
  const iw=IW(P.x,P.z);const kf=Math.max(iw,BW(P.x,P.z));const fq=[.7,.85,1][QL];scene.fog.far=(230-110*kf)*fq;scene.fog.near=(70-35*kf)*fq;scene.fog.color.lerpColors(fogA,fogB,kf).lerp(fogC,(SW(P.x,P.z)+KW(P.x,P.z))*.6);
- const rr=iw>.5?1:DW(P.x,P.z)>.5?2:BW(P.x,P.z)>.5?3:SW(P.x,P.z)>.5?4:KW(P.x,P.z)>.5?5:0;if(rr!==rg0){rg0=rr;document.getElementById('rg').textContent='AYÉ · '+['OYO','IFE','DAHOMEY','BENIN','SONGHAI','KUSH'][rr];document.getElementById('rs').textContent=['Savanna kingdom','Forest kingdom','Coastal wetland kingdom','Rainforest kingdom','Sahel kingdom','Highland desert kingdom'][rr]}
+ const rr=iw>.5?1:DW(P.x,P.z)>.5?2:BW(P.x,P.z)>.5?3:SW(P.x,P.z)>.5?4:KW(P.x,P.z)>.5?5:0;if(rr!==rg0){rg0=rr;document.getElementById('rg').textContent=['OYO','IFE','DAHOMEY','BENIN','SONGHAI','KUSH'][rr];document.getElementById('rs').textContent=['Savanna kingdom','Forest kingdom','Coastal wetland kingdom','Rainforest kingdom','Sahel kingdom','Highland desert kingdom'][rr]}
  kingNote(rr,dt);
  {_tod=(_tod+dt/420)%1;const a=_tod*6.2832,sa=Math.sin(a),dy=cl(sa*3+.5,0,1),dk=cl(1-Math.abs(sa)*4,0,1);_sa=sa;_dy=dy;_dk=dk;
   SL.set(Math.cos(a)*60,15+Math.max(0,sa)*55,25);sun.intensity=.12+dy;hemi.intensity=.3+.5*dy;sun.color.setHex(0xfff0d0).lerp(DUSK,dk*.6);
@@ -1004,6 +1034,7 @@ function tick(){requestAnimationFrame(tick);if(mapOpen){clock.getDelta();return}
   me.visible=dE>1.05;
   const fv=65+(RM?0:3.5*R.sk+1.2*R.ak);if(Math.abs(fv-cam.fov)>.03){cam.fov=fv;cam.updateProjectionMatrix()}}
  if(cam.position.y<gh(cam.position.x,cam.position.z)+.3)cam.position.y=gh(cam.position.x,cam.position.z)+.3;
+ NAV(rr);
  {const ff=scene.fog.far+14;INS.forEach(e=>{e.m.visible=Math.hypot(e.c.x-P.x,e.c.z-P.z)-e.r<ff});const fr=scene.fog.far+10,fr2=fr*fr;B.forEach((b,k)=>{const dx=b.g.position.x-P.x,dz=b.g.position.z-P.z,d2=dx*dx+dz*dz;b.g.visible=d2<fr2;if(d2<22500)ub(b,dt);else if((_fc+k)%4===0)ub(b,dt*4)})}
  birds.forEach(b=>{b.a+=b.s*dt;b.q.position.set(b.cx+Math.cos(b.a)*b.r,b.h,b.cz+Math.sin(b.a)*b.r);b.q.rotation.y=Math.atan2(-Math.sin(b.a),Math.cos(b.a));
   const f=Math.sin(t*8+b.r)*.6;b.wl.rotation.z=f;b.wr.rotation.z=-f});
