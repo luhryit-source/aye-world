@@ -29,7 +29,6 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 <div class="btns"><button id="bmap">Map</button><button id="bt">Travel</button><button id="bv">1st/3rd</button><button id="bj">Jump</button><button id="bp">＋</button><button id="bm">－</button><button id="bq">Q</button><button id="bs">Snd</button></div>
 <div id="map"><canvas id="mc"></canvas><div class="mbar"><b>AYÉ · World Map</b><button id="mn">N↑</button><button id="mclose">✕</button></div><div id="sheet"><b id="sn"></b> <span id="sc" style="opacity:.8"></span><br><span id="sd"></span><button id="stv">Travel here</button></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="aye-net.js" defer></script><!--AYE-S1: optional multiplayer client; harmless if the file or server is absent-->
 <script>
 const cv=document.getElementById('c');
 const ren=new THREE.WebGLRenderer({canvas:cv,antialias:false});
@@ -91,7 +90,53 @@ scene.add(water);
 let _tod=.28,_sa=1,_dy=1,_dk=0;const DUSK=new THREE.Color(0xf0a060),skD=new THREE.Color(0x5aa8e0),skT={value:new THREE.Color(0x5aa8e0)},skH={value:new THREE.Color(0xd8e6cf)};
 const skDome=new THREE.Mesh(new THREE.SphereGeometry(350,16,8),new THREE.ShaderMaterial({uniforms:{top:skT,hor:skH},side:THREE.BackSide,depthWrite:false,fog:false,vertexShader:'varying vec3 vP;void main(){vP=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform vec3 top,hor;varying vec3 vP;void main(){float h=clamp(vP.y,0.,1.);gl_FragColor=vec4(mix(hor,top,pow(h,.55)),1.);}'}));skDome.frustumCulled=false;skDome.renderOrder=-10;scene.add(skDome);
 const skSun=new THREE.Mesh(new THREE.PlaneGeometry(36,36),new THREE.MeshBasicMaterial({color:0xfff3c0,fog:false,depthWrite:false}));skSun.renderOrder=-9;scene.add(skSun);
-const skCl=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshBasicMaterial({color:0xffffff,fog:false,transparent:true,opacity:.85}),36),_co=new THREE.Object3D();skCl.frustumCulled=false;scene.add(skCl);
+// ---------- clouds (Enhancement 02): block-voxel cloud layers; drift, wrap and fade run in the shaders (no per-cloud CPU work) ----------
+const CLD=(()=>{const SPAN=700;let sd0=0x2f6e2b1;const R=()=>{sd0=sd0+0x6D2B79F5|0;let t=Math.imul(sd0^sd0>>>15,1|sd0);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};/* private PRNG: never touches the world's rnd() */
+const FC=[[1,0,0,[[1,0,1],[1,0,0],[1,1,0],[1,1,1]]],[-1,0,0,[[0,0,0],[0,0,1],[0,1,1],[0,1,0]]],[0,1,0,[[0,1,1],[1,1,1],[1,1,0],[0,1,0]]],[0,-1,0,[[0,0,0],[1,0,0],[1,0,1],[0,0,1]]],[0,0,1,[[0,0,1],[1,0,1],[1,1,1],[0,1,1]]],[0,0,-1,[[1,0,0],[0,0,0],[0,1,0],[1,1,0]]]];
+function build(o){const Pp=[],Nn=[],Cc=[],Hh=[],Ii=[];let vc=0;const cells=[];for(let i=0;i<o.cols*o.rows;i++)cells.push(i);
+ for(let i=cells.length-1;i>0;i--){const j=Math.floor(R()*(i+1)),q=cells[i];cells[i]=cells[j];cells[j]=q}
+ for(let k=0;k<o.n;k++){const ci=cells[k]%o.cols,cj=Math.floor(cells[k]/o.cols),cx=(ci+.5+(R()-.5)*.7)*SPAN/o.cols,cz=(cj+.5+(R()-.5)*.7)*SPAN/o.rows,cy=o.y0+R()*(o.y1-o.y0),
+  rx=o.rx[0]+Math.floor(R()*(o.rx[1]-o.rx[0]+1)),rz=o.rz[0]+Math.floor(R()*(o.rz[1]-o.rz[0]+1)),T=o.th[0]+Math.floor(R()*(o.th[1]-o.th[0]+1)),col=new Map();
+  for(let i=-rx;i<=rx;i++)for(let j=-rz;j<=rz;j++){const d=(i/(rx+.6))**2+(j/(rz+.6))**2+(R()-.5)*.5;if(d<1)col.set(i+','+j,Math.max(1,Math.min(T,1+Math.floor((1-d)*T*(.7+R()*.9)))))}
+  if(!col.size)col.set('0,0',1);
+  const solid=(i,j,y)=>y>=0&&(col.get(i+','+j)||0)>y;
+  col.forEach((h,key)=>{const ij=key.split(',').map(Number),i=ij[0],j=ij[1];for(let Y=0;Y<h;Y++){const jt=(R()-.5)*.14;
+   for(const f of FC){if(solid(i+f[0],j+f[2],Y+f[1]))continue;
+    for(const c of f[3]){Pp.push((i-.5+c[0])*o.gx,(Y+c[1])*o.gy,(j-.5+c[2])*o.gx);Nn.push(f[0],f[1],f[2]);Cc.push(cx,cy,cz);Hh.push((Y+c[1])/T+jt)}
+    Ii.push(vc,vc+1,vc+2,vc,vc+2,vc+3);vc+=4}}})}
+ return{P:Pp,N:Nn,C:Cc,H:Hh,I:Ii,vc}}
+const U={lit:{value:new THREE.Color(1,1,1)},sh:{value:new THREE.Color(.6,.68,.8)},L:{value:new THREE.Vector3(0,1,0)},fogC:{value:scene.fog.color},span:{value:SPAN}};
+const VS=['attribute vec3 ctr;attribute float hv;uniform vec2 off;uniform float span;varying vec3 vN;varying vec3 vW;varying float vH;varying float vR;',
+ 'void main(){vec2 d=mod(ctr.xz+off-cameraPosition.xz+span*.5,vec2(span))-span*.5;',
+ 'vec3 wp=vec3(cameraPosition.x+d.x+position.x,ctr.y+position.y,cameraPosition.z+d.y+position.z);',
+ 'vN=normal;vH=hv;vR=length(d);vW=wp;gl_Position=projectionMatrix*viewMatrix*vec4(wp,1.);}'].join('\n');
+const FS=['uniform vec3 lit;uniform vec3 sh;uniform vec3 L;uniform vec3 fogC;uniform float op;uniform vec2 nf;uniform vec2 ff;varying vec3 vN;varying vec3 vW;varying float vH;varying float vR;',
+ 'void main(){float k=clamp(dot(normalize(vN),L)*.55+.45,0.,1.);k=clamp(k*.88+vH*.12,0.,1.);vec3 c=mix(sh,lit,k);',
+ 'float dh=length(vW.xz-cameraPosition.xz);c=mix(c,fogC,smoothstep(60.,340.,dh)*.8);',
+ 'float a=op*(1.-smoothstep(ff.x,ff.y,vR))*smoothstep(nf.x,nf.y,length(vW-cameraPosition));if(a<.01)discard;gl_FragColor=vec4(c,a);}'].join('\n');
+const defs=[{n:24,cols:6,rows:6,gx:9,gy:8,y0:92,y1:112,rx:[3,6],rz:[2,4],th:[1,3],sp:2.6,an:.2,op:.92,nf:[35,80],ro:3},
+ {n:9,cols:4,rows:4,gx:14,gy:4,y0:140,y1:158,rx:[4,8],rz:[1,2],th:[1,2],sp:1.3,an:1.3,op:.6,nf:[40,100],ro:4},
+ {n:12,cols:5,rows:5,gx:12,gy:6,y0:60,y1:76,rx:[3,6],rz:[1,3],th:[1,2],sp:1.9,an:-.6,op:.85,nf:[150,230],ro:2}];
+const LY=defs.map(o=>{const b=build(o),g=new THREE.BufferGeometry();
+ g.setAttribute('position',new THREE.Float32BufferAttribute(b.P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(b.N,3));
+ g.setAttribute('ctr',new THREE.Float32BufferAttribute(b.C,3));g.setAttribute('hv',new THREE.Float32BufferAttribute(b.H,1));
+ g.setIndex(new THREE.BufferAttribute(b.vc>65535?new Uint32Array(b.I):new Uint16Array(b.I),1));
+ const u={off:{value:new THREE.Vector2()},op:{value:o.op},nf:{value:new THREE.Vector2(o.nf[0],o.nf[1])},ff:{value:new THREE.Vector2(230,335)},lit:U.lit,sh:U.sh,L:U.L,fogC:U.fogC,span:U.span},
+  m=new THREE.Mesh(g,new THREE.ShaderMaterial({uniforms:u,vertexShader:VS,fragmentShader:FS,transparent:true,depthWrite:false,fog:false}));
+ m.frustumCulled=false;m.renderOrder=o.ro;m.matrixAutoUpdate=false;scene.add(m);return{m,u,o,b}});
+let T=0,n=0;const WH=new THREE.Color(1,1,1),GR=new THREE.Color(.72,.74,.78),tmp=new THREE.Color();
+function update(dt){T+=dt;/* own clock: no jump after the map is closed */
+ for(const l of LY)l.u.off.value.set((Math.cos(l.o.an)*l.o.sp*T)%SPAN,(Math.sin(l.o.an)*l.o.sp*T)%SPAN);
+ LY[1].m.visible=LY[2].m.visible=QL>0;
+ if(--n>0)return;n=3;/* lighting changes slowly: refresh every 3rd frame */
+ const dy=_dy,dk=_dk,d=dy*dy*(3-2*dy),gl=Math.max(d,dk*.85);
+ U.L.value.copy(SL).normalize();
+ U.sh.value.copy(skH.value).lerp(skT.value,.5).lerp(GR,.3).multiplyScalar(.55+.4*d).lerp(DUSK,dk*.3);
+ tmp.copy(U.sh.value).multiplyScalar(1.25);
+ U.lit.value.copy(WH).lerp(sun.color,.55+.3*dk).lerp(tmp,1-gl);
+ for(const l of LY)l.u.op.value=l.o.op*(.4+.6*gl)}
+return{update,LY,SPAN,U,build,FC,defs}})();
+function cloudsUpdate(dt){CLD.update(dt)}
 
 // ---------- helpers ----------
 const wT={value:0},_wa={0xffffff:.18,0x5f8a3a:.03,0x7aa347:.03,0x2f6b2f:.03,0x3b8238:.03,0x3f7d2c:.04,0x1f5a2a:.025,0x2a7233:.025,0x338a3c:.025,0x6a8a3a:.03,0x7a9a45:.03};
@@ -363,14 +408,24 @@ mc.addEventListener('wheel',e=>{e.preventDefault();V.s=cl(V.s*Math.exp(-e.deltaY
 function resize(){ren.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
 addEventListener('resize',resize);resize();
 const fogC=new THREE.Color(0xe8d4a8);const deep=(x,z)=>DW(x,z)>.3&&gh(x,z)<-2.6;const clock=new THREE.Clock();let rg0=-1;const fogA=new THREE.Color(0xd8e6cf),fogB=new THREE.Color(0xb4d4b0);
+// ---------- atmospheric fog (Enhancement 01): visual only; drives scene.fog + sky horizon colour ----------
+const ATM={n:0,f:null,s:0,tf:0,ts:0,col:new THREE.Color(),wm:new THREE.Color(),NIGHT:new THREE.Color(0x121c36),DAWN:new THREE.Color(0xf2bd8e),DUSK2:new THREE.Color(0xe98f56),SKYB:new THREE.Color(0x9cc4dc)};
+function atmos(dt,a,dy,dk){const A=ATM,F=scene.fog;
+ if(--A.n<0){A.n=8;A.tf=Math.max(IW(P.x,P.z),BW(P.x,P.z));A.ts=cl(SW(P.x,P.z)+KW(P.x,P.z),0,1);if(A.f===null){A.f=A.tf;A.s=A.ts}}
+ const e=Math.min(1,dt*2.5);A.f+=(A.tf-A.f)*e;A.s+=(A.ts-A.s)*e;
+ const d=dy*dy*(3-2*dy),n=1-d,c=A.col.lerpColors(fogA,fogB,A.f).lerp(fogC,A.s*.6).lerp(A.SKYB,.1*(1-A.s));
+ c.multiplyScalar(.55+.45*d).lerp(A.NIGHT,n*.9).lerp(A.wm.copy(A.DUSK2).lerp(A.DAWN,.5+.5*Math.cos(a)),dk*.38);
+ F.color.copy(c);
+ const q=[.7,.85,1][QL],t=1-.12*dk;
+ F.far=(230-110*A.f)*q*t*(1-.2*n);F.near=Math.max(24,(70-35*A.f)*q*t*(1-.15*n))}
 function tick(){requestAnimationFrame(tick);if(mapOpen){clock.getDelta();return}const dt=Math.min(.05,clock.getDelta()),t=clock.elapsedTime;
  {const nt=performance.now();_fe+=(Math.min(100,nt-_lt)-_fe)*.05;_lt=nt;_fc++;
   if(++_ac>=120){_ac=0;if(_fe>24&&_pr>1){_pr=Math.max(1,_pr-.25);_oc=0;ren.setPixelRatio(_pr);resize()}else if(_fe<18&&_pr<_pm&&++_oc>=5){_pr=Math.min(_pm,_pr+.25);_oc=0;ren.setPixelRatio(_pr);resize()}else if(_fe>28&&_pr<=1&&QL>0&&++_bd>=3){_bd=0;setQL(QL-1)}else if(_fe>=18)_oc=0;if(_fe<=28)_bd=0}}
- const iw=IW(P.x,P.z);const kf=Math.max(iw,BW(P.x,P.z));const fq=[.7,.85,1][QL];scene.fog.far=(230-110*kf)*fq;scene.fog.near=(70-35*kf)*fq;scene.fog.color.lerpColors(fogA,fogB,kf).lerp(fogC,(SW(P.x,P.z)+KW(P.x,P.z))*.6);
+ const iw=IW(P.x,P.z);
  const rr=iw>.5?1:DW(P.x,P.z)>.5?2:BW(P.x,P.z)>.5?3:SW(P.x,P.z)>.5?4:KW(P.x,P.z)>.5?5:0;if(rr!==rg0){rg0=rr;document.getElementById('rg').textContent='AYÉ · '+['OYO','IFE','DAHOMEY','BENIN','SONGHAI','KUSH'][rr];document.getElementById('rs').textContent=['Savanna kingdom','Forest kingdom','Coastal wetland kingdom','Rainforest kingdom','Sahel kingdom','Highland desert kingdom'][rr]}
  {_tod=(_tod+dt/420)%1;const a=_tod*6.2832,sa=Math.sin(a),dy=cl(sa*3+.5,0,1),dk=cl(1-Math.abs(sa)*4,0,1);_sa=sa;_dy=dy;_dk=dk;
   SL.set(Math.cos(a)*60,15+Math.max(0,sa)*55,25);sun.intensity=.12+dy;hemi.intensity=.3+.5*dy;sun.color.setHex(0xfff0d0).lerp(DUSK,dk*.6);
-  scene.fog.color.multiplyScalar(.15+.85*dy).lerp(DUSK,dk*.3);skT.value.setHex(0x0a1030).lerp(skD,dy).lerp(DUSK,dk*.25);skH.value.copy(scene.fog.color)}
+  atmos(dt,a,dy,dk);skT.value.setHex(0x0a1030).lerp(skD,dy).lerp(DUSK,dk*.25);skH.value.copy(scene.fog.color)}
  let ix=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+jv.x,iz=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)-jv.y;
  const l=Math.hypot(ix,iz);if(l>1){ix/=l;iz/=l}
  const spd=(keys.ShiftLeft?11:6.5)*Math.min(1,l),sy=Math.sin(P.yaw),cy=Math.cos(P.yaw),
@@ -398,8 +453,7 @@ function tick(){requestAnimationFrame(tick);if(mapOpen){clock.getDelta();return}
  wu.t.value=t;wT.value=t*1.6;wu.sky.value.copy(scene.fog.color);
  {const ts=90/1024,Ln=SL.clone().normalize();SR.set(0,1,0).cross(Ln).normalize();SU.copy(Ln).cross(SR);_v.set(P.x,P.y,P.z);const a=_v.dot(SR),b=_v.dot(SU);_v.addScaledVector(SR,Math.round(a/ts)*ts-a).addScaledVector(SU,Math.round(b/ts)*ts-b);sun.target.position.copy(_v);sun.position.copy(_v).add(SL)}
  audioUpdate(dt,rr,l>.05&&P.on);skDome.position.copy(cam.position);skSun.position.copy(cam.position).addScaledVector(SL.clone().normalize(),330);skSun.lookAt(cam.position);skSun.visible=_sa>-.05;
- skCl.material.color.setRGB(.25+.75*_dy,.25+.75*_dy,.25+.75*_dy).lerp(DUSK,_dk*.3);
- for(let i=0;i<36;i++){const dx=((((hash(i,1)-.5)*520+t*3-P.x+260)%520)+520)%520-260,dz=((((hash(i,2)-.5)*520-P.z+260)%520)+520)%520-260;_co.position.set(P.x+dx,75+hash(i,3)*25,P.z+dz);_co.scale.set(16+hash(i,4)*26,4,10+hash(i,5)*14);_co.rotation.set(0,0,0);_co.updateMatrix();skCl.setMatrixAt(i,_co.matrix)}skCl.instanceMatrix.needsUpdate=true;
+ cloudsUpdate(dt);
  /*AYE-S0*/if(AYE.onFrame)try{AYE.onFrame(dt,t)}catch(e){AYE.onFrame=null;console.error('AYE.onFrame disabled:',e)}
  ren.render(scene,cam)}
 
