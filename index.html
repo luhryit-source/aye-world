@@ -779,12 +779,39 @@ OYO_SLOTS.outerGates=OG2.map(g=>({x:g.x,z:g.z}));
 const sc2=(n,f,s)=>{const o=[];for(let i=0;i<n*40&&o.length<n;i++){const a=hash(i,s)*6.283,r=78+hash(i,s+1)*60,x=SET.x+Math.cos(a)*r,z=SET.z+Math.sin(a)*r;if(Math.abs(x)>W/2-14||Math.abs(z)>W/2-14)continue;const y=gh(x,z);if(y>-.9&&y<6&&!onRoad(x,z)&&IW(x,z)<.4&&DW(x,z)<.4&&BW(x,z)<.4&&SW(x,z)<.4&&KW(x,z)<.4&&(!f||f(x,z,y)))o.push([x,y,z])}return o};
 const okp=(x,z,y)=>y>-.8&&y<3.2&&!onRoad(x,z)&&IW(x,z)<.5&&DW(x,z)<.5&&BW(x,z)<.5&&SW(x,z)<.5&&KW(x,z)<.5;
 const FL=[[-56,-24,16,12,0],[-50,22,14,12,1],[48,-34,14,14,2],[52,26,16,12,0],[-30,54,14,12,1],[24,-62,14,12,2]].map(f=>[Math.round(f[0]*1.9),Math.round(-10+(f[1]+10)*1.9),f[2],f[3],f[4]]),CR=[[],[],[]];
-FL.forEach(([x,z,w,d,k],fi)=>{for(let a=-w/2;a<=w/2;a+=1.7)for(let b=-d/2;b<=d/2;b+=1.4){const px=x+a+(hash(a*7+x,b*3)-.5)*.3,pz=z+b,py=gh(px,pz);if(okp(px,pz,py)&&!inOval2(px,pz,6))CR[k].push([px,py,pz])}
- const hx=x+w/2+3.5,hz=z-d/2+1,hy=gh(hx,hz);if(okp(hx,hz,hy)){hut(hx,hz,hy,.8);gran(hx-3,hz+1.5,hy);box(hx+3,hz,.2,.2,2.4,hy,WOOD,false);box(hx+3,hz,1.4,.1,.7,hy+1.2,0xd8c060,false)}});
-const cb=(g,fn)=>{const m=inst(g,lam(0xffffff),CR[fn.k],fn.f,false);if(m.instanceColor)m.instanceColor.needsUpdate=true};
-cb(bg(.16,1,.16),{k:0,f:(o,t,i,m)=>{o.position.set(t[0],t[1],t[2]);o.rotation.y=0;o.scale.set(1,1.5+hash(i,2)*.8,1);cc.setHSL(.2,.5,.3+hash(i,4)*.12);m.setColorAt(i,cc)}});
-cb(bg(.8,.7,.8),{k:1,f:(o,t,i,m)=>{o.position.set(t[0],t[1],t[2]);o.rotation.y=i;o.scale.set(1,.8+hash(i,2)*.6,1);cc.setHSL(.26,.5,.25+hash(i,4)*.1);m.setColorAt(i,cc)}});
-cb(bg(.9,.35,.9),{k:2,f:(o,t,i,m)=>{o.position.set(t[0],t[1],t[2]);o.rotation.y=i;o.scale.set(1,.8+hash(i,2)*.5,1);cc.setHSL(.07,.4,.2+hash(i,4)*.06);m.setColorAt(i,cc)}});
+/*AYE-FARM natural farms: rotated irregular plots, planted rows with ridges, patchy growth, fences, scarecrows, edge bushes, farmstead and footpath. Deterministic hash only (no rnd()).*/
+const FSOIL=[],FRDG=[],FEB=[],FES=[],FSHT=[],FPATH=[],fsn=(u,v,s)=>.5+.5*Math.sin(u*.31+s*1.7)*Math.cos(v*.27+s*2.9);
+const farmPlot=(x,z,w,d,ang,k,sd,ok,o={})=>{
+ const ca=Math.cos(ang),sa=Math.sin(ang),W2=w/2,D2=d/2,Lx=(u,v)=>x+u*ca-v*sa,Lz=(u,v)=>z+u*sa+v*ca,
+  eg=(u,v)=>Math.abs(u/W2)**4+Math.abs(v/D2)**4,ins=(u,v)=>eg(u,v)<.8+.35*fsn(u*2.2,v*2.2,sd),soilC=.2+.05*hash(sd,7),ripe=hash(sd,3);
+ for(let a=-W2;a<=W2;a+=2.2)for(let b=-D2;b<=D2;b+=2.2){if(!ins(a,b))continue;const px=Lx(a,b),pz=Lz(a,b),py=gh(px,pz);if(ok(px,pz,py))FSOIL.push([px,py,pz,ang,soilC+.05*hash(a*5+sd,b*3)])}
+ const rs=1.7,hole=hash(sd,9)>.4?[(hash(sd,10)-.5)*W2*1.2,(hash(sd,11)-.5)*D2*1.2,2+hash(sd,12)*2.5]:null;
+ for(let r=0;r<=Math.floor(d/rs);r++){const v=-D2+.7+r*rs;if(v>D2-.3)break;if(r%6===5)continue;/*every sixth row is left as a walking path*/
+  const band=Math.floor(r/3),kk=o.mix&&band%2&&hash(band,sd+5)>.35?(k+1+(hash(band,sd+6)>.5?1:0))%3:k,sp=[1,1.1,1.5][kk];
+  if(kk!==2)for(let u=-W2+1;u<W2;u+=2){if(!ins(u,v))continue;const px=Lx(u,v),pz=Lz(u,v),py=gh(px,pz);if(ok(px,pz,py))FRDG.push([px,py,pz,ang])}
+  for(let u=-W2+.6;u<W2;u+=sp){const uj=u+(hash(u*9+sd,v*5)-.5)*.3,vj=v+(hash(u*3,v*7+sd)-.5)*.25;if(!ins(uj,vj))continue;if(hash(uj*13+sd,vj*11)<.07)continue;if(hole&&Math.hypot(uj-hole[0],vj-hole[1])<hole[2])continue;
+   const px=Lx(uj,vj),pz=Lz(uj,vj),py=gh(px,pz);if(!ok(px,pz,py))continue;
+   const g=Math.max(.7,Math.min(1.25,(.7+.55*fsn(uj,vj,sd+3)+.25*(hash(uj+sd,vj)-.5))*(.8+.2*Math.min(1,Math.max(0,1-eg(uj,vj))*3))));
+   CR[kk].push([px,py,pz,ang,g,ripe,hash(uj*7,vj*5+sd)])}}
+ if(o.fence!==0){const fp=o.fence==null?.55:o.fence,cs=[[-W2-1,-D2-1],[W2+1,-D2-1],[W2+1,D2+1],[-W2-1,D2+1]];
+  for(let sI=0;sI<4;sI++){if(hash(sd,20+sI)>fp)continue;const A=cs[sI],B=cs[(sI+1)%4],Ls=Math.hypot(B[0]-A[0],B[1]-A[1]),gT=hash(sd,30+sI)*.6+.2,gW=3/Ls,n=Math.ceil(Ls/2.2);
+   const pt=q=>{const t=q/n;return[Lx(A[0]+(B[0]-A[0])*t,A[1]+(B[1]-A[1])*t),Lz(A[0]+(B[0]-A[0])*t,A[1]+(B[1]-A[1])*t),t]};
+   for(let q=0;q<=n;q++){const P0=pt(q);if(P0[2]>gT&&P0[2]<gT+gW)continue;const py=gh(P0[0],P0[1]);if(!ok(P0[0],P0[1],py))continue;box(P0[0],P0[1],.2,.2,1.25,py-.1,WOOD,false);
+    if(q<n){const P1=pt(q+1);if(P1[2]>gT&&P1[2]<gT+gW+.001&&P0[2]<gT+gW&&P1[2]>gT)continue;const mx=(P0[0]+P1[0])/2,mz=(P0[1]+P1[1])/2,my=gh(mx,mz);if(P1[2]<=gT||P0[2]>=gT+gW)if(ok(mx,mz,my))rbox(mx,mz,.12,Math.hypot(P1[0]-P0[0],P1[1]-P0[1])+.1,.12,my+.62,PLK,Math.atan2(P1[0]-P0[0],P1[1]-P0[1]))}}}}
+ for(let q=0;q<10;q++){const t=hash(sd,40+q)*6.283,cs2=Math.cos(t),sn2=Math.sin(t),u=W2*1.06*Math.sign(cs2)*Math.sqrt(Math.abs(cs2))+(hash(sd,55+q)-.5)*1.4,v=D2*1.06*Math.sign(sn2)*Math.sqrt(Math.abs(sn2))+(hash(sd,65+q)-.5)*1.4,px=Lx(u,v),pz=Lz(u,v),py=gh(px,pz);if(!ok(px,pz,py))continue;
+  if(q<6)FEB.push([px,py,pz,.5+hash(sd,75+q)*.7]);else FES.push([px,py,pz,.35+hash(sd,85+q)*.6])}
+ if(o.scare!==0&&hash(sd,50)>.3){const px=Lx((hash(sd,51)-.5)*W2*.6,(hash(sd,52)-.5)*D2*.6),pz=Lz((hash(sd,51)-.5)*W2*.6,(hash(sd,52)-.5)*D2*.6),py=gh(px,pz);
+  if(ok(px,pz,py)){box(px,pz,.12,.12,1.9,py-.05,WOOD,false);rbox(px,pz,1.5,.1,.1,py+1.4,WOOD,ang+(hash(sd,53)-.5)*.5);box(px,pz,.34,.34,.34,py+1.9,0xd8c060,false);rbox(px,pz,.7,.7,.1,py+2.22,0x3a2a22,hash(sd,54)*3)}}};
+FL.forEach(([x,z,w,d,k],fi)=>{const sd=fi+1,ang=(hash(fi,61)-.5)*.9,ca=Math.cos(ang),sa=Math.sin(ang);
+ farmPlot(x,z,w,d,ang,k,sd,(px,pz,py)=>okp(px,pz,py)&&!inOval2(px,pz,6),{mix:hash(fi,62)>.35});
+ /* farmstead: hut, granary, drying rack and shade tree on the side of the plot that faces the city, with a footpath into the field */
+ let best=null;for(let c=0;c<8;c++){const sd2=c%4,off=(hash(fi,70+c)-.5)*(sd2%2?w:d)*.5,u=sd2===0?w/2+5.5:sd2===2?-w/2-5.5:off,v=sd2===1?d/2+5.5:sd2===3?-d/2-5.5:off,hx=x+u*ca-v*sa,hz=z+u*sa+v*ca,hy=gh(hx,hz);
+  if(!okp(hx,hz,hy)||inOval2(hx,hz,6)||!okp(hx+3,hz,gh(hx+3,hz))||!okp(hx-3,hz,gh(hx-3,hz)))continue;const sc=Math.hypot(hx-SET.x,hz-SET.z)+hash(fi,90+c)*25;if(!best||sc<best.sc)best={hx,hz,hy,sc}}
+ if(best){const{hx,hz,hy}=best,fl=Math.hypot(x-hx,z-hz)||1,fx=(x-hx)/fl,fz=(z-hz)/fl,sg=hash(fi,100)>.5?1:-1,gx=hx-fz*4.8*sg,gz=hz+fx*4.8*sg;
+  hut(hx,hz,hy,.8);if(okp(gx,gz,gh(gx,gz)))gran(gx,gz,gh(gx,gz));
+  const rx=hx+fx*4.2,rz=hz+fz*4.2,ry=Math.atan2(-fz,fx),ay=gh(rx,rz);if(okp(rx,rz,ay)){box(rx-fz*1.2,rz+fx*1.2,.14,.14,1.6,ay,WOOD,false);box(rx+fz*1.2,rz-fx*1.2,.14,.14,1.6,ay,WOOD,false);rbox(rx,rz,.1,2.5,.1,ay+1.5,WOOD,ry);rbox(rx,rz,.04,2.2,.7,ay+.8,[0xece2c8,0x2f4a8a,0xc98a2e][fi%3],ry)}
+  const tx=hx-fx*5.5+fz*2.5*sg,tz=hz-fz*5.5-fx*2.5*sg,ty=gh(tx,tz);if(okp(tx,tz,ty)){FSHT.push([tx,ty,tz,.8+hash(fi,101)*.5]);TR.push([tx,tz,.5])}
+  for(let q=2.6;q<fl;q+=.9){const px=hx+fx*q,pz=hz+fz*q,du=(px-x)*ca+(pz-z)*sa,dv=-(px-x)*sa+(pz-z)*ca;if(Math.abs(du/(w/2))**4+Math.abs(dv/(d/2))**4<.7)break;const py=gh(px,pz);if(py>-1.2)FPATH.push([px+(hash(q,fi)-.5)*.3,py,pz+(hash(fi,q)-.5)*.3])}}});
 const trail=(ps,c=0xb89a64)=>{const o=[];for(let i=0;i<ps.length-1;i++){const p=ps[i],q=ps[i+1],L=Math.hypot(q[0]-p[0],q[1]-p[1]);for(let s=0;s<L;s+=1){const x=p[0]+(q[0]-p[0])*s/L,z=p[1]+(q[1]-p[1])*s/L,y=gh(x,z);if(y>-1.2)o.push([x,y,z])}}inst(bg(1.5,.1,1.5),lam(c),o,(o2,t,i)=>{o2.position.set(t[0],t[1]+.03,t[2]);o2.rotation.y=hash(i,6)*3;o2.scale.set(1,1,1)},false)};
 /*inner trails removed: the city now fills this ground*/
 const pm4=sc2(46,(x,z)=>!inOval2(x,z,6)&&!gateApproach(x,z)),ps4=pm4.map((t,i)=>.8+hash(i,11)*.6);pm4.forEach((t,i)=>TR.push([t[0],t[2],.5*ps4[i]]));
@@ -810,13 +837,24 @@ const HAM=[];
 HAM.forEach((h,hi)=>{
  for(let i=0;i<9;i++){const a=i/9*6.283+hash(hi,i)*.4,r=9+hash(hi,i+30)*6,x=h.x+Math.cos(a)*r,z=h.z+Math.sin(a)*r,y=gh(x,z);if(y>-.6&&y<3&&!onRoad(x,z))hut(x,z,y,.85+hash(hi,i+60)*.3)}
  box(h.x,h.z,3.2,3.2,2.4,gh(h.x,h.z)-.2,0x9a6a3a);roof(h.x,h.z,4.4,4.4,gh(h.x,h.z)+2.2,1.8,0x8a6a2f);
- for(let f=0;f<3;f++){const a=hash(hi,f+90)*6.283,r=30+hash(hi,f+95)*10,x=h.x+Math.cos(a)*r,z=h.z+Math.sin(a)*r,y=gh(x,z);if(y<-.4||y>2.4||onRoad(x,z)||Math.abs(x-xs(z))<20)continue;
-  box(x,z,18,13,.12,y-.05,0x7a5a30,false);for(let k=-3;k<=3;k++)box(x+k*2.4,z,.9,12,.5,y,f%2?0x8aa63c:0x5f8f3a,false)}
+ for(let f=0;f<3;f++){const a=hash(hi,f+90)*6.283,r=28+hash(hi,f+95)*10,x=h.x+Math.cos(a)*r,z=h.z+Math.sin(a)*r,y=gh(x,z);if(y<-.4||y>2.4||onRoad(x,z)||Math.abs(x-xs(z))<20)continue;
+  farmPlot(x,z,15+hash(hi,f+100)*5,11+hash(hi,f+105)*3,a+1.5708+(hash(hi,f+110)-.5)*.6,(hi+f)%3,100+hi*7+f,(px,pz,py)=>py>-.5&&py<2.8&&!onRoad(px,pz)&&Math.abs(px-xs(pz))>14,{mix:hash(hi,f+115)>.4,fence:.3})}
  const T=[];const L=Math.hypot(h.x-SET.x,h.z-SET.z),n=Math.floor((L-76)/6),ry=Math.atan2(SET.x-h.x,SET.z-h.z);
  for(let k=0;k<n;k++){const t=k/ n,mx=h.x+(SET.x-h.x)*t*(1-76/L)+Math.sin(k*.5+hi)*1.5,mz=h.z+(SET.z-h.z)*t*(1-76/L),y=gh(mx,mz);if(y>-.8&&y<4)rbox(mx,mz,2.6,6.4,.08,y-.03,0xb58a52,ry,false)}
 });
 [-420,-300,-180,180,300,420].forEach((x0,i)=>{const z0=roadZ(x0)+10,y=gh(x0,z0);if(y<-.4||y>3||IW(x0,z0)>.3||DW(x0,z0)>.3)return;
  hut(x0-6,z0+3,gh(x0-6,z0+3),.9);hut(x0+6,z0+4,gh(x0+6,z0+4),.9);box(x0,z0-2,2.4,2.4,1,y-.1,0x7a766c);box(x0,z0-2,1.2,1.2,.3,y+.9,0x2f6f8f,false)});
+/*AYE-FARM instancing: crops, tilled soil, ridges, hedges, stones, shade trees, footpaths*/
+{const cb=(geo,k,f)=>{if(CR[k].length){const m=inst(geo,lam(0xffffff),CR[k],f,false);m.instanceColor.needsUpdate=true}};
+ cb(bg(.16,1,.16),0,(o,t,i,m)=>{o.position.set(t[0],t[1],t[2]);o.rotation.y=0;o.scale.set(1,(1.5+hash(i,2)*.8)*t[4],1);cc.setHSL(.23-.1*t[5]+.02*(t[6]-.5),.5,.3+.1*t[6]+.06*t[5]);m.setColorAt(i,cc)});
+ cb(bg(.8,.7,.8),1,(o,t,i,m)=>{o.position.set(t[0],t[1],t[2]);o.rotation.y=-t[3]+(t[6]-.5)*.5;o.scale.set(.8+.3*t[4],(.8+hash(i,2)*.6)*t[4],.8+.3*t[4]);cc.setHSL(.26-.04*t[5],.5,.25+.1*t[6]);m.setColorAt(i,cc)});
+ cb(bg(.9,.35,.9),2,(o,t,i,m)=>{o.position.set(t[0],t[1],t[2]);o.rotation.y=-t[3]+(t[6]-.5)*.5;o.scale.set(.9+.3*t[4],(.8+hash(i,2)*.5)*t[4],.9+.3*t[4]);cc.setHSL(.07+.1*t[5]*t[6],.4,.2+.06*t[6]);m.setColorAt(i,cc)});
+ if(FSOIL.length)inst(bg(2.5,.3,2.5),lam(0xffffff),FSOIL,(o,t,i,m)=>{o.position.set(t[0],t[1]-.24,t[2]);o.rotation.y=-t[3];cc.setHSL(.075,.38,t[4]);m.setColorAt(i,cc)},false).instanceColor.needsUpdate=true;
+ if(FRDG.length)inst(bg(2.1,.3,.55),lam(0xffffff),FRDG,(o,t,i,m)=>{o.position.set(t[0],t[1]-.16,t[2]);o.rotation.y=-t[3];cc.setHSL(.07,.4,.15);m.setColorAt(i,cc)},false).instanceColor.needsUpdate=true;
+ if(FEB.length)inst(blobG(.5,1,14),lam(0x6a8a3a),FEB,(o,t,i)=>{const q=t[3];o.position.set(t[0],t[1],t[2]);o.rotation.y=i;o.scale.set(q*1.3,q*.8,q*1.3)},true);
+ if(FES.length)inst(rockG(3),lam(0x8a7d6c),FES,(o,t,i)=>{const q=t[3];o.position.set(t[0],t[1]-.1,t[2]);o.rotation.set(hash(i,14),hash(i,15)*3,0);o.scale.set(q*1.3,q,q)},true);
+ if(FSHT.length){inst(tkG(.6),lam(0x6b4a2b),FSHT,(o,t)=>{o.position.set(t[0],t[1],t[2]);o.scale.set(t[3],3.2*t[3],t[3])},true);inst(blobG(.5,1,15),lam(0x5f8a3a),FSHT,(o,t,i)=>{o.position.set(t[0],t[1]+3*t[3],t[2]);o.rotation.y=i;o.scale.set(6*t[3],.9*t[3],6*t[3])},true)}
+ if(FPATH.length)inst(bg(1.5,.1,1.5),lam(0xb89a64),FPATH,(o,t,i)=>{o.position.set(t[0],t[1]+.03,t[2]);o.rotation.y=hash(i,6)*3},false)}
 /*AYE-P6:END*/
 </script>
 <script type="text/plain" data-aye-chunk="11" data-m="Loading the environment." data-d="Finalising the landscape">
@@ -948,10 +986,12 @@ void main(){vec2 p=vec2((vU.x-.5)*2.,vU.y);
 /*AYE-P4/P5 dynamic: night glow, lantern lights, smoke, banners, ambient NPCs and stable horses. Runs after beast()/makeAvatar() exist.*/
 {const o=new THREE.Object3D(),M=new THREE.MeshBasicMaterial({color:0x5a4020}),gI=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),M,GW.length);
  GW.forEach((g,i)=>{o.position.set(g[0],g[1],g[2]);o.scale.set(g[3],g[4],g[5]);o.updateMatrix();gI.setMatrixAt(i,o.matrix)});gI.frustumCulled=false;scene.add(gI);
- const dc=new THREE.Color(0x4a3418),nc=new THREE.Color(0xffc260),PLs=[0,1,2,3,4,5].map(()=>{const l=new THREE.PointLight(0xffa04a,0,24,1.4);scene.add(l);return l});let lt=0;
+ const dc=new THREE.Color(0x4a3418),nc=new THREE.Color(0xffc260),PLs=[0,1,2,3,4,5].map(()=>{const l=new THREE.PointLight(0xffa04a,0,24,1.4);scene.add(l);return l});let lt=0,sc=1;
  OYA.push((dt,t)=>{const nk=cl(1-_dy*3,0,1);M.color.copy(dc).lerp(nc,nk);lt-=dt;
   if(lt<=0){lt=.3;const s=LN.map(p=>[Math.hypot(p[0]-P.x,p[2]-P.z),p]).sort((a,b)=>a[0]-b[0]);PLs.forEach((l,i)=>{const e=s[i];if(e&&e[0]<26)l.position.set(e[1][0],e[1][1]+.3,e[1][2]);else l.position.y=-99})}
-  PLs.forEach((l,i)=>l.intensity=nk*(2.1+.3*Math.sin(t*9+i*2.1)+.2*Math.sin(t*23+i)))})}
+  /* lamps overlap: when two or more lights reach the player, their sum is capped near the strongest single lamp so the midpoint between lanterns is not brighter than standing at one */
+  const py=(P.y||0)+1,fo=d=>{const q=Math.min(d/24,1);return Math.pow(1-q*q*q*q,2)/Math.max(Math.pow(d,1.4),.01)};let T=0,mx=0;const R=PLs.map((l,i)=>{const r=nk*(2.1+.3*Math.sin(t*9+i*2.1)+.2*Math.sin(t*23+i));let c=0;if(l.position.y>-50){c=r*fo(Math.hypot(l.position.x-P.x,l.position.y-py,l.position.z-P.z))}T+=c;if(c>mx)mx=c;return r});
+  const tg=T>mx*1.15?mx*1.15/T:1;sc+=(tg-sc)*Math.min(1,dt*6);PLs.forEach((l,i)=>l.intensity=R[i]*sc)})}
 {const np=14,o=new THREE.Object3D(),SU={t:{value:0},uL:{value:1}},M=new THREE.ShaderMaterial({uniforms:SU,transparent:true,depthWrite:false,fog:false,
  vertexShader:`varying vec2 vU;varying float vA,vS;
 void main(){vU=uv;vec3 c=instanceMatrix[3].xyz;float sz=instanceMatrix[0].x;vA=instanceMatrix[0].y;vS=c.x*3.7+c.z*5.1+c.y*.3;
