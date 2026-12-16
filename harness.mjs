@@ -18,12 +18,12 @@ const perm = (init) => new Proxy(Object.assign(function () {}, init || {}), {
 function makeThree(DT) {
   class V3 { constructor(x = 0, y = 0, z = 0) { this.x = x; this.y = y; this.z = z; }
     set(x, y, z) { this.x = x; this.y = y; this.z = z; return this; } copy(v) { this.x = v.x; this.y = v.y; this.z = v.z; return this; }
-    clone() { return new V3(this.x, this.y, this.z); } add(v) { this.x += v.x; this.y += v.y; this.z += v.z; return this; }
+    clone() { return new V3(this.x, this.y, this.z); } setScalar(v) { this.x = this.y = this.z = v; return this; } applyQuaternion() { return this; } sub2() { return this; } distanceTo(v) { return Math.hypot(this.x - v.x, this.y - v.y, this.z - v.z); } lerp(v, a) { this.x += (v.x - this.x) * a; this.y += (v.y - this.y) * a; this.z += (v.z - this.z) * a; return this; } fromArray(a) { this.x = a[0]; this.y = a[1]; this.z = a[2]; return this; } add(v) { this.x += v.x; this.y += v.y; this.z += v.z; return this; }
     sub(v) { this.x -= v.x; this.y -= v.y; this.z -= v.z; return this; } multiplyScalar(s) { this.x *= s; this.y *= s; this.z *= s; return this; }
     addScaledVector(v, s) { this.x += v.x * s; this.y += v.y * s; this.z += v.z * s; return this; } dot(v) { return this.x * v.x + this.y * v.y + this.z * v.z; }
     length() { return Math.hypot(this.x, this.y, this.z); } normalize() { return this.multiplyScalar(1 / (this.length() || 1)); }
     cross(v) { const { x, y, z } = this; this.x = y * v.z - z * v.y; this.y = z * v.x - x * v.z; this.z = x * v.y - y * v.x; return this; } }
-  class Quat { constructor() { this.x = 0; this.y = 0; this.z = 0; this.w = 1; } }
+  class Quat { constructor() { this.x = 0; this.y = 0; this.z = 0; this.w = 1; } setFromAxisAngle(a, t) { const h = t / 2, s = Math.sin(h); this.x = a.x * s; this.y = a.y * s; this.z = a.z * s; this.w = Math.cos(h); return this; } }
   class M4 { constructor() { this.elements = [1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1]; }
     clone() { const m = new M4(); m.elements = this.elements.slice(); return m; }
     compose(p, q, s) { const e = this.elements, { x, y, z, w } = q, x2 = x + x, y2 = y + y, z2 = z + z, xx = x * x2, xy = x * y2, xz = x * z2, yy = y * y2, yz = y * z2, zz = z * z2, wx = w * x2, wy = w * y2, wz = w * z2;
@@ -50,12 +50,12 @@ function makeThree(DT) {
       te[0] = c * e * s.x; te[1] = (af + be * d) * s.x; te[2] = (bf - ae * d) * s.x; te[3] = 0; te[4] = -c * f * s.y; te[5] = (ae - bf * d) * s.y; te[6] = (be + af * d) * s.y; te[7] = 0;
       te[8] = d * s.z; te[9] = -b * c * s.z; te[10] = a * c * s.z; te[11] = 0; te[12] = this.position.x; te[13] = this.position.y; te[14] = this.position.z; te[15] = 1; } }
   class Geo { constructor(p) { this.attributes = {}; this.userData = {}; this.params = p || null; this.t = [0, 0, 0]; this.boundingSphere = null; }
-    translate(x, y, z) { this.t[0] += x; this.t[1] += y; this.t[2] += z; return this; } rotateX() { return this; } rotateY() { return this; }
+    translate(x, y, z) { this.t[0] += x; this.t[1] += y; this.t[2] += z; return this; } rotateX() { return this; } rotateY() { return this; } scale() { return this; }
     clone() { const g = Object.create(Object.getPrototypeOf(this)); Object.assign(g, this); g.userData = { ...this.userData }; g.t = this.t.slice(); return g; }
     toNonIndexed() { const g = new Geo(); g.attributes = { position: { count: 0, array: new Float32Array(0) }, normal: { array: new Float32Array(0) } }; return g; }
     computeVertexNormals() {} applyMatrix4() { return this; } setAttribute(n, a) { this.attributes[n] = a; return this; } setIndex() { return this; } }
   const geoOf = (type, names) => class extends Geo { constructor(...a) { super({ type }); names.forEach((n, i) => { this.params[n] = a[i]; }); } };
-  class Plane extends Geo { constructor(w, h, sx, sy) { super({ type: 'Plane' }); const n = (sx + 1) * (sy + 1), arr = new Float32Array(n * 3); this.attributes.position = { count: n, array: arr, setY(k, v) { arr[k * 3 + 1] = v; } }; } }
+  class Plane extends Geo { constructor(w, h, sx, sy) { super({ type: 'Plane' }); const n = (sx + 1) * (sy + 1), arr = new Float32Array(n * 3); this.attributes.position = { count: n, array: arr, setY(k, v) { arr[k * 3 + 1] = v; }, getX: (k) => -w / 2 + (k % (sx + 1)) * w / sx, getZ: (k) => -h / 2 + Math.floor(k / (sx + 1)) * h / sy, getY: (k) => arr[k * 3 + 1] }; } }
   class Attr { constructor(arr, n) { this.array = arr; this.count = arr.length / n; this.needsUpdate = false; } }
   class Mat { constructor(o) { Object.assign(this, o || {}); if (o && o.color !== undefined) this.color = new Color(o.color); } }
   class Mesh extends Obj { constructor(g, m) { super(); this.geometry = g; this.material = m; } }
@@ -73,8 +73,8 @@ function makeThree(DT) {
   class Clock { constructor() { this.elapsedTime = 0; } getDelta() { this.elapsedTime += DT; return DT; } }
   class Scene extends Obj { constructor() { super(); } }
   const T = { Vector3: V3, Quaternion: Quat, Matrix4: M4, Color, Object3D: Obj, Group: Obj, Mesh, InstancedMesh: Inst, Box3, Sphere, Scene, Clock, WebGLRenderer: Renderer, PerspectiveCamera: Cam,
-    HemisphereLight: Light, DirectionalLight: Light, Fog: class { constructor(c, n, f) { this.color = new Color(c); this.near = n; this.far = f; } },
-    BoxGeometry: geoOf('Box', ['w', 'h', 'd']), ConeGeometry: geoOf('Cone', ['r', 'h', 's']), CylinderGeometry: geoOf('Cyl', ['a', 'b', 'h', 's']), SphereGeometry: geoOf('Sphere', ['r', 'w', 'h']),
+    HemisphereLight: class extends Light { constructor(...a) { super(...a); this.groundColor = new Color(a[1]); } }, DirectionalLight: Light, Fog: class { constructor(c, n, f) { this.color = new Color(c); this.near = n; this.far = f; } },
+    BoxGeometry: geoOf('Box', ['w', 'h', 'd']), ConeGeometry: geoOf('Cone', ['r', 'h', 's']), CylinderGeometry: geoOf('Cyl', ['a', 'b', 'h', 's']), SphereGeometry: geoOf('Sphere', ['r', 'w', 'h']), IcosahedronGeometry: geoOf('Ico', ['r', 'd']),
     PlaneGeometry: Plane, BufferGeometry: Geo, BufferAttribute: Attr, Float32BufferAttribute: Attr,
     MeshLambertMaterial: Mat, MeshBasicMaterial: Mat, ShaderMaterial: Mat, UniformsUtils: { merge: (a) => Object.assign({}, ...a) }, UniformsLib: { fog: {} }, BackSide: 1, DoubleSide: 2 };
   return new Proxy(T, { get: (t, k) => (k in t ? t[k] : class { constructor() { return perm(); } }) });
@@ -90,7 +90,7 @@ export function load(htmlPath, { perturb = 0, search = '', dt = 1 / 60 } = {}) {
   let pn = 0;
   const sb = {
     THREE: makeThree(dt), console, setTimeout, clearTimeout, URLSearchParams,
-    document: { getElementById: (id) => els[id] || (els[id] = perm({ style: {} })), createElement: () => perm({ style: {}, children: [], appendChild(c) { this.children.push(c); } }), body },
+    document: new Proxy({ getElementById: (id) => els[id] || (els[id] = perm({ style: {} })), createElement: () => perm({ style: {}, children: [], appendChild(c) { this.children.push(c); } }), body }, { get: (t, k) => (k in t ? t[k] : () => perm({ style: {}, children: [], appendChild() {}, classList: { add() {}, remove() {} } })) }),
     addEventListener() {}, requestAnimationFrame() {}, innerWidth: 800, innerHeight: 600, devicePixelRatio: 1,
     navigator: { userAgent: 'node-harness', maxTouchPoints: 0 }, location: { search }, performance: { now: () => (pn += 16.67) },
   };
