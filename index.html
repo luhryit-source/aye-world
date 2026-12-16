@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>AYÉ — Oyo Kingdom Prototype</title>
-<meta name="claude:search" content="A playable blocky 3D prototype of the Oyo kingdom from the AYÉ game, now with courtyard neighbourhoods, a craft quarter, a shrine, stables, farms, a night lantern mode and ambient smoke, banners and villagers. Walk through open savanna with acacia trees, rocky hills, a dirt trade road, a walled Yoruba palace compound and huts, with antelopes, elephants, lions and birds. Switch between first-person and third-person views; works with touch controls. Resembles a low-poly Minecraft-style African open world.">
+<meta name="claude:search" content="A playable blocky 3D prototype of the Oyo kingdom from the AYÉ game, now with courtyard neighbourhoods, a craft quarter, a shrine, stables, farms, rutted dirt roads with worn verges, a night lantern mode and ambient smoke, banners and villagers. Walk through open savanna with acacia trees, rocky hills, a dirt trade road, a walled Yoruba palace compound and huts, with antelopes, elephants, lions and birds. Switch between first-person and third-person views; works with touch controls. Resembles a low-poly Minecraft-style African open world.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
 :root{--bg:#cfe3c8;--chip:rgba(28,19,10,.74);--fg:#fff7e6;--gold:#e3b341;--line:rgba(227,179,65,.3);box-sizing:border-box}
@@ -167,12 +167,13 @@ let g=new THREE.PlaneGeometry(W,W,N,N);g.rotateX(-Math.PI/2);
 {const p=g.attributes.position;for(let k=0;k<p.count;k++)p.setY(k,GH[k]);}
 g.computeVertexNormals();/*smooth: indexed mesh, shared vertex normals*/
 {const p=g.attributes.position,col=new Float32Array(p.count*3),c=new THREE.Color();
- const BC=[[.78,.71,.38],[.25,.49,.23],[.56,.68,.29],[.12,.35,.16],[.85,.72,.47],[.77,.50,.29]],tc=new THREE.Color();for(let k=0;k<p.count;k++){
-  const cx=p.getX(k),cz=p.getZ(k),cy=p.getY(k),vi=k%(N+1),vj=(k/(N+1))|0,ys=[cy,p.getY(vj>0?k-N-1:k),p.getY(vj<N?k+N+1:k),p.getY(vi>0?k-1:k),p.getY(vi<N?k+1:k)],sl=(Math.max(...ys)-Math.min(...ys))*.8,n=vn(cx*.3,cz*.3),I=IW(cx,cz),D=DW(cx,cz),B=BW(cx,cz),S=SW(cx,cz),K=KW(cx,cz);let nr=0;
-  if(Math.abs(cz-roadZ(cx))<3.2||(GZ(cz)>0&&GZ(cz)<125&&Math.abs(cx-roadB(cz))<3.2)||(GZ(cz)<-36&&GZ(cz)>-115&&Math.abs(cx-roadN(cz))<3.2)||(GZ(cz)<-30&&GZ(cz)>-112&&Math.abs(cx-roadK(cz))<3.2)||inOval2(cx,cz,3)||d0(cx,cz)<36||Math.hypot(cx-IT.x,cz-IT.z)<18||Math.hypot(cx-DT.x,cz-DT.z)<22||Math.hypot(cx-ST.x,cz-ST.z)<22||Math.hypot(cx-KT.x,cz-KT.z)<22){nr=1;c.setHex(0xb58a52).offsetHSL(0,0,(n-.5)*.06)}
+ const BC=[[.78,.71,.38],[.25,.49,.23],[.56,.68,.29],[.12,.35,.16],[.85,.72,.47],[.77,.50,.29]],tc=new THREE.Color(),rc0=new THREE.Color(0xb58a52);for(let k=0;k<p.count;k++){
+  const cx=p.getX(k),cz=p.getZ(k),cy=p.getY(k),vi=k%(N+1),vj=(k/(N+1))|0,ys=[cy,p.getY(vj>0?k-N-1:k),p.getY(vj<N?k+N+1:k),p.getY(vi>0?k-1:k),p.getY(vi<N?k+1:k)],sl=(Math.max(...ys)-Math.min(...ys))*.8,n=vn(cx*.3,cz*.3),I=IW(cx,cz),D=DW(cx,cz),B=BW(cx,cz),S=SW(cx,cz),K=KW(cx,cz);let nr=0;const rdd=Math.min(Math.abs(cz-roadZ(cx)),GZ(cz)>0&&GZ(cz)<125?Math.abs(cx-roadB(cz)):99,GZ(cz)<-36&&GZ(cz)>-115?Math.abs(cx-roadN(cz)):99,GZ(cz)<-30&&GZ(cz)>-112?Math.abs(cx-roadK(cz)):99);
+  if(rdd<1.8||inOval2(cx,cz,3)||d0(cx,cz)<36||Math.hypot(cx-IT.x,cz-IT.z)<18||Math.hypot(cx-DT.x,cz-DT.z)<22||Math.hypot(cx-ST.x,cz-ST.z)<22||Math.hypot(cx-KT.x,cz-KT.z)<22){nr=1;c.setHex(0xb58a52).offsetHSL(0,0,(n-.5)*.06)}
   else if(cy<-1.5)c.setHex(0x7a6a45);else if(K>.4&&cy>-1&&Math.abs(cx-(128+Math.sin(cz*.035)*10))<13)c.setHSL(.22+n*.05,.5,.3+n*.08);else if(K>.35&&(sl>1.4||cy>5))c.setHex(0x9a5a3a).offsetHSL(0,0,(n-.5)*.1);else if(K>.35)c.setHex(0xdcb070).offsetHSL(0,0,(n-.5)*.06);else if(S>.4&&cy>-1&&Math.abs(cz-(-70+Math.sin(cx*.03)*8))<14)c.setHSL(.22+n*.05,.5,.32+n*.08);else if(S>.35&&cy<5)c.setHex(0xd8b878).offsetHSL(0,0,(n-.5)*.08);else if(cy<-.3&&D>.3)c.setHex(0xd9c48a);else if(Math.hypot(cx-BT.x,cz-BT.z)<24)c.setHex(0x9a5a3a);else if(B>.5&&cy>0&&cy<2&&vn(cx*.05+60,cz*.05)>.62)c.setHex(Math.floor(cz/5)&1?0x4f9a3a:0x3f8230);else if(D>.5&&cy>0&&cy<2&&vn(cx*.04+30,cz*.04)>.6)c.setHex(Math.floor(cx/5)&1?0xa8b84e:0x86a23c);
   else if(sl>1.4||cy>9)c.setHex(0x8b7d6b).offsetHSL(0,0,(n-.5)*.1);
   else c.setHSL(.13+n*.1+I*.14+B*.15+D*.03,.45+I*.1+B*.12+D*.1,.36+n*.12-I*.1-B*.12+D*.02);
+  if(!nr&&rdd<5.4)c.lerp(rc0,.6*(1-sm(cl((rdd-1.8)/3.6,0,1))));/*AYE-ROAD: worn verge fades into the ground*/
   if(!nr&&sl<=1.4&&cy<=9){const ws=[Math.max(0,1-I-D-B-S-K),I,D,B,S,K],mixed=1-Math.max(...ws);
    if(mixed>.06){let r=0,g=0,b=0;ws.forEach((w,q)=>{r+=w*BC[q][0];g+=w*BC[q][1];b+=w*BC[q][2]});tc.setRGB(r,g,b);c.lerp(tc,Math.min(.7,mixed*1.5)*(.35+.65*hash(cx*.7,cz*.7)))}}
   {const e=2.6,d=(gh(cx+e,cz)+gh(cx-e,cz)+gh(cx,cz+e)+gh(cx,cz-e))/4-cy;c.multiplyScalar(d>0?1-Math.min(.22,d*.1):1+Math.min(.06,-d*.03))}
@@ -822,6 +823,60 @@ HAM.forEach((h,hi)=>{
 /*AYE-P5:END*/
 
 flushB();
+
+/*AYE-ROAD:BEGIN realistic dirt roads. Textured ribbons (wheel ruts, weedy median, dusty feathered edges) laid exactly on the terrain triangles, plus roadside pebbles and dry tufts. Visual only: terrain, onRoad(), collision and the world hash are untouched; uses hash(), never rnd().*/
+{
+const N1=N+1,
+ triY=(x,z)=>{const u=(x+W/2)/C,v=(z+W/2)/C,i=cl(Math.floor(u),0,N-1),j=cl(Math.floor(v),0,N-1),fx=cl(u-i,0,1),fz=cl(v-j,0,1),k=j*N1+i,ya=GH[k],yb=GH[k+N1],yc=GH[k+N1+1],yd=GH[k+1];return fx+fz<=1?ya+fx*(yd-ya)+fz*(yb-ya):yc+(1-fx)*(yb-yc)+(1-fz)*(yd-yc)},
+ per=(y,f,p)=>Math.sin(y/256*6.2832*f+p);
+const tex=(()=>{
+ const TW=128,TH=256,cvs=document.createElement('canvas');cvs.width=TW;cvs.height=TH;
+ const g2=cvs.getContext('2d'),im=g2.createImageData(TW,TH),D=im.data;
+ for(let py=0;py<TH;py++)for(let px=0;px<TW;px++){
+  const t=(px+.5)/TW*2-1,at=Math.abs(t),n1=hash(px*.37,py*.53),n2=hash(px*.11+9,py*.13+4),n3=hash(px*1.9+3,py*2.3+8);
+  const wob=.05*per(py,2,0)+.03*per(py,5,1.3)+.015*per(py,11,2.1);
+  let r=.71,g=.54,b=.32;
+  const dust=cl((at-.35)/.5,0,1);r+=.07*dust;g+=.06*dust;b+=.04*dust;/*paler dust toward the edges*/
+  const mott=.5+.5*Math.sin(t*5+per(py,3,t*2)*1.6+per(py,7,1)*.8),m=(mott-.5)*.07+(n2-.5)*.06+(n1-.5)*.05;r+=m;g+=m*.9;b+=m*.8;
+  const rd=(at-.44-wob)/.11,rf=Math.exp(-rd*rd),k=1-.2*rf;r*=k;g*=k;b*=k*.97;/*two compacted wheel ruts*/
+  const wf=cl(1-at/.3,0,1)*(n3>.74?1:0)*(.5+.5*n1);r+=(.44-r)*wf*.8;g+=(.46-g)*wf*.8;b+=(.22-b)*wf*.8;/*sparse weeds on the median*/
+  const gv=cl((at-.62)/.3,0,1)*(n3>.5?.5+.5*n2:.15);r+=(.5-r)*gv*.75;g+=(.53-g)*gv*.75;b+=(.25-b)*gv*.75;/*grass creeping in at the edges*/
+  if(n1>.982){const d=n3>.5?.14:-.12;r+=d;g+=d;b+=d}/*pebbles*/
+  const edge=.84+.07*per(py,3,.7)+.035*per(py,8,2)+.07*(n2-.5);let a=cl((edge-at)/.3,0,1);a=a*a*(3-2*a);
+  const o=(py*TW+px)*4;D[o]=cl(r,0,1)*255;D[o+1]=cl(g,0,1)*255;D[o+2]=cl(b,0,1)*255;D[o+3]=a*255}
+ g2.putImageData(im,0,0);
+ const T=new THREE.CanvasTexture(cvs);T.wrapT=THREE.RepeatWrapping;T.anisotropy=Math.min(4,ren.capabilities.getMaxAnisotropy());return T})();
+const mat=new THREE.MeshLambertMaterial({map:tex,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
+const inTown=(x,z)=>inOval2(x,z,1.5)||Math.hypot(x-IT.x,z-IT.z)<17||Math.hypot(x-DT.x,z-DT.z)<21||Math.hypot(x-ST.x,z-ST.z)<21||Math.hypot(x-KT.x,z-KT.z)<21||Math.hypot(x-BT.x,z-BT.z)<23;
+const pb=[],tf=[],CU=[-1,-.5,0,.5,1];
+const road=(f,a,b,seed)=>{
+ const runs=[];let run=null;const flush=()=>{if(run&&run.p.length>=3)runs.push(run);run=null};
+ for(let s=a;s<=b;s+=1.8){
+  const p=f(s),q=f(s+.6),o=f(s-.6),dx=q.x-o.x,dz=q.z-o.z,l=Math.hypot(dx,dz)||1;
+  if(inTown(p.x,p.z)||gh(p.x,p.z)<-.9||Math.abs(p.x)>W/2-8||Math.abs(p.z)>W/2-8){flush();continue}
+  if(!run)run={p:[],v:0};const pr=run.p[run.p.length-1];if(pr)run.v+=Math.hypot(p.x-pr.x,p.z-pr.z);
+  run.p.push({x:p.x,z:p.z,nx:-dz/l,nz:dx/l,hw:3.3+.5*Math.sin(s*.021+seed)*Math.sin(s*.0067+seed*2)+.25*(hash(s*.2,seed)-.5),v:run.v,s})}
+ flush();
+ runs.forEach(r=>{
+  const n=r.p.length,pos=new Float32Array(n*5*3),uv=new Float32Array(n*5*2),idx=[];
+  r.p.forEach((p,i)=>{const tp=.55+.45*Math.min(1,Math.min(i,n-1-i)/3),hw=p.hw*tp;
+   CU.forEach((c,j)=>{const x=p.x+p.nx*c*hw,z=p.z+p.nz*c*hw,k=i*5+j;pos[k*3]=x;pos[k*3+1]=triY(x,z)+.07;pos[k*3+2]=z;uv[k*2]=(c+1)/2;uv[k*2+1]=p.v/12});
+   [-1,1].forEach(sd=>{const h1=hash(p.s*.31+sd,seed+7);
+    if(h1<.4){const off=p.hw*(.82+.9*hash(p.s*.17,seed+sd*3)),x=p.x+p.nx*sd*off,z=p.z+p.nz*sd*off,y=gh(x,z);if(y>-.6&&!inTown(x,z))pb.push([x,y,z])}
+    if(hash(p.s*.23+sd,seed+11)<.5){const off=p.hw*(.95+1.1*hash(p.s*.29,seed+sd*5)),x=p.x+p.nx*sd*off,z=p.z+p.nz*sd*off,y=gh(x,z);if(y>-.6&&!inTown(x,z))for(let q=0;q<3;q++)tf.push([x+(hash(q,p.s)-.5)*.7,y,z+(hash(q+3,p.s)-.5)*.7])}})});
+  for(let i=0;i<n-1;i++)for(let j=0;j<4;j++){const A=i*5+j,B=A+1,Cc=A+5,Dd=Cc+1;idx.push(A,B,Cc,B,Dd,Cc)}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('uv',new THREE.BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
+  const m=new THREE.Mesh(g,mat);m.receiveShadow=true;m.renderOrder=1;scene.add(m)})};
+/* trade road (east-west), then the three branches; extended to the town edges so no road starts in open country */
+road(x=>({x,z:roadZ(x)}),-W/2+8,W/2-8,1);
+road(z=>({x:roadB(z),z}),IT.z,BT.z,2);
+road(z=>({x:roadN(z),z}),ST.z,-80,3);
+road(z=>({x:roadK(z),z}),KT.z,IT.z,4);
+if(pb.length)inst(rockG(3),lam(0x8b7d6b),pb,(o,t,i)=>{const sz=.16+.3*hash(i,31);o.position.set(t[0],t[1]+sz*.12,t[2]);o.scale.set(sz*(1+hash(i,32)),sz*.8,sz*(1+hash(i,33)*.6));o.rotation.y=hash(i,34)*6.28},false);
+if(tf.length)inst(stalkG(.5),lam(0x7a9a45),tf,(o,t,i)=>{o.position.set(t[0],t[1],t[2]);o.scale.set(.5,.45+.6*hash(i,35),.5);o.rotation.set((hash(i,36)-.5)*.35,0,(hash(i,37)-.5)*.35)},false);
+}
+/*AYE-ROAD:END*/
+
 const _gc={},bgc=(w,h,d)=>{const k=w+'_'+h+'_'+d;return _gc[k]||(_gc[k]=new THREE.BoxGeometry(w,h,d))};
 const SL=new THREE.Vector3(40,60,25),SR=new THREE.Vector3(0,1,0).cross(SL.clone().normalize()).normalize(),SU=SL.clone().normalize().cross(SR);
 let _pr=Math.min(devicePixelRatio,1.5),_pm=_pr,_fe=16,_lt=performance.now(),_ac=0,_oc=0,_fc=0,_bd=0,QL=2;
