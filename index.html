@@ -4,15 +4,15 @@
 <meta name="claude:search" content="A playable blocky 3D prototype of the Oyo kingdom from the AYÉ game, now with courtyard neighbourhoods, a craft quarter, a shrine, stables, farms, a night lantern mode and ambient smoke, banners and villagers. Walk through open savanna with acacia trees, rocky hills, a dirt trade road, a walled Yoruba palace compound and huts, with antelopes, elephants, lions and birds. Switch between first-person and third-person views; works with touch controls. Resembles a low-poly Minecraft-style African open world.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
-:root{--bg:#cfe3c8;--chip:rgba(40,28,14,.62);--fg:#fff7e6;--gold:#e3b341;--line:rgba(227,179,65,.3);box-sizing:border-box}
+:root{--bg:#cfe3c8;--chip:rgba(28,19,10,.74);--fg:#fff7e6;--gold:#e3b341;--line:rgba(227,179,65,.3);box-sizing:border-box}
 @media(prefers-color-scheme:dark){:root{--bg:#1c2a1a}}
 :root[data-theme=dark]{--bg:#1c2a1a}
 html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);font-family:system-ui,sans-serif;color:var(--fg)}
 canvas{display:block;width:100%;height:100%;touch-action:none}
-.hud{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);transform:translateX(-50%);max-width:calc(100vw - 170px);background:var(--chip);border:1px solid var(--line);padding:6px 12px;border-radius:10px;font-size:12px;letter-spacing:.03em;line-height:1.35;text-align:center;pointer-events:none;animation:hf 1.2s 14s forwards}
+.hud{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);transform:translateX(-50%);max-width:calc(100vw - 200px);background:rgba(24,16,8,.66);border:1px solid var(--line);padding:5px 14px;border-radius:999px;font-size:11px;letter-spacing:.06em;line-height:1.3;text-align:center;pointer-events:none;animation:hf 1.2s 14s forwards;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
 @keyframes hf{to{opacity:0}}
 /* compass / navigation readout */
-#nav{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 8px);transform:translateX(-50%);width:min(90vw,340px);box-sizing:border-box;z-index:4;pointer-events:none;background:var(--chip);border:1px solid var(--line);border-radius:12px;padding:5px 10px 6px;text-align:center;--ac:#e3b341;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+#nav{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 8px);transform:translateX(-50%);width:min(58vw,270px);box-sizing:border-box;z-index:4;pointer-events:none;background:linear-gradient(rgba(34,23,12,.8),rgba(24,16,8,.62));border:1px solid rgba(227,179,65,.42);border-bottom:2px solid var(--ac);border-radius:14px;box-shadow:0 4px 14px rgba(0,0,0,.35);padding:5px 10px 6px;text-align:center;--ac:#e3b341;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
 #nav .nt{position:relative;height:26px;overflow:hidden;border-bottom:1px solid var(--line);-webkit-mask-image:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent);mask-image:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent)}
 #nav .ns{position:absolute;left:50%;top:0;height:100%;will-change:transform}
 #nav .tk{position:absolute;bottom:0;width:1px;height:6px;background:rgba(255,247,230,.4)}
@@ -26,18 +26,32 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 #nav .nc{display:none;margin-top:2px;font-size:11px;opacity:.8;letter-spacing:.05em;font-variant-numeric:tabular-nums}
 #nav[data-m="1"] .nc{display:block}#nav[data-m="2"]{display:none}
 #nav[data-k="1"]{--ac:#6dbb4a}#nav[data-k="2"]{--ac:#45c3b3}#nav[data-k="3"]{--ac:#d07a45}#nav[data-k="4"]{--ac:#e8c27a}#nav[data-k="5"]{--ac:#d9654a}
-#bn[aria-pressed=false]{opacity:.6}
-.btns{position:fixed;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);display:flex;flex-direction:column;flex-wrap:wrap-reverse;justify-content:flex-end;align-content:flex-end;gap:8px;max-height:calc(100vh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 110px)}
-.btns button{background:var(--chip);color:var(--fg);border:1px solid var(--line);border-radius:12px;min-width:56px;height:44px;font-size:15px;touch-action:manipulation}
+/* game HUD: round icon buttons in thumb zones */
+.gb{--sz:52px;width:var(--sz);height:var(--sz);padding:0;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--fg);font:700 8px/1 system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;background:radial-gradient(circle at 50% 28%,rgba(104,72,36,.94),rgba(38,25,12,.92));border:1.5px solid rgba(227,179,65,.6);box-shadow:0 3px 10px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,236,190,.25);-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:transform .08s ease,box-shadow .15s ease,opacity .15s;user-select:none;-webkit-user-select:none}
+.gb svg{width:22px;height:22px;fill:none;stroke:#f1d28a;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.gb:active{transform:scale(.92);box-shadow:0 1px 4px rgba(0,0,0,.5),0 0 0 4px rgba(227,179,65,.28)}
+.gb.sm{--sz:40px;gap:1px;font-size:7px}.gb.sm svg{width:17px;height:17px}
+.gb.big{--sz:78px;font-size:9px;border-width:2px;background:radial-gradient(circle at 50% 28%,rgba(214,160,56,.95),rgba(120,78,22,.95));box-shadow:0 4px 14px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,244,200,.45)}
+.gb.big svg{width:30px;height:30px;stroke:#2a1a08}.gb.big{color:#2a1a08}
+.gb[aria-pressed=false],.gb.off{opacity:.55}
+.gtl,.gtr,.gbr{position:fixed;z-index:3;display:flex;flex-direction:column;align-items:center}
+.gtl{left:calc(env(safe-area-inset-left,0px) + 12px);top:calc(env(safe-area-inset-top,0px) + 12px);gap:8px}
+.gtr{right:calc(env(safe-area-inset-right,0px) + 12px);top:calc(env(safe-area-inset-top,0px) + 12px);gap:10px}
+.gbr{right:calc(env(safe-area-inset-right,0px) + 16px);bottom:calc(env(safe-area-inset-bottom,0px) + 22px);gap:12px}
+.gz{position:fixed;right:calc(env(safe-area-inset-right,0px) + 108px);bottom:calc(env(safe-area-inset-bottom,0px) + 34px);display:flex;flex-direction:column;border-radius:20px;overflow:hidden;border:1.5px solid rgba(227,179,65,.6);background:rgba(28,19,10,.78);box-shadow:0 3px 10px rgba(0,0,0,.5);z-index:3}
+.gz button{width:40px;height:42px;padding:0;border:0;background:none;display:flex;align-items:center;justify-content:center;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.gz button+button{border-top:1px solid rgba(227,179,65,.3)}.gz button:active{background:rgba(227,179,65,.25)}
+.gz svg{width:18px;height:18px;fill:none;stroke:#f1d28a;stroke-width:2.2;stroke-linecap:round}
+@media(max-height:460px){.gb{--sz:44px}.gb.sm{--sz:36px}.gb.big{--sz:64px}.gb.big svg{width:26px;height:26px}.gz{right:calc(env(safe-area-inset-right,0px) + 92px);bottom:calc(env(safe-area-inset-bottom,0px) + 22px)}.gz button{height:36px}#nav{width:min(44vw,260px)}}
 #map{position:fixed;inset:0;z-index:20;display:none;background:#10201a}
 #mc{width:100%;height:100%;touch-action:none;display:block}
 .mbar{position:absolute;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 10px);display:flex;gap:8px;align-items:center;pointer-events:none}
-.mbar b{background:var(--chip);padding:8px 12px;border-radius:10px;font-size:15px;letter-spacing:.04em;flex:1}
-.mbar button{pointer-events:auto;background:var(--chip);color:var(--fg);border:1px solid var(--line);border-radius:12px;height:40px;min-width:44px;font-size:15px}
-#sheet{position:absolute;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);background:var(--chip);border-radius:14px;padding:12px 14px;display:none;line-height:1.35}
+.mbar b{background:var(--chip);border:1px solid rgba(227,179,65,.4);padding:9px 14px;border-radius:12px;font-size:14px;letter-spacing:.14em;text-transform:uppercase;flex:1}
+.mbar button{pointer-events:auto;background:radial-gradient(circle at 50% 28%,rgba(104,72,36,.94),rgba(38,25,12,.92));color:#f1d28a;border:1.5px solid rgba(227,179,65,.6);border-radius:50%;width:42px;height:42px;font-size:15px;font-weight:700}
+#sheet{position:absolute;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);background:var(--chip);border:1px solid rgba(227,179,65,.45);box-shadow:0 6px 18px rgba(0,0,0,.5);border-radius:16px;padding:12px 14px;display:none;line-height:1.35}
 #sheet button{margin-top:8px;width:100%;height:44px;border-radius:12px;border:0;background:#e3b341;color:#2a1a08;font-weight:600;font-size:15px}
-#ring{position:fixed;display:none;width:110px;height:110px;margin:-55px 0 0 -55px;border:2px solid rgba(255,255,255,.5);border-radius:50%;pointer-events:none}
-#knob{position:absolute;left:35px;top:35px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.5)}
+#ring{position:fixed;display:none;width:110px;height:110px;margin:-55px 0 0 -55px;border:2px solid rgba(227,179,65,.55);background:rgba(28,19,10,.18);border-radius:50%;pointer-events:none}
+#knob{position:absolute;left:35px;top:35px;width:40px;height:40px;border-radius:50%;background:radial-gradient(circle at 50% 30%,rgba(241,210,138,.9),rgba(176,120,36,.85));box-shadow:0 2px 6px rgba(0,0,0,.4)}
 
 /* kingdom notification */
 #kn{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + max(13vh,96px));transform:translate(-50%,-8px);width:min(92vw,440px);box-sizing:border-box;padding:12px 20px 14px;text-align:center;pointer-events:none;z-index:5;opacity:0;transition:opacity .9s ease,transform .9s ease;--ac:#e3b341;--ac2:#8a5a14;
@@ -104,7 +118,10 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 <div id="nav" data-k="0" data-m="0" aria-label="Compass"><div class="nt"><div class="ns"></div></div><i class="nm"></i><div class="nk"><b id="rg">OYO</b><span id="rs">Savanna kingdom</span></div><div class="nc"></div></div>
 <div class="hud">Move: WASD / left thumb · Look: drag</div>
 <div id="ring"><div id="knob"></div></div>
-<div class="btns"><button id="bmap">Map</button><button id="bt">Travel</button><button id="bn" aria-pressed="true" title="Compass / coordinates (N)">Nav</button><button id="bv">1st/3rd</button><button id="bj">Jump</button><button id="bp">＋</button><button id="bm">－</button><button id="bq">Q</button><button id="bs">Snd</button></div>
+<div class="gtl"><button id="bn" class="gb sm" aria-pressed="true" title="Compass / coordinates (N)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg><span class="l">Nav</span></button><button id="bq" class="gb sm" title="Graphics quality"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span class="l">High</span></button><button id="bs" class="gb sm" title="Sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4z"/><path d="M16.5 9a4 4 0 010 6M19 6.5a8 8 0 010 11"/></svg><span class="l">Sound</span></button></div>
+<div class="gtr"><button id="bmap" class="gb" title="World map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg><span class="l">Map</span></button><button id="bt" class="gb" title="Fast travel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0113 0c0 5.400-6.500 11-6.500 11z"/><circle cx="12" cy="10" r="2.400"/></svg><span class="l">Travel</span></button></div>
+<div class="gz"><button id="bp" aria-label="Zoom in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button id="bm" aria-label="Zoom out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button></div>
+<div class="gbr"><button id="bv" class="gb" title="First / third person"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span class="l">View</span></button><button id="bj" class="gb big" title="Jump"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 13l6-6 6 6M6 19l6-6 6 6"/></svg><span class="l">Jump</span></button></div>
 <div id="map"><canvas id="mc"></canvas><div class="mbar"><b>AYÉ · World Map</b><button id="mn">N↑</button><button id="mclose">✕</button></div><div id="sheet"><b id="sn"></b> <span id="sc" style="opacity:.8"></span><br><span id="sd"></span><button id="stv">Travel here</button></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <!--AYE-S1: optional multiplayer client; harmless if the file or server is absent-->
@@ -705,7 +722,7 @@ flushB();
 const _gc={},bgc=(w,h,d)=>{const k=w+'_'+h+'_'+d;return _gc[k]||(_gc[k]=new THREE.BoxGeometry(w,h,d))};
 const SL=new THREE.Vector3(40,60,25),SR=new THREE.Vector3(0,1,0).cross(SL.clone().normalize()).normalize(),SU=SL.clone().normalize().cross(SR);
 let _pr=Math.min(devicePixelRatio,1.5),_pm=_pr,_fe=16,_lt=performance.now(),_ac=0,_oc=0,_fc=0,_bd=0,QL=2;
-function setQL(v){QL=v;_pm=Math.min(devicePixelRatio,[1,1.25,1.5][v]);_pr=Math.min(_pr,_pm);ren.setPixelRatio(_pr);resize();sun.castShadow=v>0;INS.forEach(e=>{if(e.g)e.m.count=Math.ceil(e.n*[.35,.65,1][v])});document.getElementById('bq').textContent='Q:'+'LMH'[v]}</script>
+function setQL(v){QL=v;_pm=Math.min(devicePixelRatio,[1,1.25,1.5][v]);_pr=Math.min(_pr,_pm);ren.setPixelRatio(_pr);resize();sun.castShadow=v>0;INS.forEach(e=>{if(e.g)e.m.count=Math.ceil(e.n*[.35,.65,1][v])});document.querySelector('#bq .l').textContent=['Low','Med','High'][v]}</script>
 <script type="text/plain" data-aye-chunk="12" data-m="Preparing wildlife." data-d="Animals and villagers">
 // ---------- characters ----------
 function limb(p,w,h,d,c,x,y){const q=new THREE.Group();q.position.set(x,y,0);const m=new THREE.Mesh(bgc(w,h,d),lam(c));m.position.y=-h/2;m.castShadow=true;q.add(m);p.add(q);return q}
@@ -1232,7 +1249,7 @@ function audioUpdate(dt,rr,mv){if(!AU.on)return;const c=AU.c,t=c.currentTime;
  if((AU.at-=dt)<=0){AU.at=1.5+Math.random()*4;const near=B.filter(b=>b.g.visible&&Math.hypot(b.g.position.x-P.x,b.g.position.z-P.z)<60);if(near.length){const b=near[Math.random()*near.length|0];if(b.t!=='lion'||_dy<.5||Math.random()<.3)acall(b)}}
  if((AU.bt-=dt)<=0){AU.bt=2+Math.random()*5;if(_dy>.5&&rr<4){const a=Math.random()*6.28,r=15+Math.random()*15;tone(P.x+Math.cos(a)*r,P.y+8,P.z+Math.sin(a)*r,'sine',2400,3200,.09,.12);setTimeout(()=>AU.on&&tone(P.x+Math.cos(a)*r,P.y+8,P.z+Math.sin(a)*r,'sine',2800,3500,.08,.1),140)}}}
 ['pointerdown','keydown','touchend'].forEach(ev=>addEventListener(ev,()=>{initAudio();if(AU.c&&AU.c.state!=='running')AU.c.resume()},{passive:true}));
-document.getElementById('bs').onclick=()=>{AU.mute=!AU.mute;if(AU.l)AU.l.setMasterVolume(AU.mute?0:1);document.getElementById('bs').textContent=AU.mute?'Mute':'Snd'};
+document.getElementById('bs').onclick=()=>{AU.mute=!AU.mute;if(AU.l)AU.l.setMasterVolume(AU.mute?0:1);(b=>{b.querySelector('.l').textContent=AU.mute?'Muted':'Sound';b.classList.toggle('off',AU.mute)})(document.getElementById('bs'))};
 document.getElementById('bq').onclick=()=>setQL((QL+1)%3);setQL((/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||navigator.maxTouchPoints>1)?1:2);
 /*AYE-S0:BRIDGE-BEGIN Stage 0 networking bridge. Inert offline: nothing in the game calls it except the single AYE.onFrame hook in tick(). Revert: delete this block and the other AYE-S0 lines (see stage0.diff).*/
 window.AYE=(()=>{
