@@ -103,6 +103,36 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 #fv{position:fixed;inset:0;z-index:30;background:#140d06;opacity:0;pointer-events:none;transition:opacity .26s ease}
 #fv.on{opacity:1}
 @media(prefers-reduced-motion:reduce){#ld .in{animation:none}#ld .fl:after{animation:none}#ld,#fv{transition-duration:.2s}}
+
+/* ---- UI polish ---- */
+:root{--glass:rgba(26,18,10,.62);--edge:rgba(241,210,138,.4);--edge-hi:rgba(250,225,160,.8);--ink:#fff3d9}
+.hud{background:rgba(26,18,10,.6);border:1px solid var(--edge);padding:7px 16px;font-size:12px;letter-spacing:.03em;box-shadow:0 4px 14px rgba(0,0,0,.28)}
+#nav{border-radius:16px;background:linear-gradient(rgba(40,27,14,.8),rgba(24,16,8,.62));box-shadow:0 6px 18px rgba(0,0,0,.34);padding:6px 12px 7px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+#nav #rg{font-size:12.5px;font-weight:700;letter-spacing:.14em}
+#nav .nk{font-size:11px;letter-spacing:.08em}
+.gb{--sz:54px;gap:3px;color:var(--ink);font:600 10px/1 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.02em;text-transform:none;
+ background:linear-gradient(180deg,rgba(74,50,25,.8),rgba(28,19,10,.84));border:1px solid var(--edge);
+ box-shadow:0 6px 16px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,236,190,.22),inset 0 -8px 12px rgba(0,0,0,.2);
+ -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);transition:transform .12s ease,box-shadow .2s ease,opacity .2s,border-color .2s}
+.gb svg{width:22px;height:22px;stroke:#f3d58a;stroke-width:1.7}
+.gb:active{transform:scale(.94);box-shadow:0 2px 6px rgba(0,0,0,.45),0 0 0 4px rgba(227,179,65,.24)}
+.gb:focus-visible,.gz button:focus-visible,#sheet button:focus-visible,.mbar button:focus-visible{outline:2px solid #f3d58a;outline-offset:3px}
+.gb[aria-pressed=true]{border-color:var(--edge-hi);box-shadow:0 6px 16px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,236,190,.22),0 0 0 3px rgba(227,179,65,.16)}
+.gb[aria-pressed=false],.gb.off{opacity:.62}
+.gb.sm{--sz:44px;gap:2px;font-size:9px}.gb.sm svg{width:18px;height:18px}
+.gb.big{--sz:80px;font-size:11px;border:1px solid rgba(255,238,190,.7);background:linear-gradient(180deg,#ecbd52,#a8741c);box-shadow:0 8px 20px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,248,214,.6),inset 0 -10px 14px rgba(90,52,8,.35)}
+.gb.big svg{width:30px;height:30px}
+.gz{border-radius:22px;border:1px solid var(--edge);background:var(--glass);box-shadow:0 6px 16px rgba(0,0,0,.38);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.gz button{width:42px;height:44px}.gz svg{stroke:#f3d58a;stroke-width:2}
+.gz button+button{border-top-color:rgba(241,210,138,.25)}
+@media(max-height:460px){.gb{--sz:46px}.gb.sm{--sz:38px}.gb.big{--sz:66px}.gz button{height:38px}}
+.mbar b{background:var(--glass);border-color:var(--edge);border-radius:14px;font-size:13px;letter-spacing:.1em;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.mbar button{width:44px;height:44px;border-width:1px;border-color:var(--edge);background:linear-gradient(180deg,rgba(74,50,25,.85),rgba(28,19,10,.9));-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+#sheet{border-radius:18px;border-color:var(--edge);padding:14px 16px;background:rgba(26,18,10,.82);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+#sheet b{font-size:16px}
+#sheet button{height:46px;background:linear-gradient(180deg,#ecbd52,#c8932a);box-shadow:inset 0 1px 0 rgba(255,248,214,.5)}
+#sheet button:active{transform:scale(.98)}
+@media(prefers-reduced-motion:reduce){.gb,.gb:active,#sheet button:active{transition:none;transform:none}}
 </style></head><body>
 <div id="ld" role="status" aria-live="polite" aria-busy="true"><svg class="hz" viewBox="0 0 400 100" preserveAspectRatio="none" aria-hidden="true"><circle cx="300" cy="46" r="26" fill="#e3b341" opacity=".07"/><path d="M0 100V70h32V62h40V74h30V58h26V66h44V52h24V64h40V72h30V60h36V68h34V56h28V70h36V100Z" fill="#1a1008" opacity=".9"/><path d="M0 100V84h40V78h34V88h48V80h30V90h60V82h44V76h28V86h46V80h32V90h38V100Z" fill="#110a05"/></svg>
 <div class="bd" aria-hidden="true"><i style="background:#e3b341"></i><i style="background:#6dbb4a"></i><i style="background:#45c3b3"></i><i style="background:#d07a45"></i><i style="background:#e8c27a"></i><i style="background:#d9654a"></i></div>
@@ -116,7 +146,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 <canvas id="c"></canvas>
 <div id="kn" role="status" aria-live="polite"><div class="ke"></div><div class="kt"></div><div class="kd"></div><div class="ks"></div></div>
 <div id="nav" data-k="0" data-m="0" aria-label="Compass"><div class="nt"><div class="ns"></div></div><i class="nm"></i><div class="nk"><b id="rg">OYO</b><span id="rs">Savanna kingdom</span></div><div class="nc"></div></div>
-<div class="hud">Move: WASD / left thumb · Look: drag</div>
+<div class="hud">WASD or left thumb to move · drag to look</div>
 <div id="ring"><div id="knob"></div></div>
 <div class="gtl"><button id="bn" class="gb sm" aria-pressed="true" title="Compass / coordinates (N)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg><span class="l">Nav</span></button><button id="bq" class="gb sm" title="Graphics quality"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span class="l">High</span></button><button id="bs" class="gb sm" title="Sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4z"/><path d="M16.5 9a4 4 0 010 6M19 6.5a8 8 0 010 11"/></svg><span class="l">Sound</span></button></div>
 <div class="gtr"><button id="bmap" class="gb" title="World map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg><span class="l">Map</span></button><button id="bt" class="gb" title="Fast travel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0113 0c0 5.400-6.500 11-6.500 11z"/><circle cx="12" cy="10" r="2.400"/></svg><span class="l">Travel</span></button></div>
@@ -930,18 +960,64 @@ part(g,.75,.8,.38,o.torso,0,1.2,0);part(g,.42,.42,.42,o.head,0,1.85,0);part(g,.4
 const _av=makeAvatar(),me=_av.g,legs=_av.legs,arms=_av.arms;scene.add(me);
 
 const STATIC=[];
-function beast(o){const gp=new THREE.Group(),L=[],E=[];let tk=null;
- part(gp,o.bw,o.bh,o.bl,o.col,0,o.leg+o.bh/2,0);if(o.hump)part(gp,o.bw*.8,.6,o.bl*.3,o.col,0,o.leg+o.bh+.3,0);
- const head=new THREE.Group();head.position.set(0,o.leg+o.bh*.75,o.bl/2);gp.add(head);
- part(head,o.hs*.8,o.hs*.8,o.hs,o.col,0,0,o.hs*.4);
- if(o.horn)[-.1,.1].forEach(x=>part(head,.06,.45,.06,0x3a2a1a,x,o.hs*.6,0));
- if(o.mane)part(head,o.hs*1.5,o.hs*1.5,o.hs*.7,0x6b4426,0,0,-.1);
- if(o.trunk){tk=new THREE.Group();tk.position.set(0,o.hs*.1,o.hs*.9);head.add(tk);part(tk,.45,o.hs*1.4,.45,o.col,0,-o.hs*.7,0)}
- if(o.ear)[-1,1].forEach(s=>E.push(part(head,.12,o.hs*.9,o.hs*.8,o.col,s*o.hs*.6,0,0)));
- const lw=Math.max(.18,o.bw*.2);
- [[-1,1],[1,1],[-1,-1],[1,-1]].forEach(([sx,sz])=>L.push(limb(gp,lw,o.leg,lw,o.col,sx*o.bw*.35,o.leg)||0)),
+/* ---- natural animals: smooth ellipsoid/tapered-limb shapes, merged per species into a few shared vertex-coloured meshes ---- */
+const _bG={},_bc=new Map(),BVM=new THREE.MeshLambertMaterial({vertexColors:true}),_bp=new THREE.Vector3(),_bs=new THREE.Vector3(),_bq=new THREE.Quaternion(),_be=new THREE.Euler();
+const bShade=(c,f)=>new THREE.Color(c).multiplyScalar(f).getHex(),bLite=(c,f)=>new THREE.Color(c).lerp(new THREE.Color(0xffffff),f).getHex();
+const bSph=()=>_bG.s||(_bG.s=new THREE.SphereGeometry(1,10,8)),bCyl=(rt,rb,h,sg)=>{const k=rt+'_'+rb+'_'+h+'_'+sg;return _bG[k]||(_bG[k]=new THREE.CylinderGeometry(rt,rb,h,sg,1))};
+const bMx=(x,y,z,sx,sy,sz,rx,ry,rz)=>{_bp.set(x,y,z);_bs.set(sx,sy,sz);_be.set(rx||0,ry||0,rz||0);_bq.setFromEuler(_be);return new THREE.Matrix4().compose(_bp,_bq,_bs)};
+const bEL=(x,y,z,sx,sy,sz,c,rx,ry,rz)=>[bSph(),bMx(x,y,z,sx,sy,sz,rx,ry,rz),c],bCY=(x,y,z,rt,rb,h,c,rx,ry,rz,sg)=>[bCyl(rt,rb,h,sg||8),bMx(x,y,z,1,1,1,rx,ry,rz),c],bCO=(x,y,z,r,h,c,rx,ry,rz)=>bCY(x,y,z,.002,r,h,c,rx,ry,rz,6);
+function bMrg(list){const P=[],N=[],C=[],I=[],k=new THREE.Color();let off=0;
+ list.forEach(([g,m,c])=>{const gg=g.clone().applyMatrix4(m),ps=gg.attributes.position,ns=gg.attributes.normal,ix=gg.index.array;k.setHex(c);
+  for(let i=0;i<ps.count;i++){P.push(ps.getX(i),ps.getY(i),ps.getZ(i));N.push(ns.getX(i),ns.getY(i),ns.getZ(i));C.push(k.r,k.g,k.b)}
+  for(let i=0;i<ix.length;i++)I.push(ix[i]+off);off+=ps.count;gg.dispose()});
+ const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(P,3));G.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));G.setAttribute('color',new THREE.Float32BufferAttribute(C,3));G.setIndex(I);return G}
+function beastGeo(o){
+ const c=o.col,dk=bShade(c,.5),md=bShade(c,.78),lt=bLite(c,.38),bw=o.bw,bh=o.bh,bl=o.bl,leg=o.leg,hs=o.hs,cy=leg+bh/2,EL=bEL,CY=bCY,CO=bCO;
+ const ele=!!o.trunk,lion=!!o.mane,cam=!!o.hump,croc=c===0x4a5a35,hip=c===0x7a6a6a,horse=c===0x7a4a2a,mon=o.sp===2.6,ant=!!o.horn&&bl>1.2,duik=!!o.horn&&!ant;
+ /* body: barrel + shoulders + haunch + pale belly */
+ const B=[EL(0,cy,0,bw*.52,bh*.52,bl*.5,c),EL(0,cy+bh*.05,bl*.24,bw*.5,bh*.52,bl*.28,c),EL(0,cy+bh*(duik?.12:.03),-bl*.27,bw*.5,bh*.52,bl*.27,c),EL(0,cy-bh*.27,0,bw*.4,bh*.3,bl*.4,lt)];
+ if(cam)B.push(EL(0,leg+bh+.02,-bl*.02,bw*.4,.5,bl*.17,c));
+ if(croc)for(let i=0;i<8;i++)B.push(bCO(0,cy+bh*.5,-bl*.38+i*bl*.1,.07,.17,dk));
+ /* neck: rise (nu) and reach (nf) from shoulder to head pivot */
+ let nu=bh*.1,nf=bl*.2,nr0=bw*.4,nr1=hs*.4;
+ if(ant){nu=bh*.75;nf=bh*.3;nr0=bw*.3;nr1=hs*.2}else if(horse){nu=bh*.6;nf=bh*.35;nr0=bw*.33;nr1=hs*.22}else if(cam){nu=bh*.7;nf=bh*.45;nr0=bw*.3;nr1=hs*.2}
+ else if(duik){nu=bh*.35;nf=bh*.3;nr0=bw*.3;nr1=hs*.22}else if(mon){nu=bh*.15;nf=bl*.15;nr0=bw*.4;nr1=hs*.3}else if(lion){nu=bh*.05;nf=bl*.22;nr0=bw*.45;nr1=hs*.45}else if(ele){nu=0;nf=bl*.2;nr0=bw*.4;nr1=hs*.5}
+ const hy=leg+bh*.78+nu,hz=bl*.3+nf,nl=Math.hypot(nu,nf)+.05;
+ const H=[CY(0,-nu/2,-nf/2,nr0,nr1,nl,c,Math.atan2(-nf,-nu),0,0,8)];
+ if(horse){const d=Math.hypot(nu,nf)||1;for(let i=0;i<5;i++){const t=i/4;H.push(EL((0,0),-nu*t+nf/d*(nr0*(1-t)+nr1*t)*.95,-nf*t-nu/d*(nr0*(1-t)+nr1*t)*.95,.05,.1,.1,dk))}}
+ const eye=(x,y,z,r)=>[EL(x,y,z,r,r,r,0x15110e),EL(-x,y,z,r,r,r,0x15110e)];
+ if(lion){H.push(EL(0,0,hs*.3,hs*.38,hs*.38,hs*.45,c),EL(0,-hs*.14,hs*.62,hs*.22,hs*.17,hs*.22,lt),EL(0,0,hs*.82,hs*.07,hs*.05,hs*.05,0x2a1a18),EL(hs*.3,hs*.34,0,hs*.1,hs*.1,hs*.05,c),EL(-hs*.3,hs*.34,0,hs*.1,hs*.1,hs*.05,c),EL(0,-hs*.05,-hs*.08,hs*.85,hs*.85,hs*.5,0x5a3a1c),EL(0,-hs*.4,-hs*.05,hs*.6,hs*.35,hs*.4,0x4a2f16),...eye(hs*.2,hs*.1,hs*.62,hs*.045))}
+ else if(hip){H.push(EL(0,0,hs*.3,hs*.52,hs*.46,hs*.55,c),EL(0,-hs*.1,hs*.78,hs*.55,hs*.3,hs*.4,md),EL(hs*.2,hs*.08,hs*1.1,hs*.07,hs*.05,hs*.06,dk),EL(-hs*.2,hs*.08,hs*1.1,hs*.07,hs*.05,hs*.06,dk),...eye(hs*.36,hs*.4,hs*.4,hs*.09),bCO(hs*.38,hs*.5,hs*.0,hs*.08,hs*.2,c,0,0,-.4),bCO(-hs*.38,hs*.5,0,hs*.08,hs*.2,c,0,0,.4))}
+ else if(croc){H.push(EL(0,0,hs*.3,hs*.3,hs*.2,hs*.4,c),EL(0,-.02,hs*1.0,hs*.2,hs*.12,hs*.75,md),...eye(hs*.2,hs*.18,hs*.35,hs*.07))}
+ else if(mon){H.push(EL(0,0,hs*.25,hs*.4,hs*.4,hs*.4,c),EL(0,-hs*.08,hs*.55,hs*.22,hs*.2,hs*.2,0xc9a98a),EL(hs*.4,0,hs*.2,hs*.1,hs*.12,hs*.06,md),EL(-hs*.4,0,hs*.2,hs*.1,hs*.12,hs*.06,md),...eye(hs*.14,hs*.08,hs*.62,hs*.04))}
+ else if(ele){H.push(EL(0,hs*.05,hs*.15,hs*.6,hs*.62,hs*.6,c),EL(0,hs*.3,-hs*.05,hs*.5,hs*.4,hs*.4,c),bCO(hs*.3,-hs*.4,hs*.75,hs*.06,hs*.85,0xefe6cf,1.15,0,-.18),bCO(-hs*.3,-hs*.4,hs*.75,hs*.06,hs*.85,0xefe6cf,1.15,0,.18),...eye(hs*.5,hs*.05,hs*.4,hs*.05))}
+ else{/* antelope, duiker, horse, camel */
+  const sl=horse?.5:.38,sz=horse?.85:.75;
+  H.push(EL(0,0,hs*.3,hs*.34,hs*.36,hs*.5,c),EL(0,-hs*.06,hs*sz,hs*.2,hs*.19,hs*sl,cam?md:md),EL(0,-hs*.07,hs*(horse?1.32:1.1),hs*.13,hs*.12,hs*.1,0x1d1a18),...eye(hs*.3,hs*.12,hs*.5,hs*.05));
+  [-1,1].forEach(sx=>{H.push(bCO(sx*hs*.24,hs*.36,hs*.05,hs*.09,hs*.34,c,-.3,0,-sx*.6));
+   if(ant){H.push(bCY(sx*hs*.18,hs*.58,0,.025,.045,.32,0x2f2218,-.4,0,-sx*.1,6),bCY(sx*hs*.2,hs*.58+.25,-.14,.01,.025,.28,0x2f2218,-.85,0,-sx*.15,6))}
+   else if(duik)H.push(bCO(sx*hs*.15,hs*.5,0,.03,.22,0x2f2218,-.5,0,-sx*.1))})}
+ /* legs */
+ const lw=Math.max(.18,bw*.2),th=ele?lw*.6:lw*.5,bt=ele?lw*.52:lw*.28,split=!(ele||hip||croc||mon),Lg=[EL(0,-leg*.1,0,lw*.8,leg*.22,lw*.85,c)];
+ if(split)Lg.push(CY(0,-leg*.38,0,th,lw*.3,leg*.58,c),CY(0,-leg*.78,0,lw*.3,lw*.22,leg*.4,md));else Lg.push(CY(0,-leg*.5,0,th,bt,leg*.9,c));
+ Lg.push(CY(0,-leg+.04,0,bt*1.05,bt*1.15,.09,ele?0x6a6a66:0x2a2018));
+ /* tail */
+ let T;const hang=(L,rt,rb,col,tuft)=>{const th_=.3,r=[CY(0,-.5*L*Math.cos(th_),-.5*L*Math.sin(th_),rt,rb,L,col,th_,0,0,6)];if(tuft)r.push(EL(0,-L*Math.cos(th_),-L*Math.sin(th_),tuft*.6,tuft*1.4,tuft*.6,dk));return r};
+ if(croc)T=[CY(0,0,-bl*.4,bw*.38,.04,bl*.8,c,Math.PI/2,0,0,8)];
+ else if(horse)T=hang(.85,.07,.04,dk,.08);else if(lion)T=hang(bl*.75,.04,.03,c,.1);else if(ele)T=hang(1.3,.07,.04,md,.06);else if(hip)T=hang(.3,.06,.04,md);else if(mon)T=hang(.7,.035,.03,dk,.04);else if(cam)T=hang(.5,.05,.04,md,.05);else T=hang(.35,.05,.03,c,.05);
+ const trunk=ele?bMrg([bCY(0,-hs*.7,0,hs*.2,hs*.11,hs*1.4,c,0,0,0,8),EL(0,-hs*1.4,hs*.03,hs*.12,hs*.1,hs*.14,md)]):null;
+ const ear=ele?bMrg([EL(hs*.42,-hs*.1,0,hs*.05,hs*.7,hs*.6,c)]):null;
+ return{body:bMrg(B),head:bMrg(H),leg:bMrg(Lg),tail:bMrg(T),trunk,ear,hy,hz}}
+function beast(o){let G=_bc.get(o);if(!G){G=beastGeo(o);_bc.set(o,G)}
+ const gp=new THREE.Group(),L=[],E=[];let tk=null;
+ const mm=(g,p)=>{const m=new THREE.Mesh(g,BVM);m.castShadow=true;p.add(m);return m};
+ mm(G.body,gp);
+ const head=new THREE.Group();head.position.set(0,G.hy,G.hz);gp.add(head);mm(G.head,head);
+ if(o.trunk){tk=new THREE.Group();tk.position.set(0,o.hs*.1,o.hs*.9);head.add(tk);mm(G.trunk,tk)}
+ if(o.ear)[-1,1].forEach(s=>{const e=new THREE.Group();e.position.set(s*o.hs*.5,o.hs*.1,o.hs*.05);head.add(e);const m=mm(G.ear,e);m.position.x=-o.hs*.42*(s>0?0:0);m.scale.x=s;E.push(e)});
+ [[-1,1],[1,1],[-1,-1],[1,-1]].forEach(([sx,sz])=>{const l=new THREE.Group();l.position.set(sx*o.bw*.35,o.leg,0);mm(G.leg,l);gp.add(l);L.push(l)});
  L.forEach((l,i)=>{l.position.z=(i<2?1:-1)*o.bl*.38});
- const tl=new THREE.Group();tl.position.set(0,o.leg+o.bh*.85,-o.bl/2);gp.add(tl);part(tl,.1,.1,o.bl*.3,o.col,0,0,-o.bl*.15);return{g:gp,legs:L,head,tl,E,tk,ph:rnd()*6}}
+ const tl=new THREE.Group();tl.position.set(0,o.leg+o.bh*.85,-o.bl/2);gp.add(tl);mm(G.tail,tl);return{g:gp,legs:L,head,tl,E,tk,ph:rnd()*6}}
 const TY={ant:{bw:.5,bh:.6,bl:1.3,leg:.9,col:0xc89a5a,hs:.42,horn:1,sp:2.2,fl:1},duik:{bw:.35,bh:.45,bl:.9,leg:.6,col:0x9a6a3a,hs:.3,horn:1,sp:2,fl:1},mon:{bw:.3,bh:.35,bl:.5,leg:.35,col:0x6a5a4a,hs:.25,sp:2.6,fl:1},horse:{bw:.7,bh:.9,bl:1.8,leg:1.1,col:0x7a4a2a,hs:.5,sp:3.2,fl:1},croc:{bw:.8,bh:.4,bl:2.4,leg:.2,col:0x4a5a35,hs:.5,sp:1.2},camel:{bw:.8,bh:1.1,bl:2,leg:1.4,col:0xc9a46a,hs:.5,hump:1,sp:2.5},hippo:{bw:1.4,bh:1,bl:2.2,leg:.5,col:0x7a6a6a,hs:.9,sp:1},
  lion:{bw:.7,bh:.8,bl:1.5,leg:.6,col:0xd2a24c,hs:.5,mane:1,sp:3},
  ele:{bw:1.9,bh:2.2,bl:3.2,leg:1.5,col:0x8a8a86,hs:1.3,trunk:1,ear:1,sp:1.4}};
@@ -1086,9 +1162,41 @@ function idle(b,dt){const D=IDLE[b.t];if(!D)return;const p=b.g.position,dx=P.x-p
  I.dirty=true}
 function ub(b,dt){unap(b);ub0(b,dt);idle(b,dt)}
 OYA.push((dt)=>{for(const b of STATIC){unap(b);idle(b,dt)}});
-const birds=[];for(let i=0;i<16;i++){const q=new THREE.Group();part(q,.3,.2,.5,i%3?0x222222:0xf2f2f2,0,0,0);
- const wl=new THREE.Group(),wr=new THREE.Group();part(wl,.9,.05,.3,0x333333,-.45,0,0);part(wr,.9,.05,.3,0x333333,.45,0,0);q.add(wl,wr);
- birds.push({q,wl,wr,cx:(rnd()-.5)*300,cz:(rnd()-.5)*300,r:20+rnd()*40,a:rnd()*6,h:16+rnd()*14,s:.15+rnd()*.15});scene.add(q)}</script>
+const birds=[];{
+ /* Natural birds: head, beak, tail and two-segment wings. rnd() is still drawn 6 times per bird in the original order, so the seeded world is unchanged; flock offsets use a separate hash. */
+ const bh=n=>{const s=Math.sin(n*127.1+311.7)*43758.5453;return s-Math.floor(s)};
+ const mk=(w,h,d,c,x,y,z,p)=>{const m=part(p,w,h,d,c,x,y,z);return m};
+ for(let i=0;i<16;i++){
+  const q=new THREE.Group();q.rotation.order='YXZ';
+  const kind=i%3?0:1;/* 0 = kite / raptor (broad wings, soars), 1 = egret / ibis (white, steadier flapping) */
+  const body=kind?0xf1efe8:0x4a3626,belly=kind?0xffffff:0x8a6a4a,wing=kind?0xf6f4ee:0x3a2a1d,tip=kind?0x2b2b2b:0x1c1410,beak=kind?0xd9a23a:0x2a2a2a,head=kind?0xf6f4ee:0x6b5038;
+  const L=kind?1.1:1;/* overall scale */
+  const bd=new THREE.Group();q.add(bd);
+  mk(.2*L,.17*L,.5*L,body,0,0,0,bd);mk(.17*L,.09*L,.4*L,belly,0,-.07*L,.02*L,bd);
+  const nk=new THREE.Group();nk.position.set(0,.03*L,.26*L);bd.add(nk);
+  if(kind){mk(.07,.07,.3,head,0,.03,.12,nk)}
+  mk(.15*L,.14*L,.17*L,head,0,.03*L,(kind?.3:.1)*L,nk);mk(.045*L,.04*L,.15*L,beak,0,.0,(kind?.43:.23)*L,nk);
+  const tl=new THREE.Group();tl.position.set(0,.01,-.24*L);bd.add(tl);
+  mk(.17*L,.025,.3*L,kind?wing:0x2a1e15,0,0,-.13*L,tl);
+  const lg=kind?[mk(.03,.03,.36,0x3a3a3a,-.04,-.1,-.34,bd),mk(.03,.03,.36,0x3a3a3a,.04,-.1,-.34,bd)]:[];
+  const wing_=(sg)=>{const sh=new THREE.Group();sh.position.set(sg*.1*L,.05*L,.04*L);bd.add(sh);
+   const inn=mk(.62*L,.035,.38*L,wing,sg*.31*L,0,0,sh);
+   const out=new THREE.Group();out.position.set(sg*.62*L,0,-.02*L);sh.add(out);
+   mk(.6*L,.028,.26*L,wing,sg*.3*L,0,-.03*L,out);mk(.3*L,.026,.2*L,tip,sg*.5*L,0,-.07*L,out);
+   return{sh,out}};
+  const wl=wing_(1),wr=wing_(-1);
+  const g=Math.floor(i/4),f=i%4,o=f?.7+f*.3:0;
+  /* birds in groups of four share a thermal: same centre, close radius and height, staggered phase */
+  const r0=rnd(),r1=rnd(),r2=rnd(),r3=rnd(),r4=rnd(),r5=rnd();
+  const cx=(r0-.5)*300,cz=(r1-.5)*300,r=20+r2*40,a=r3*6,h=16+r4*14,s=.15+r5*.15;
+  const fb=birds[g*4];
+  birds.push({q,bd,nk,tl,lg,wl,wr,k:i,kind,
+   cx:fb?fb.cx+(bh(i*3.1)-.5)*14:cx,cz:fb?fb.cz+(bh(i*5.7)-.5)*14:cz,
+   r:fb?fb.r0+(bh(i*7.3)-.5)*10:r,r0:fb?fb.r0:r,a:fb?fb.a+f*.5+bh(i)*.3:a,
+   h:fb?fb.h+(bh(i*2.3)-.5)*5:h,s:(fb?fb.s0:s)*(1+(bh(i*9.1)-.5)*.16),s0:fb?fb.s0:s,
+   fq:kind?3.4+bh(i)*.8:2.3+bh(i+9)*.5,/* wing-beat rate (Hz) */
+   bob:bh(i*1.7)*6.28,dir:1,lastY:0,ya:0,roll:0});
+  q.position.set(0,-999,0);scene.add(q)}}</script>
 <script type="text/plain" data-aye-chunk="13" data-m="Setting up controls." data-d="Movement and camera">
 
 // ---------- input ----------
@@ -1452,8 +1560,30 @@ function tick(){requestAnimationFrame(tick);if(mapOpen){clock.getDelta();return}
  if(cam.position.y<gh(cam.position.x,cam.position.z)+.3)cam.position.y=gh(cam.position.x,cam.position.z)+.3;
  NAV(rr);
  {const ff=scene.fog.far+14;INS.forEach(e=>{e.m.visible=Math.hypot(e.c.x-P.x,e.c.z-P.z)-e.r<ff});const fr=scene.fog.far+10,fr2=fr*fr;B.forEach((b,k)=>{const dx=b.g.position.x-P.x,dz=b.g.position.z-P.z,d2=dx*dx+dz*dz;b.g.visible=d2<fr2;if(d2<22500)ub(b,dt);else if((_fc+k)%4===0)ub(b,dt*4)})}
- birds.forEach(b=>{b.a+=b.s*dt;b.q.position.set(b.cx+Math.cos(b.a)*b.r,b.h,b.cz+Math.sin(b.a)*b.r);b.q.rotation.y=Math.atan2(-Math.sin(b.a),Math.cos(b.a));
-  const f=Math.sin(t*8+b.r)*.6;b.wl.rotation.z=f;b.wr.rotation.z=-f});
+ birds.forEach(b=>{const k=b.k,ph=t*b.fq*6.2832+k*1.3;
+  /* path: slowly breathing circle, gentle altitude drift */
+  const sp=b.s*(1+.12*Math.sin(t*.21+b.bob));b.a+=sp*dt;
+  const rr2=b.r*(1+.09*Math.sin(t*.11+b.bob*1.3)),yy=b.h+Math.sin(t*.17+b.bob)*2.2;
+  const ca=Math.cos(b.a),sa=Math.sin(b.a);
+  b.q.position.set(b.cx+ca*rr2,yy,b.cz+sa*rr2);
+  /* flap or glide: raptors mostly soar with short flap bursts, egrets flap steadily with brief glides */
+  const m=Math.sin(t*(b.kind?.31:.22)+b.bob*2)*1.6+(b.kind?.9:-.35);const fl=Math.min(1,Math.max(0,m));/* 0 = glide, 1 = full flap */
+  const dn=Math.sin(ph)+.28*Math.sin(2*ph);/* quick downstroke, slower recovery */
+  const dih=.16+(1-fl)*.06;/* wings held in a shallow V when gliding */
+  const sw=fl*dn*.62,fth=Math.sin(t*3.1+k)*.03*(1-fl);
+  b.wl.sh.rotation.z=dih+sw+fth;b.wr.sh.rotation.z=-(dih+sw+fth);
+  /* outer wing lags the inner one and sweeps back on the upstroke */
+  const lag=Math.sin(ph-.9)+.2*Math.sin(2*ph-1.8),ot=fl*lag*.5+(1-fl)*Math.sin(t*2.2+k)*.04,swp=.14+fl*(.12-.1*dn);
+  b.wl.out.rotation.z=ot;b.wr.out.rotation.z=-ot;b.wl.out.rotation.y=swp;b.wr.out.rotation.y=-swp;
+  /* heading follows the circle; bank into the turn, pitch with climb/dive, ease the roll */
+  const yaw=Math.atan2(-sa,ca),vy=(b.q.position.y-(b.lastY||b.q.position.y))/Math.max(dt,.001);b.lastY=b.q.position.y;
+  const bank=.2+.08*Math.sin(t*.4+k)+fl*Math.sin(ph)*.05;b.roll+=(bank-b.roll)*Math.min(1,dt*2);
+  b.q.rotation.set(Math.max(-.35,Math.min(.35,-vy*.06))-fl*dn*.04,yaw,b.roll);
+  /* body rises on the downstroke; head stays steady; tail trims */
+  b.bd.position.y=fl*dn*.05;b.nk.rotation.x=-fl*dn*.05+Math.sin(t*.7+k)*.03;b.nk.rotation.y=Math.sin(t*.45+k*2)*.18*(1-fl);
+  b.tl.rotation.x=.08+fl*dn*.08+Math.sin(t*1.3+k)*.04;b.tl.rotation.y=Math.sin(t*.9+k)*.1;
+  for(let j=0;j<b.lg.length;j++)b.lg[j].rotation.x=.55;
+ });
  wu.t.value=t;wT.value=t*1.6;/*AYE-E04*/PX.update(dt,t);wu.sky.value.copy(scene.fog.color);wu.uTop.value.copy(skT.value);wu.uHor.value.copy(skH.value);wu.uSun.value.copy(SL);wu.uMoon.value.copy(ML);wu.uMk.value=_mk;wu.uDy.value=_dy;wu.uDk.value=_dk;wu.uQ.value=QL;
  {const ts=90/1024,Ln=SL.clone().normalize();SR.set(0,1,0).cross(Ln).normalize();SU.copy(Ln).cross(SR);_v.set(P.x,P.y,P.z);const a=_v.dot(SR),b=_v.dot(SU);_v.addScaledVector(SR,Math.round(a/ts)*ts-a).addScaledVector(SU,Math.round(b/ts)*ts-b);sun.target.position.copy(_v);sun.position.copy(_v).add(SL)}
  audioUpdate(dt,rr,l>.05&&P.on);skU.sd.value.copy(SL);skU.md.value.copy(ML);skU.mk.value=_mk;skU.tm.value=t;skMoon.position.copy(cam.position).addScaledVector(ML.clone().normalize(),328);skMoon.lookAt(cam.position);skMoon.visible=_mk>.01;skU.sc.value.copy(sun.color);skU.dy.value=_dy;skU.dk.value=_dk;skDome.position.copy(cam.position);skSun.position.copy(cam.position).addScaledVector(SL.clone().normalize(),330);skSun.lookAt(cam.position);skSun.visible=_sa>-.05;
