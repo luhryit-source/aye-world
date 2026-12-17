@@ -1256,7 +1256,7 @@ function camHit(x,y,z){if(!GR)bgrid();if(y<ground(x,z)+.45)return 1;const c=GR[c
 function camLand(v){if(RM)return;CM.lv+=cl(v*.2,-2.2,0)*(third?.6:1)}
 const bv=()=>{third=!third};
 addEventListener('keydown',e=>{keys[e.code]=1;if(e.code==='KeyV')bv()});addEventListener('keyup',e=>keys[e.code]=0);
-document.getElementById('bv').onclick=bv;let at=0;document.getElementById('bt').onclick=()=>{at=(at+1)%6;P.x=[4,IT.x+4,DT.x+3,BT.x,ST.x,KT.x][at];P.z=[32,IT.z+26,DT.z+28,BT.z+36,ST.z+36,KT.z+36][at];P.y=gh(P.x,P.z)+2;P.yaw=0;P.vy=0};document.getElementById('bj').onclick=()=>{keys.Space=1;setTimeout(()=>keys.Space=0,120)};
+document.getElementById('bv').onclick=bv;let at=0;document.getElementById('bt').onclick=()=>{if(window.AYE&&AYE.online)return;at=(at+1)%6;P.x=[4,IT.x+4,DT.x+3,BT.x,ST.x,KT.x][at];P.z=[32,IT.z+26,DT.z+28,BT.z+36,ST.z+36,KT.z+36][at];P.y=gh(P.x,P.z)+2;P.yaw=0;P.vy=0};document.getElementById('bj').onclick=()=>{keys.Space=1;setTimeout(()=>keys.Space=0,120)};
 document.getElementById('bp').onclick=()=>dist=Math.max(2.5,dist-1.5);document.getElementById('bm').onclick=()=>dist=Math.min(16,dist+1.5);
 cv.addEventListener('wheel',e=>{dist=cl(dist+e.deltaY*.01,2.5,16)});
 const ring=document.getElementById('ring'),knob=document.getElementById('knob');let joy=null,lk=null;const jv={x:0,y:0};
@@ -1302,7 +1302,7 @@ const closeMap=()=>{mapOpen=false;mapEl.style.display='none';sheet.style.display
 function selectK(k){selK=k;const g=KG[k];document.getElementById('sn').textContent=g[0];document.getElementById('sc').textContent='· '+g[1];document.getElementById('sd').textContent=g[2];sheet.style.display='block';drawMap()}
 document.getElementById('bmap').onclick=openMap;document.getElementById('mclose').onclick=closeMap;
 document.getElementById('mn').onclick=()=>{V.r=0;drawMap()};
-document.getElementById('stv').onclick=()=>{const g=KG[selK];P.x=g[4][0];P.z=g[4][1];P.y=gh(P.x,P.z)+2;P.yaw=0;P.vy=0;closeMap()};
+document.getElementById('stv').onclick=()=>{if(window.AYE&&AYE.online)return;const g=KG[selK];P.x=g[4][0];P.z=g[4][1];P.y=gh(P.x,P.z)+2;P.yaw=0;P.vy=0;closeMap()};
 addEventListener('keydown',e=>{if(e.code==='KeyM')mapOpen?closeMap():openMap();if(e.code==='Escape'&&mapOpen)closeMap()});
 addEventListener('resize',()=>{if(mapOpen)drawMap()});
 const mp=new Map();let mm=0;
@@ -1729,11 +1729,17 @@ const show=withBtn=>{if(box)return box;box=document.createElement('div');box.sty
  if(withBtn){const b=document.createElement('button');b.textContent='Download manifest';b.style.cssText='display:block;margin-top:6px;height:36px;border-radius:8px';b.onclick=exportManifest;box.appendChild(b)}
  document.body.appendChild(box);return box};
 const hide=()=>{if(box){box.remove();box=null}};
-const api={version:{stage:0,proto:PROTO,world:WORLD_VER},onFrame:null,player:P,animals:B,scene,camera:cam,localAvatar:_av,
+const api={version:{stage:0,proto:PROTO,world:WORLD_VER},onFrame:null,
+ /*AYE-ONLINE: online = no fast travel for ordinary players (the server also enforces this). aye-net.js calls setOnline(true) on connect; ?online=1 starts in online mode.*/
+ online:false,
+ setOnline(v){api.online=!!v;const b=document.getElementById('bt'),s=document.getElementById('stv');if(b){b.disabled=api.online;b.style.display=api.online?'none':''}if(s){s.disabled=api.online;s.style.display=api.online?'none':''}},
+ /* the ONLY way a position is set from outside: server-approved position (reconnect restore, anti-cheat snap-back, admin teleport pushed by the server). Local movement made while disconnected is discarded by this. */
+ snapTo(x,z,y,yaw){P.x=x;P.z=z;P.y=typeof y==='number'?y:gh(x,z)+2;if(typeof yaw==='number')P.yaw=yaw;P.vy=0},player:P,animals:B,scene,camera:cam,localAvatar:_av,
  terrain:{W,N,C,Q,GY,anchors:ANCH,gh,ground,blocked,onRoad,regionOf:kOf},
  time:{dayLength:DAY_LEN,get:()=>_tod,set:v=>{_tod=((v%1)+1)%1}},view:{third:()=>third,dist:()=>dist},
  avatar,nodes,world:{hash:()=>hashes().hash,id:()=>WORLD_VER+':'+hashes().hash,report,manifest,manifestJSON,exportManifest},debug:{show,hide}};
 try{const qa=new URLSearchParams(location.search).get('aye');if(qa==='hash')show(false);else if(qa==='export')show(true)}catch(e){console.warn('AYE debug',e)}
+if(/[?&]online=1\b/.test(location.search))api.setOnline(true);
 return api})();</script>
 <script type="text/plain" data-aye-chunk="17" data-m="Entering AYÉ." data-d="">
 /*AYE-S0:BRIDGE-END*/
@@ -1759,7 +1765,7 @@ tick();
   window.addEventListener=function(t,f,o){if(t==='load'&&document.readyState==='complete'){queueMicrotask(()=>{try{f.call(window,new Event('load'))}catch(e){console.error(e)}});return}return wA.call(this,t,f,o)};
   const s=document.createElement('script');s.src='aye-net.js';s.onload=s.onerror=rs;document.head.appendChild(s)}
  /* travel: short fade around the existing Travel / Travel here actions; one at a time, controls stay live */
- function veil(){const v=$('fv');let busy=0;['bt','stv'].forEach(id=>{const b=$(id),f=b&&b.onclick;if(!f)return;b.onclick=function(ev){if(busy)return;busy=1;v.classList.add('on');setTimeout(()=>{try{f.call(b,ev)}finally{frame().then(frame).then(()=>wait(140)).then(()=>{v.classList.remove('on');return wait(320)}).then(()=>{busy=0})}},270)}})}
+ function veil(){const v=$('fv');let busy=0;['bt','stv'].forEach(id=>{const b=$(id),f=b&&b.onclick;if(!f)return;b.onclick=function(ev){if(busy||(window.AYE&&AYE.online))return;busy=1;v.classList.add('on');setTimeout(()=>{try{f.call(b,ev)}finally{frame().then(frame).then(()=>wait(140)).then(()=>{v.classList.remove('on');return wait(320)}).then(()=>{busy=0})}},270)}})}
  async function start(){where='engine';if(!await engine())return;if(!done){done=1;prog()}where='stage';
   for(let i=0;i<chunks.length;i++){const c=chunks[i];msg.textContent=c.dataset.m;det.textContent=c.dataset.d||'';await frame();
    try{exec(c.text+'\n//# sourceURL=aye-stage-'+i+'.js')}catch(e){console.error(e);const gl=/webgl|context/i.test(String(e&&e.message));
