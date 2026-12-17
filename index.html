@@ -240,18 +240,19 @@ float lay(vec2 off,vec2 dir,float s){vec2 u=vP.xz-off;vec2 r=vec2(dot(u,dir)*mix
 void main(){
  vec2 f=vF;float s=min(length(f),1.);vec2 dir=s>.02?f/s:vec2(.8,.6);float calm=1.-s;
  /* ripples: two-phase flow so rivers travel downstream without smearing; calm water just drifts slowly */
- vec2 drift=vec2(.05,.03)*t;float ph=fract(t*.17),ph2=fract(t*.17+.5),w0=1.-abs(2.*ph-1.);
- float r=lay(drift+f*ph*9.,dir,s)*w0+lay(drift*.8+f*ph2*9.+vec2(5.3,2.1),dir,s)*(1.-w0);
+ vec2 drift=vec2(.05,.03)*t;float ph=fract(t*.24),ph2=fract(t*.24+.5),w0=1.-abs(2.*ph-1.);
+ float r=lay(drift+f*ph*18.,dir,s)*w0+lay(drift*.8+f*ph2*18.+vec2(5.3,2.1),dir,s)*(1.-w0);
  vec2 q=vP.xz;
  float dd=clamp(vD/1.1,0.,1.);float db=dd;
  vec3 shal=vec3(.46,.80,.74),mid=vec3(.20,.56,.63),deep=vec3(.08,.27,.50);
  vec3 c=db<.5?mix(shal,mid,db*2.):mix(mid,deep,db*2.-1.);
  float lv=vn(vP.xz*.04+vec2(11.,4.))-.5;float pt=vn(vP.xz*.11+vec2(t*.01,7.));
  c+=vT+lv*vec3(-.05,.05,.03)-smoothstep(.55,.7,pt)*.035*dd;
- c*=.93+.09*clamp(r,0.,1.5);
+ c*=.9+(.07+.16*s)*clamp(r,0.,1.5);
  float fr=pow(1.-max(normalize(cameraPosition-vP).y,0.),3.);
  vec3 V=normalize(cameraPosition-vP);
- vec2 wp2=vP.xz*.9;float wa=vn(wp2+vec2(t*.21,t*.08))+.5*vn(wp2*2.3-vec2(t*.13,t*.27)),wb=vn(wp2+vec2(9.1,3.7)-vec2(t*.09,t*.19))+.5*vn(wp2*2.1+vec2(4.4,t*.24));vec3 N=normalize(vec3((wa-.75)*.22*(1.-.5*s)+(r-.75)*.1,1.,(wb-.75)*.22*(1.-.5*s)));vec3 R=reflect(-V,N);
+ vec2 wp2=vP.xz*.9;vec2 cd=vec2(t*.21,t*.08)*calm,ce=vec2(-t*.09,-t*.19)*calm;/*AYE-NAT current: surface waves are carried downstream by the flow field (two-phase), calm water keeps its slow drift*/
+ float wa=(vn(wp2+cd-f*ph*16.)+.5*vn((wp2+cd)*2.3-f*ph*26.))*w0+(vn(wp2+cd+vec2(5.3,2.1)-f*ph2*16.)+.5*vn((wp2+cd)*2.3+vec2(1.,3.)-f*ph2*26.))*(1.-w0),wb=(vn(wp2+vec2(9.1,3.7)+ce-f*ph*13.)+.5*vn(wp2*2.1+vec2(4.4,0.)+ce-f*ph*22.))*w0+(vn(wp2+vec2(2.2,8.1)+ce-f*ph2*13.)+.5*vn(wp2*2.1+vec2(1.4,6.)+ce-f*ph2*22.))*(1.-w0);vec3 N=normalize(vec3((wa-.75)*.22*(1.-.5*s)+(r-.75)*.1,1.,(wb-.75)*.22*(1.-.5*s)));vec3 R=reflect(-V,N);
  /* shallow water shows the sandy bed; banks tint the nearby surface */
  float sh=1.-smoothstep(0.,.4,vD);
  float dl=mix(.3+.22*uMk,1.,uDy);
@@ -266,7 +267,7 @@ void main(){
  vec3 SD=normalize(uSun);vec3 MD=normalize(uMoon);
  c+=vec3(1.,.93,.75)*pow(max(dot(R,SD),0.),48.)*.85*uDy;
  float mg=max(dot(R,MD),0.);c+=vec3(.72,.84,1.)*(pow(mg,260.)*1.7+pow(mg,45.)*.38+pow(mg,9.)*.09)*uMk;
- c=mix(c,skyc*1.15+.1,smoothstep(1.02,1.22,r)*(.16+.12*s)*mix(.6,1.,uDy));
+ c=mix(c,skyc*1.15+.1,smoothstep(1.0,1.2,r)*(.16+.3*s)*mix(.6,1.,uDy));
  /* occasional rings: drops/fish on calmer water */
  if(uQ>1.5){vec2 g=floor(vP.xz/8.);float hh=h(g);float pr=fract(t*.07+hh*7.);vec2 cen=(g+.42+.16*vec2(h(g+3.1),h(g+7.7)))*8.;
   float dist=length(q-cen),rad=pr*3.;float ring=(1.-smoothstep(.12,.42,abs(dist-rad)))*(1.-pr)*step(.6,hh)*smoothstep(.2,.4,dd)*(1.-smoothstep(.45,.6,s));
@@ -490,7 +491,7 @@ function rbk(P,N,m,sx,sy,sz,r){const e=m.elements,R=[e[0]/sx,e[1]/sx,e[2]/sx,e[4
  for(let a=0;a<3;a++){const b=(a+1)%3,c=(a+2)%3;for(const sg of[1,-1])for(let i=0;i<3;i++)for(let j=0;j<3;j++){const u0=L[b][i],u1=L[b][i+1],v0=L[c][j],v1=L[c][j+1],q=[[u0,v0],[u1,v0],[u1,v1],[u0,v1]],o=sg>0?[0,1,2,0,2,3]:[0,2,1,0,3,2];for(const k of o)vx(a,b,c,sg,q[k][0],q[k][1])}}}
 function flushB(){for(const c in BQ){const P=[],N=[];BQ[c].forEach(([g,m])=>{
   if(SOFTB&&g===_bx){const e=m.elements,sx=Math.hypot(e[0],e[1],e[2]),sy=Math.hypot(e[4],e[5],e[6]),sz=Math.hypot(e[8],e[9],e[10]),mn=Math.min(sx,sy,sz);if(mn>=.35){rbk(P,N,m,sx,sy,sz,Math.min(.17,mn*.22));return}}
-  const n=g.clone().toNonIndexed().applyMatrix4(m);P.push(...n.attributes.position.array);N.push(...n.attributes.normal.array)});
+  const n=(g.index?g.clone().toNonIndexed():g.clone()).applyMatrix4(m);P.push(...n.attributes.position.array);N.push(...n.attributes.normal.array)});
  const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(P,3));G.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));
  const m=new THREE.Mesh(G,lam(+c));m.castShadow=m.receiveShadow=true;scene.add(m)}}
 function hut(x,z,y,s=1){box(x,z,4.4*s,4.4*s,3,y-.5,0xb5784a);box(x,z+2.25*s,1*s,.2,1.7*s,y,0x2a1a10,false);roof(x,z,6.2*s,6.2*s,y+2.5,2.6*s,0x8a6a2f)}
@@ -632,8 +633,8 @@ const padO=(x0,x1,z0,z1,c,h)=>bqE(PD,c,(x0+x1)/2,Y+h/2,(z0+z1)/2,(x1-x0)*1.02,h,
 function hutO(x,z,y,s=1){const ry=hash(x*.7,z*1.3)*6.283,wc=[0xb5784a,0xa8704a,0xbf8a58,0xa06a44][Math.floor(hash(z,x)*4)%4];
  bqE(LF[1],wc,x,y-.5+1.5*s,z,4.5*s,3*s,4.5*s,ry);abox(x,z,4*s,4*s,y+2.5*s);
  bqE(ellG,0x2a1a10,x+Math.sin(ry)*2.15*s,y+.85*s,z+Math.cos(ry)*2.15*s,.95*s,1.7*s,.35*s,ry);
- roofO(x,z,6.3*s,6.3*s,y+2.3*s,2.9*s,0x8a6a2f,ry)}
-const mgG=parts=>{const P=[];parts.forEach(([g,m])=>{const n=g.clone().toNonIndexed().applyMatrix4(m);P.push(...n.attributes.position.array)});const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(P,3));G.computeVertexNormals();return G};
+ roofO(x,z,6.3*s,6.3*s,y+2.3*s,2.9*s,0x8a6a2f,ry);lan(x+Math.sin(ry)*2.7*s+Math.cos(ry)*1.4*s,z+Math.cos(ry)*2.7*s-Math.sin(ry)*1.4*s,2.1,y)}
+const mgG=parts=>{const P=[];parts.forEach(([g,m])=>{const n=(g.index?g.clone().toNonIndexed():g.clone()).applyMatrix4(m);P.push(...n.attributes.position.array)});const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(P,3));G.computeVertexNormals();return G};
 const lfG=(ang,y0,len,w,dr)=>{const ca=Math.cos(ang),sn=Math.sin(ang),V=[0,1,2].map(i=>{const t=i/2,hw=w*(1-t*t*.9),d=len*t,y=y0+d*.5*(1-dr*t*t*2.4);return[[sn*d-ca*hw,y,ca*d+sn*hw],[sn*d+ca*hw,y,ca*d-sn*hw]]}),P=[];
  for(let i=0;i<2;i++){P.push(...V[i][0],...V[i][1],...V[i+1][0],...V[i][1],...V[i+1][1],...V[i+1][0])}return new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute(P,3))};
 const _M=new THREE.Matrix4(),tr=(x,y,z,sx=1,sy=1,sz=1)=>_M.clone().compose(new THREE.Vector3(x,y,z),new THREE.Quaternion(),new THREE.Vector3(sx,sy,sz));
@@ -646,13 +647,13 @@ const SG=loafG(3.2,14,1,.13,0,5).translate(0,.5,0),RG=ellG.clone().translate(0,.
 
 const CLAY=0xa8704a,PLK=0x8a5a34,IND=0x2f4a8a,OCH=0xc98a2e,WHT=0xece2c8,STN=0x7a766c,SOOT=0x3a2a22,TH2=0x6e5226,RD=0xb0452e,HAY=0xd8c060;
 const gl=(x,y,z,sx,sy,sz)=>GW.push([x,y,z,sx,sy,sz]);/* emissive night glow: lit doors, windows, fires, lanterns */
-const lan=(x,z,h=2.4)=>{FLM.push([x,Y+h,z,h]);LN.push([x,Y+h+.4,z])};/* drawn as post + bowl + fire in the dynamic block */
+const lan=(x,z,h=2.4,y=Y)=>{FLM.push([x,y+h,z,h]);LN.push([x,y+h+.4,z])};/* drawn as post + bowl + fire in the dynamic block */
 const mk=(f,x0,z0)=>{const sw=f==='E'||f==='W',ry=(hash(x0*1.7+3,z0*2.3+5)-.5)*.3,cs=Math.cos(ry),sn=Math.sin(ry),
  P=(u,v)=>{const l=f==='E'?[v,u]:f==='W'?[-v,u]:f==='S'?[u,v]:[u,-v];return[x0+l[0]*cs+l[1]*sn,z0-l[0]*sn+l[1]*cs]};/* each building sits at its own slight angle */
  return{P,B:(u,v,su,sv,h,y,c,k)=>{const p=P(u,v);bxO(p[0],p[1],sw?sv:su,sw?su:sv,h,y,c,k!==false,ry)},G:(u,v,su,sv,h,y)=>{const p=P(u,v);gl(p[0],y+h/2,p[1],sw?sv:su,h,sw?su:sv)},R:(u,v,su,sv,y,h)=>{const p=P(u,v);roofO(p[0],p[1],sw?sv:su,sw?su:sv,y,h,TH2,ry)}}};
 const shed=(f,x,z,w,d,h,c,sides=true)=>{const m=mk(f,x,z);m.B(0,-d/2+.25,w,.5,h,Y,c);
  if(sides){m.B(-w/2+.25,0,.5,d,h,Y,c);m.B(w/2-.25,0,.5,d,h,Y,c)}else[-1,1].forEach(s=>m.B(s*(w/2-.15),d/2-.2,.3,.3,h+.2*s,Y,PLK,false));
- m.R(0,0,w+1.3,d+1.3,Y+h-.15,2);return m};
+ m.R(0,0,w+.8,d+.8,Y+h-.15,1.9);return m};
 const pot=(x,z,s=1,c=CLAY)=>{ell(x,z,.62*s,.62*s,.62*s,Y,c);bqE(POST,SOOT,x,Y+.66*s,z,.3*s,.12*s,.3*s)};
 const tree=(x,z)=>{bqE(POST,0x6b4a2b,x,Y+1.8,z,.8,3.6,.8,0,.05,.04);abox(x,z,.9,.9,Y+3.6);
  [[0,0,4.8,2.4,3.4],[1.2,.5,3.2,1.8,4.3],[-1.3,-.4,3.4,1.9,4.2],[.2,-1.1,2.8,1.6,5]].forEach(([a,b,w,h,yy],i)=>ell(x+a,z+b,w,w*.9,h,Y+yy,i%2?0x3b8238:0x2f6b2f))};
@@ -665,12 +666,13 @@ const cmpd=(cx,cz,s,c)=>{const H=3,t=2.2,h=s/2,L=h-t-1,o=(h-t+1)/2;
  boxO(cx+h-t/2,cz,t,2,.45,Y+2.6,WOOD,false);[-1,1].forEach(q=>boxO(cx+h-.2,cz+q*1.05,.3,.3,2.6,Y,0x4a2e1a,false));
  gl(cx-1.4,Y+1,cz-h+t+.06,.9,1.8,.1);gl(cx+1.4,Y+1,cz+h-t-.06,.9,1.8,.1);gl(cx-h+t+.06,Y+1,cz,.1,1.8,.9);
  boxO(cx,cz,1.5,1.5,.22,Y,STN,false);pot(cx+1,cz+1.2);boxO(cx-1.1,cz+1.2,.5,.5,.9,Y,PLK,false);boxO(cx-1.2,cz-1.1,.9,.5,.4,Y,STN,false);gl(cx-1.2,Y+.45,cz-1.1,.5,.2,.3);SMK.push([cx-1.2,Y+.7,cz-1.1])};
-const h2=(f,x,z,c)=>{const m=mk(f,x,z);m.B(0,0,5,4.4,3,Y,c);m.B(0,-.3,3.4,3,2.4,Y+2.6,c);m.R(0,-.2,6,5.4,Y+4.3,2.8);
+const dor=(m,u,v,sg=1)=>{m.B(u,v+sg*.05,1.2,.18,2.2,Y,DARK,false);m.B(u,v+sg*.1,1.7,.22,.22,Y+2.2,WOOD,false);[-1,1].forEach(q=>m.B(u+q*.72,v+sg*.1,.2,.22,2.4,Y,WOOD,false))};/* plank door with frame; sg = which way the wall faces */
+const h2=(f,x,z,c)=>{const m=mk(f,x,z);m.B(0,0,5,4.4,3,Y,c);m.B(0,-.3,3.4,3,2.4,Y+2.6,c);m.R(0,-.2,5.6,4.9,Y+4.3,2.7);
  [-2.2,2.2].forEach(u=>m.B(u,2.7,.3,.3,2.9+.15*u/2.2,Y,PLK,false));m.B(0,2.7,5,.3,.3,Y+2.7,PLK,false);m.B(-1.6,2.2,1.4,.8,.25,Y,STN,false);
- m.G(-1,2.22,1,.1,1.9,Y);m.G(0,1.22,1.1,.1,.9,Y+3.6);m.B(1.6,2.3,.9,.06,1.1,Y+1.2,IND,false);return m};
-const lh=(f,x,z,w,c)=>{const m=mk(f,x,z);m.B(0,0,w,3.4,2.9,Y,c);m.R(0,.2,w+1.3,5.2,Y+2.7,2.6);
- for(let u=-w/2+.4;u<=w/2;u+=2){m.B(u,3.1,.3,.3,2.8+.2*hash(u,x),Y,PLK,false)}m.G(-w/4,1.72,.9,.1,1.8,Y);m.G(w/4,1.72,.9,.1,1.8,Y);return m};
-const oct=(x,z,c)=>{boxO(x,z,3.8,3.8,2.6,Y,c);roofO(x,z,6,6,Y+2.4,2.9,TH2);gl(x,Y+1,z+1.9,.8,1.6,.1);ell(x+.9,z+2.2,.9,.5,.3,Y,STN)};
+ dor(m,-1,2.2);m.G(-1,2.2,.8,.1,.3,Y+2.5);m.G(0,1.22,1.1,.1,.9,Y+3.6);{const q=m.P(.5,3.2);lan(q[0],q[1])}m.B(1.6,2.3,.9,.06,1.1,Y+1.2,IND,false);return m};
+const lh=(f,x,z,w,c)=>{const m=mk(f,x,z);m.B(0,0,w,3.4,2.9,Y,c);m.R(0,.2,w+.7,4.5,Y+2.7,2.5);
+ for(let u=-w/2+.4;u<=w/2;u+=2){m.B(u,3.1,.3,.3,2.8+.2*hash(u,x),Y,PLK,false)}dor(m,-w/4,1.7);m.G(-w/4,1.7,.8,.1,.3,Y+2.5);m.G(w/4,1.72,.8,.1,.8,Y+1.1);{const q=m.P(-w/4+1.5,2.3);lan(q[0],q[1])}return m};
+const oct=(x,z,c)=>{boxO(x,z,3.8,3.8,2.6,Y,c);roofO(x,z,6,6,Y+2.4,2.9,TH2);boxO(x,z+1.95,1.1,.18,2.1,Y,DARK,false);boxO(x,z+2,1.6,.22,.22,Y+2.1,WOOD,false);[-1,1].forEach(q=>boxO(x+q*.68,z+2,.2,.22,2.3,Y,WOOD,false));gl(x,Y+2.55,z+1.9,.7,.3,.1);lan(x+1.7,z+2.4);ell(x+.9,z+2.2,.9,.5,.3,Y,STN)};
 /* walking NPC placeholders and extra street life */
 /*AYE-P7:BEGIN Oyo-Ile as a walled city: outer rampart with four great gates around the old royal city, avenues, ring road, two markets, Ṣàngó shrine, guard yard, caravanserai, diviners' house, granary and dye quarters, and courtyard housing. Invented layout, Yoruba-inspired. Deterministic (hash), no rnd().*/
 const E2=(t,k=0)=>[OY2.cx+(OY2.a-k)*Math.cos(t),OY2.cz+(OY2.b-k)*Math.sin(t)];
@@ -717,11 +719,11 @@ OG2.forEach((g,i)=>{const G=(u,v,wu,dv,h,y,c,col)=>{const p=gw2(g,u,v);boxO(p[0]
 /*AYE-P8:BEGIN Oyo-Ile planned capital: one wall with four gates, Aafin precinct, Ojà Oba market, craft quarter, shrine quarter, royal stables, caravan inn and street-fronted residential wards. Invented layout, Yoruba-inspired. Deterministic (hash), no rnd(), no new materials.*/
 const HC=[HALL,0xc98a4a,CLAY,0xbf9a68,0xb5784a],AWN=[BNR[0],BNR[1],BNR[2],BNR[3],OCH,IND,RD,0x3a8a4a,WHT];
 /* courtyard compound with its entrance on any side: f = direction the gate faces */
-const cmp2=(f,cx,cz,s,c,H=3)=>{const m=mk(f,cx,cz),t=2.2,h=s/2,L=h-1,o=(h+1)/2;
- m.B(0,-h+t/2,s,t,H,Y,c);m.R(0,-h+t/2,s+.8,t+1,Y+H,1.5);
- [-1,1].forEach(q=>{m.B(q*(h-t/2),0,t,s-2*t,H,Y,c);m.R(q*(h-t/2),0,t+1,s-2*t+.8,Y+H,1.5);m.B(q*o,h-t/2,L,t,H,Y,c);m.R(q*o,h-t/2,L+.8,t+1,Y+H,1.5)});
+const cmp2=(f,cx,cz,s,c,H=3)=>{const m=mk(f,cx,cz),t=1.6,h=s/2,L=h-1,o=(h+1)/2;
+ m.B(0,-h+t/2,s,t,H,Y,c);m.R(0,-h+t/2,s+.4,t+.7,Y+H,1.5);
+ [-1,1].forEach(q=>{m.B(q*(h-t/2),0,t,s-2*t,H,Y,c);m.R(q*(h-t/2),0,t+.7,s-2*t+.4,Y+H,1.5);m.B(q*o,h-t/2,L,t,H,Y,c);m.R(q*o,h-t/2,L+.4,t+.7,Y+H,1.5)});
  m.B(0,h-t/2,2,t,.45,Y+2.6,WOOD,false);[-1,1].forEach(q=>m.B(q*1.05,h-.2,.3,.3,2.6,Y,0x4a2e1a,false));
- m.G(-1.4,-h+t+.06,.9,.1,1.8,Y);m.G(1.4,h-t-.06,.9,.1,1.8,Y);
+ dor(m,-1.4,-h+t,1);dor(m,1.4,h-t,-1);m.G(-1.4,-h+t+.02,.7,.1,.3,Y+2.5);{let q=m.P(-2.9,-h+t+.5);lan(q[0],q[1]);q=m.P(2.3,h+.5);lan(q[0],q[1])}
  m.B(0,0,1.5,1.5,.22,Y,STN,false);let p=m.P(1,1.2);pot(p[0],p[1]);p=m.P(-1.1,1.2);boxO(p[0],p[1],.5,.5,.9,Y,PLK,false);p=m.P(-1.2,-1.1);boxO(p[0],p[1],.9,.5,.4,Y,STN,false);gl(p[0],Y+.45,p[1],.5,.2,.3);SMK.push([p[0],Y+.7,p[1]])};
 const pp=(f,x,z,u,v)=>mk(f,x,z).P(u,v);
 const P8Z=[[-60,60,-1.5,8.5],[-5.5,5.5,-6,75],[-4.5,4.5,-95,-54]];/* Trade Street, Royal Avenue and north route bands stay free of houses */
@@ -733,25 +735,24 @@ const P8Z=[[-60,60,-1.5,8.5],[-5.5,5.5,-6,75],[-4.5,4.5,-95,-54]];/* Trade Stree
  S1([[-48.5,-21.5],[-48.5,23]],3);S1([[-27.5,-21.5],[-48.5,-21.5]],3);S1([[-48.5,23],[-27.5,23]],3);S1([[27.5,27.5],[54,27.5]],3);
  S1([[27.5,16],[33,16]],3);S1([[27.5,-23.5],[33,-23.5]],3);
  padO(-11,11,-5,9,LT,.13);padO(-26,26,9,37,MKT,.08);padO(-12,12,37,43,LT,.13);
- boxO(0,_gz,1.4,1.4,3.6,Y,TWR);boxO(0,_gz,1.9,1.9,.4,Y+3.6,LT,false)}/* the one solid at the crossing */
+ }/* crossing left open */
 
 /* ---------- Aafin: precinct x +-24, z -56..-6; front court, throne court, rear court ---------- */
 {const WL=(x,z,w,d,h=WT)=>boxO(x,z,w,d,h,Y,MUD),TW=(x,z)=>{boxO(x,z,2.8,2.8,5.6,Y,TWR);boxO(x,z,3,3,.4,Y+3.6,LT,false);roofO(x,z,4.2,4.2,Y+5.6,2.2,THATCH)},
- GT=(z,w,h)=>[-1,1].forEach(s=>{boxO(s*3.4,z,w,2,h,Y,TWR);boxO(s*3.4,z,w+.3,2.3,.35,Y+h-1.2,LT,false);roofO(s*3.4,z,w+1.2,3,Y+h,1.9,THATCH)});
- [-1,1].forEach(s=>{WL(s*13.3,-6,21.4,1.2);WL(s*13.3,-56,21.4,1.2);WL(s*13.3,-24,21.4,1,2.8);WL(s*24,-31,1.2,50)});
+ GT=(z,w,h)=>[-1,1].forEach(s=>{boxO(s*4,z,w,2,h,Y,TWR);boxO(s*4,z,w+.3,2.3,.35,Y+h-1.2,LT,false);roofO(s*4,z,w+1,2.8,Y+h,1.9,THATCH)});
+ [-1,1].forEach(s=>{WL(s*14.3,-6,19.4,1.2);WL(s*13.3,-56,21.4,1.2);WL(s*13.3,-24,21.4,1,2.8);WL(s*24,-31,1.2,50)});
  [[-24,-6],[24,-6],[-24,-56],[24,-56],[-24,-24],[24,-24]].forEach(p=>TW(p[0],p[1]));
- GT(-6,1.6,5.4);GT(-56,1.4,4.8);GT(-24,1.2,4);
- boxO(0,-6,5.6,1.4,.7,Y+4.4,WOOD,false);boxO(0,-6,5.8,1.6,.3,Y+5.1,GOLD,false);boxO(0,-56,5,1.4,.6,Y+4,WOOD,false);boxO(0,-24,5,1.2,.5,Y+3.4,WOOD,false);
+ GT(-56,1.4,4.8);GT(-24,1.2,4);
+ boxO(0,-56,6.4,1.4,.6,Y+4,WOOD,false);boxO(0,-24,6.4,1.2,.5,Y+3.4,WOOD,false);
  padO(-23.4,23.4,-23.4,-6.8,LT,.13);padO(-23.4,23.4,-55.4,-24.6,0xd9b98a,.13);strip([[0,-6],[0,-30]],4.4,0xa8703f,.16);
  [[-6,-9.5,0],[6,-9.5,2]].forEach(([x,z,c])=>{boxO(x,z,.4,.4,5.2,Y,WOOD);boxO(x+.55,z,1.1,.06,1.6,Y+3.4,BNR[c],false);boxO(x,z,.7,.7,.3,Y,LT,false)});
- [-1,1].forEach(s=>{const x=s*14,fx=x-s*1.44;boxO(x,-10.5,2.8,7,3.8,Y,HALL);boxO(x,-10.5,3,7.2,.35,Y+3.2,LT,false);roofO(x,-10.5,4.4,8.6,Y+3.8,2.4,THATCH);
-  boxO(fx,-10.5,.14,1.6,2.4,Y,DARK,false);boxO(fx,-8.3,.14,.9,.9,Y+2,DARK,false);boxO(fx,-12.7,.14,.9,.9,Y+2,DARK,false)});
- lh('E',-21,-11.5,8,0xc98a4a);lh('E',-21,-20,7,HALL);lh('W',21,-11.5,8,HALL);lh('W',21,-20,7,0xc98a4a);/* royal administrative ranges facing the front court */
- lh('E',-19.5,-35,9,0xc98a4a);lh('W',19.5,-35,9,HALL);/* council houses flanking the throne hall */
- shed('E',-8.5,-26.8,3.2,3,2.8,CLAY);shed('W',8.5,-26.8,3.2,3,2.8,CLAY);shed('E',-8.5,-53.4,3.2,3,2.8,CLAY);shed('W',8.5,-53.4,3.2,3,2.8,CLAY);/* guard posts at the inner and rear gates */
- cmp2('E',-17,-49.5,9,HALL);cmp2('W',17,-49.5,9,0xc98a4a);/* attendants' compounds in the rear court */
- gran(-6,-48);gran(6,-48);pot(-4,-46.5,1.1);pot(4.6,-46.2,1,RD);
- {const _PB=boxO,_PR=roofO;{const TZ=-16;const boxO=(x,z,...a)=>_PB(x,z+TZ,...a),roofO=(x,z,...a)=>_PR(x,z+TZ,...a);
+ /* front-court side halls removed for open space */
+ lh('E',-20,-11,7,0xc98a4a);lh('E',-20,-19.5,6,HALL);lh('W',20,-11,7,HALL);lh('W',20,-19.5,6,0xc98a4a);/* royal administrative ranges facing the front court */
+ 
+ 
+ 
+ 
+ {const _PB=boxO,_PR=roofO;{const TZ=-21;const boxO=(x,z,...a)=>_PB(x,z+TZ,...a),roofO=(x,z,...a)=>_PR(x,z+TZ,...a);
 boxO(-4.75,-22.5,6.5,1,6,Y,HALL);boxO(4.75,-22.5,6.5,1,6,Y,HALL);boxO(-7.5,-19,1,8,6,Y,HALL);boxO(7.5,-19,1,8,6,Y,HALL);boxO(-5.25,-15.5,5.5,1,6,Y,HALL);boxO(5.25,-15.5,5.5,1,6,Y,HALL);
 [-1,1].forEach(s=>boxO(s*2.7,-15,.6,.6,4.2,Y,WOOD,false));boxO(0,-15,6,.7,.7,Y+4.2,WOOD,false);boxO(0,-15,6.4,.75,.25,Y+4.9,GOLD,false);
 [-6.5,-4,4,6.5].forEach(x=>boxO(x,-14.94,.9,.12,1.1,Y+2.6,DARK,false));
@@ -760,13 +761,16 @@ boxO(0,-21.4,6,2,.5,Y,DAIS,false);boxO(0,-21.8,1.4,.8,1.4,Y+.5,GOLD,false);
 boxO(0,-13.6,17.6,1.4,.5,Y+5.6,WOOD,false);boxO(0,-13.7,18.4,2.6,.35,Y+6.1,THATCH,false);
 roofO(0,-19,19.6,10.6,Y+6,2.6,THATCH);boxO(0,-19,7,5,2.6,Y+7.6,HALL,false);[-2,0,2].forEach(x=>boxO(x,-16.47,1,.1,1,Y+8.2,DARK,false));roofO(0,-19,8.6,6.6,Y+10.2,3.4,THATCH);boxO(0,-19,.5,.5,1.4,Y+13.4,GOLD,false);
 /* rear quarters: two dwellings and a treasury tower, with passages between them */
-[-6.6,6.6].forEach(x=>{boxO(x,-26.7,4.6,3.8,3.6,Y,HALL);roofO(x,-26.7,6,5,Y+3.6,2.4,THATCH);boxO(x,-24.78,1.1,.14,2.1,Y,DARK,false)});
-boxO(0,-26,3,2.6,6.6,Y,TWR);boxO(0,-26,3.2,2.8,.4,Y+4.4,LT,false);roofO(0,-26,4,3.6,Y+6.6,3.6,THATCH);boxO(0,-26,.5,.5,1.2,Y+10.2,GOLD,false);
+/* solid palace: front opening closed, one big thatch roof, a marked door where the interior portal will go */
+boxO(0,-15.5,5.2,1,6,Y,HALL);
+boxO(0,-14.9,2.2,.2,3.3,Y,DARK,false);boxO(0,-14.85,3,.3,.3,Y+3.3,GOLD,false);[-1,1].forEach(q=>boxO(q*1.55,-14.85,.3,.3,3.6,Y,GOLD,false));
+boxO(0,-14.8,3.6,.16,.9,Y+3.8,WOOD,false);boxO(0,-14.72,3.2,.06,.5,Y+4,GOLD,false);boxO(0,-14.2,3.4,1.2,.25,Y,STN,false);
+gl(0,Y+1.65,-14.74+TZ,1.8,3,.1);lan(-2.2,-13.4+TZ);lan(2.2,-13.4+TZ);
 }}
- [[-3.2,-8],[3.2,-8],[-3.2,-22.5],[3.2,-22.5],[-5.4,-45.5],[5.4,-45.5]].forEach(p=>lan(p[0],p[1]));
+ [[-3.2,-8],[3.2,-8],[-3.2,-22.5],[3.2,-22.5]].forEach(p=>lan(p[0],p[1]));
  BAN.push([-6.55,Y+5,-9.5,BNR[0],1.1]);
  NPCS.push(['idle',-2.6,-8.2,-2.6,-3,{torso:RD,hat:0x5a3a22}],['idle',2.6,-8.2,2.6,-3,{torso:RD,hat:0x5a3a22}],['idle',-2.6,-24.8,-2.6,-19,{torso:RD,hat:0x5a3a22}],['idle',2.6,-24.8,2.6,-19,{torso:RD,hat:0x5a3a22}],['walk',-12,-16.5,12,-16.5,{torso:WHT,hat:OCH}]);
- OYO_SLOTS.throne={x:0,z:-35};OYO_SLOTS.gate={x:0,z:-6}}
+ OYO_SLOTS.throne={x:0,z:-40};OYO_SLOTS.palaceDoor={x:0,z:-35.4};/* portal to the interior goes here */OYO_SLOTS.gate={x:0,z:-6}}
 
 /* ---------- Ojà Oba: central market facing the palace across the plaza ---------- */
 const MK=[];
