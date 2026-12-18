@@ -192,6 +192,10 @@ function gh(x,z){const u=(x+W/2)/C,v=(z+W/2)/C,i=cl(Math.floor(u),0,N-1),j=cl(Ma
  return GH[k]*(1-fx)*(1-fz)+GH[k+1]*fx*(1-fz)+GH[k+N+1]*(1-fx)*fz+GH[k+N+2]*fx*fz}
 const d0=(x,z)=>Math.hypot(x-SET.x,z-SET.z),onRoad=(x,z)=>Math.abs(z-roadZ(x))<4||(GZ(z)>0&&GZ(z)<125&&Math.abs(x-roadB(z))<4)||(GZ(z)<-36&&GZ(z)>-115&&Math.abs(x-roadN(z))<4)||(GZ(z)<-30&&GZ(z)>-112&&Math.abs(x-roadK(z))<4);
 /*AYE-S0:PURE-END*/
+/*AYE-D2:PURE Dahomey walled-capital footprint (chamfered rectangle 160 x 116 around the anchor); pure maths*/
+const DAHW={hx:80,hz:58,ch:14},inDah=(x,z,m=0)=>{const dx=Math.abs(x-DT.x),dz=Math.abs(z-DT.z);return dx<=DAHW.hx+m&&dz<=DAHW.hz+m&&dx+dz<=DAHW.hx+DAHW.hz-DAHW.ch+m*1.4142};
+const DAHG=(()=>{const gE=cl(roadZ(DT.x+DAHW.hx)-DT.z,-30,30);return[{id:'E',name:'East Gate (Oyo road)',ax:'x',x:DAHW.hx,z:gE,pw:9,out:[1,0]},{id:'W',name:'West Gate (lagoon road)',ax:'x',x:-DAHW.hx,z:0,pw:7,out:[-1,0]},{id:'N',name:'North Gate (Songhai road)',ax:'z',x:-48,z:-DAHW.hz,pw:6,out:[0,-1]},{id:'S',name:'South Gate (Benin and coast road)',ax:'z',x:6,z:DAHW.hz,pw:7,out:[0,1]},{id:'H',name:'Horse Gate (stables and pasture)',ax:'z',x:-50,z:DAHW.hz,pw:5,out:[0,1]}]})();
+const dahClear=(x,z)=>inDah(x,z,6)||DAHG.some(g=>{const u=(x-DT.x-g.x)*g.out[0]+(z-DT.z-g.z)*g.out[1],v=Math.abs(g.ax==='x'?z-DT.z-g.z:x-DT.x-g.x);return u>-4&&u<36&&v<g.pw/2+6});/* walled footprint plus a cleared approach outside every gate */
 
 let g=new THREE.PlaneGeometry(W,W,N,N);g.rotateX(-Math.PI/2);
 {const p=g.attributes.position;for(let k=0;k<p.count;k++)p.setY(k,GH[k]);}
@@ -199,7 +203,7 @@ g.computeVertexNormals();/*smooth: indexed mesh, shared vertex normals*/
 {const p=g.attributes.position,col=new Float32Array(p.count*3),c=new THREE.Color();
  const BC=[[.78,.71,.38],[.25,.49,.23],[.56,.68,.29],[.12,.35,.16],[.85,.72,.47],[.77,.50,.29]],tc=new THREE.Color(),rc0=new THREE.Color(0xb58a52);for(let k=0;k<p.count;k++){
   const cx=p.getX(k),cz=p.getZ(k),cy=p.getY(k),vi=k%(N+1),vj=(k/(N+1))|0,ys=[cy,p.getY(vj>0?k-N-1:k),p.getY(vj<N?k+N+1:k),p.getY(vi>0?k-1:k),p.getY(vi<N?k+1:k)],sl=(Math.max(...ys)-Math.min(...ys))*.8,n=vn(cx*.3,cz*.3),I=IW(cx,cz),D=DW(cx,cz),B=BW(cx,cz),S=SW(cx,cz),K=KW(cx,cz);let nr=0;const rdd=Math.min(Math.abs(cz-roadZ(cx)),GZ(cz)>0&&GZ(cz)<125?Math.abs(cx-roadB(cz)):99,GZ(cz)<-36&&GZ(cz)>-115?Math.abs(cx-roadN(cz)):99,GZ(cz)<-30&&GZ(cz)>-112?Math.abs(cx-roadK(cz)):99);
-  if(rdd<1.8||inOval2(cx,cz,3)||d0(cx,cz)<36||Math.hypot(cx-IT.x,cz-IT.z)<18||Math.hypot(cx-DT.x,cz-DT.z)<22||Math.hypot(cx-ST.x,cz-ST.z)<22||Math.hypot(cx-KT.x,cz-KT.z)<22){nr=1;c.setHex(0xb58a52).offsetHSL(0,0,(n-.5)*.06)}
+  if(rdd<1.8||inOval2(cx,cz,3)||d0(cx,cz)<36||Math.hypot(cx-IT.x,cz-IT.z)<18||inDah(cx,cz,2)||Math.hypot(cx-ST.x,cz-ST.z)<22||Math.hypot(cx-KT.x,cz-KT.z)<22){nr=1;c.setHex(0xb58a52).offsetHSL(0,0,(n-.5)*.06)}
   else if(cy<-1.5)c.setHex(0x7a6a45);else if(K>.4&&cy>-1&&Math.abs(cx-(128+Math.sin(cz*.035)*10))<13)c.setHSL(.22+n*.05,.5,.3+n*.08);else if(K>.35&&(sl>1.4||cy>5))c.setHex(0x9a5a3a).offsetHSL(0,0,(n-.5)*.1);else if(K>.35)c.setHex(0xdcb070).offsetHSL(0,0,(n-.5)*.06);else if(S>.4&&cy>-1&&Math.abs(cz-(-70+Math.sin(cx*.03)*8))<14)c.setHSL(.22+n*.05,.5,.32+n*.08);else if(S>.35&&cy<5)c.setHex(0xd8b878).offsetHSL(0,0,(n-.5)*.08);else if(cy<-.3&&D>.3)c.setHex(0xd9c48a);else if(Math.hypot(cx-BT.x,cz-BT.z)<24)c.setHex(0x9a5a3a);else if(B>.5&&cy>0&&cy<2&&vn(cx*.05+60,cz*.05)>.62)c.setHex(Math.floor(cz/5)&1?0x4f9a3a:0x3f8230);else if(D>.5&&cy>0&&cy<2&&vn(cx*.04+30,cz*.04)>.6)c.setHex(Math.floor(cx/5)&1?0xa8b84e:0x86a23c);
   else if(sl>1.4||cy>9)c.setHex(0x8b7d6b).offsetHSL(0,0,(n-.5)*.1);
   else c.setHSL(.13+n*.1+I*.14+B*.15+D*.03,.45+I*.1+B*.12+D*.1,.36+n*.12-I*.1-B*.12+D*.02);
@@ -450,7 +454,7 @@ const gateApproach=(x,z)=>OG.some(g=>{const q=gloc(g,x,z);return Math.abs(q[0])<
 
 // ---------- vegetation ----------
 const trees=scatter(220,(x,z,y)=>y>-1.5&&y<7&&d0(x,z)>30&&IW(x,z)<.5&&BW(x,z)<.3&&Math.hypot(x-DT.x,z-DT.z)>30&&Math.hypot(x-ST.x,z-ST.z)>30&&Math.hypot(x-KT.x,z-KT.z)>30&&!onRoad(x,z)),ts=trees.map(()=>.8+rnd()*.7);
-/*AYE-P2*/for(let i=trees.length-1;i>=0;i--)if(inOval(trees[i][0],trees[i][2],5)||gateApproach(trees[i][0],trees[i][2])){trees.splice(i,1);ts.splice(i,1)}/* clear the settlement site; rnd() draws above are unchanged */
+/*AYE-P2*/for(let i=trees.length-1;i>=0;i--)if(inOval(trees[i][0],trees[i][2],5)||gateApproach(trees[i][0],trees[i][2])||dahClear(trees[i][0],trees[i][2])){trees.splice(i,1);ts.splice(i,1)}/* clear the settlement site; rnd() draws above are unchanged */
 trees.forEach((t,i)=>TR.push([t[0],t[2],.5*ts[i]]));
 inst(tkG(.6),lam(0x6b4a2b),trees,(o,t,i)=>{const s=ts[i];const v=tv(i,t);o.position.set(t[0],t[1],t[2]);o.rotation.set(v[1],0,v[2]);o.scale.set(s,3.6*s*v[0],s)},true);
 inst(blobG(.5,1,1),lam(0x5f8a3a),trees,(o,t,i)=>{const s=ts[i];const v=tv(i,t),H=3.4*s*v[0];o.position.set(t[0]-v[2]*H,t[1]+H,t[2]+v[1]*H);o.rotation.y=i;o.scale.set(6.5*s*v[3],.9*s,6.5*s*v[3])},true);
@@ -534,20 +538,223 @@ const fl=scatter(600,lush),fm=inst(stalkG(.25),lam(0xffffff),fl,(o,t,i,m)=>{o.po
 // ---------- DAHOMEY: palms, reeds, farmland, royal compound ----------
 const dl=(x,z,y)=>DW(x,z)>.3&&!onRoad(x,z)&&Math.hypot(x-DT.x,z-DT.z)>26;
 const pm=scatter(380,(x,z,y)=>dl(x,z,y)&&y>-.8&&y<4&&vn(x*.07+3,z*.07)>.3),ps=pm.map(()=>.8+rnd()*.6);
+/*AYE-D2*/for(let i=pm.length-1;i>=0;i--)if(dahClear(pm[i][0],pm[i][2])){pm.splice(i,1);ps.splice(i,1)}/* clear the walled capital; the rnd() draws above are unchanged */
 pm.forEach(t=>TR.push([t[0],t[2],.4]));
 inst(tkG(.5),lam(0x7a5a3a),pm,(o,t,i)=>{const s=ps[i];const v=tv(i,t);o.position.set(t[0],t[1],t[2]);o.rotation.set(v[1]*1.4,0,v[2]*1.4);o.scale.set(s,(6+i%4)*s*v[0],s)},true);
 [0,1.57].forEach(r=>inst(frondG(),lam(0x3f7d2c),pm,(o,t,i)=>{const s=ps[i];const v=tv(i,t),H=(6+i%4)*s*v[0];o.position.set(t[0]-v[2]*1.4*H,t[1]+H,t[2]+v[1]*1.4*H);o.rotation.y=i+r;o.scale.set(6.5*s*(.85+v[3]*.2),.3,s)},true));
 const rd=scatter(1400,(x,z,y)=>DW(x,z)>.3&&y>-1.8&&y<-.2),rm=inst(stalkG(.12),lam(0xffffff),rd,(o,t,i,m)=>{o.position.set(t[0],t[1],t[2]);o.scale.set(1,1.2+rnd()*1.4,1);cc.setHSL(.16+rnd()*.06,.45,.4+rnd()*.12);m.setColorAt(i,cc)},false);rm.instanceColor.needsUpdate=true;
-const cr2=scatter(2600,(x,z,y)=>DW(x,z)>.5&&y>0&&y<2&&vn(x*.04+30,z*.04)>.6&&Math.hypot(x-DT.x,z-DT.z)>26&&!onRoad(x,z)),cm=inst(stalkG(.45),lam(0xffffff),cr2,(o,t,i,m)=>{const x=Math.round(t[0]/2)*2;o.position.set(x,gh(x,t[2]),t[2]);o.scale.set(1,.9+rnd()*.7,1);cc.setHSL(.22+rnd()*.06,.55,.3+rnd()*.12);m.setColorAt(i,cc)},false);cm.instanceColor.needsUpdate=true;
-{const X=DT.x,Z=DT.z,M=0xa24a2c;
- box(X,Z-15,36,1.4,3.6,Y,M);box(X-18,Z,1.4,30,3.6,Y,M);box(X+18,Z,1.4,30,3.6,Y,M);box(X-10.5,Z+15,15,1.4,3.6,Y,M);box(X+10.5,Z+15,15,1.4,3.6,Y,M);
- [[-18,-15],[18,-15],[-18,15],[18,15]].forEach(([a,b])=>{box(X+a,Z+b,3.4,3.4,5.5,Y,0x8c3d24);roof(X+a,Z+b,4.6,4.6,Y+5.5,2.2,0x7d6b2f)});
- box(X,Z-8,14,7,4.2,Y,0xb4552f);box(X,Z-4.4,3,.2,3.2,Y,0x2a1a10,false);roof(X,Z-8,17,10,Y+4.2,5.5,0x7d6b2f);
- [[0xe3b341,-5],[0x2f6fb0,-2.5],[0xc0392b,2.5],[0x3a8a4a,5]].forEach(([c,x])=>box(X+x,Z-4.42,2.2,.12,.8,Y+3.2,c,false));
- [-10,10].forEach(x=>{box(X+x,Z+3,6,5,3.2,Y,0xb4552f);roof(X+x,Z+3,8,7,Y+3.2,3.4,0x7d6b2f)});
- box(X,Z+5,2,2,1,Y,0x6a4a3a);box(X,Z+5,1.4,1.4,.3,Y+1,0xc9a227,false);
- for(let i=0;i<12;i++){const a=i/12*6.283+.2,r=38+rnd()*8,x=X+Math.cos(a)*r,z=Z+Math.sin(a)*r;
-  if(DW(x,z)>.5&&gh(x,z)>0&&Math.abs(z-roadZ(x))>6&&Math.abs(z)<W/2-15)hut(x,z,gh(x,z),.9+rnd()*.3)}}</script>
+const cr2=scatter(2600,(x,z,y)=>DW(x,z)>.5&&y>0&&y<2&&vn(x*.04+30,z*.04)>.6&&Math.hypot(x-DT.x,z-DT.z)>26&&!onRoad(x,z));const _cr0=cr2.length;for(let i=cr2.length-1;i>=0;i--)if(dahClear(cr2[i][0],cr2[i][2]))cr2.splice(i,1);/*AYE-D2*/const cm=inst(stalkG(.45),lam(0xffffff),cr2,(o,t,i,m)=>{const x=Math.round(t[0]/2)*2;o.position.set(x,gh(x,t[2]),t[2]);o.scale.set(1,.9+rnd()*.7,1);cc.setHSL(.22+rnd()*.06,.55,.3+rnd()*.12);m.setColorAt(i,cc)},false);cm.instanceColor.needsUpdate=true;for(let k=0;k<(_cr0-cr2.length)*3;k++)rnd();/*AYE-D2: replay the 3 draws per removed crop so later kingdoms are unchanged*/
+/*AYE-D2:BEGIN Dahomey (Abomey) Phases 2-4: chamfered earth wall, five gates, street network, courts, zone plots, palace greybox and collision. Invented layout inspired by Abomey, not a survey. Replaces the Phase 0 compound and hut ring. Placement is hash-based; the only rnd() calls are the replayed Phase 0 draws, so every later kingdom is unchanged.*/
+for(let i=0;i<12;i++){const a=i/12*6.283+.2,r=38+rnd()*8,x=DT.x+Math.cos(a)*r,z=DT.z+Math.sin(a)*r;if(DW(x,z)>.5&&gh(x,z)>0&&Math.abs(z-roadZ(x))>6&&Math.abs(z)<W/2-15)rnd()}/* Phase 0 hut ring draws, replayed (no huts are built) */
+INS.forEach(e=>{if(!e.g)return;const A=e.m.instanceMatrix.array;let ch=0;for(let l=0;l<e.n;l++){const o=l*16;if(inDah(A[o+12],A[o+14],2.5)){for(const q of [0,1,2,4,5,6,8,9,10])A[o+q]=0;ch=1}}if(ch)e.m.instanceMatrix.needsUpdate=true});/* no grass inside the walls: zero those blades (positions in the world hash are untouched) */
+const DAHL={gates:[],zones:{},courts:{},streets:{},palace:{},expansion:{},spawn:null};
+{const X0=DT.x,Z0=DT.z,HX=DAHW.hx,HZ=DAHW.hz,CH=DAHW.ch,T=2.4,WALLH=5,PIER=3.6,GD=8,PIERH=6.4;
+ const WALLC=0xa24a2c,TWRC=0x8c3d24,MASSC=0xb4552f,COPEC=0x7d3a22,THAC=0x7d6b2f,BANDC=0xe0c9a0,DOORC=0x5a3a22;
+ const RWC=0xd3a574,STC=0xc7966a,PLZC=0xdbb584,MKTC=0xd2a56c,RESC=0xa87b4c,CRFC=0x9f7b50,SACC=0xbda072;
+ const wx=x=>X0+x,wz=z=>Z0+z;
+ const bx=(x,z,w,d,h,c,col,y)=>box(wx(x),wz(z),w,d,h,y===undefined?Y:y,c,col);
+ const rf=(x,z,w,d,y,h,c)=>{const X=wx(x),Z=wz(z);bq(coneG,c,X,y+h*.29,Z,w*1.04,h*.58,d*1.04);bq(coneG,c,X,y+h*.62,Z,w*.7,h*.6,d*.7);bq(coneG,c,X,y+h*.93,Z,w*.18,h*.22,d*.18)};/* eave skirt, upper layer, tuft (same profile as Oyo's roofO, which is defined in a later stage) */
+ const pad=(x0,x1,z0,z1,c,h)=>box(wx((x0+x1)/2),wz((z0+z1)/2),x1-x0,z1-z0,h,Y-.02,c,false);
+ /* ---- gates ---- */
+ const G=DAHG,gE=G[0].z;/* East Gate sits exactly where the trunk road meets the wall (shared table, defined with the footprint test) */
+ const gap=g=>g.pw/2+PIER;
+ G.forEach(g=>DAHL.gates.push({id:g.id,name:g.name,x:wx(g.x),z:wz(g.z),axis:g.ax,passage:g.pw,out:g.out}));
+ /* ---- wall runs (straight, axis aligned, solid) ---- */
+ const run=(ax,fx,a,b,out,t,h,c,ex)=>{const L=b-a;if(L<=.2)return;const m=(a+b)/2,P=(u,v)=>ax==='x'?[u,v]:[v,u],S=(l,d)=>ax==='x'?[l,d]:[d,l],e=ex?t/2:0;
+  let p=P(m,fx),s=S(L+2*e,t);bx(p[0],p[1],s[0],s[1],h+.3,c,true,Y-.3);
+  s=S(L+2*e+.8,t+.8);bx(p[0],p[1],s[0],s[1],1.1,TWRC,false,Y-.3);
+  s=S(L+2*e+.3,t+.6);bx(p[0],p[1],s[0],s[1],.55,COPEC,false,Y+h);
+  if(t>2){s=S(L,.12);const q=P(m,fx+out*(t/2+.06));bx(q[0],q[1],s[0],s[1],.35,BANDC,false,Y+3.5);
+   for(let u=a+5.5;u<b-2;u+=11){const q2=P(u,fx+out*(t/2+.55)),s2=S(1.8,1.5);bx(q2[0],q2[1],s2[0],s2[1],h+.9,TWRC,false,Y-.3)}}};/* stepped base, coping, clay band and outside buttresses */
+ const side=(ax,fx,lo,hi,out,gs)=>{const cuts=gs.map(g=>{const u=ax==='x'?g.x:g.z;return[u-gap(g),u+gap(g)]}).sort((p,q)=>p[0]-q[0]);let cur=lo;cuts.forEach(c=>{run(ax,fx,cur,c[0],out,T,WALLH,WALLC,false);cur=c[1]});run(ax,fx,cur,hi,out,T,WALLH,WALLC,false)};
+ const byId=id=>G.find(g=>g.id===id);
+ side('x',-HZ,-(HX-CH),HX-CH,-1,[byId('N')]);side('x',HZ,-(HX-CH),HX-CH,1,[byId('H'),byId('S')]);side('z',HX,-(HZ-CH),HZ-CH,1,[byId('E')]);side('z',-HX,-(HZ-CH),HZ-CH,-1,[byId('W')]);
+ /* ---- chamfered corners: diagonal wall with staircase collision, bastions at the eight vertices ---- */
+ const V=[[-(HX-CH),-HZ],[HX-CH,-HZ],[HX,-(HZ-CH)],[HX,HZ-CH],[HX-CH,HZ],[-(HX-CH),HZ],[-HX,HZ-CH],[-HX,-(HZ-CH)]];
+ [[1,2],[3,4],[5,6],[7,0]].forEach(([i,j])=>{const a=V[i],b=V[j],dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz),ry=Math.atan2(dx,dz),mx=wx((a[0]+b[0])/2),mz=wz((a[1]+b[1])/2);
+  rbox(mx,mz,T,L,WALLH+.3,Y-.3,WALLC,ry);rbox(mx,mz,T+.8,L,1.1,Y-.3,TWRC,ry);rbox(mx,mz,T+.6,L,.55,Y+WALLH,COPEC,ry);
+  const n=Math.ceil(L/1);for(let k=0;k<=n;k++)abox(wx(a[0]+dx*k/n),wz(a[1]+dz*k/n),T,T,Y+WALLH)});
+ V.forEach(v=>{bx(v[0],v[1],5.6,5.6,7.5,TWRC,true,Y-.3);bx(v[0],v[1],6.4,6.4,.5,COPEC,false,Y+7.2);rf(v[0],v[1],7.2,7.2,Y+7.7,3,THAC)});
+ /* ---- gate halls: two piers, a roofed passage 8 deep, open door leaves, thatched roof; guard shelters just inside ---- */
+ G.forEach(g=>{const ax=g.ax,half=g.pw/2,inw=[-g.out[0],-g.out[1]];
+  const pl=(du,dv,su,sv,h,c,col,y)=>{const x=ax==='x'?g.x+du:g.x+dv,z=ax==='x'?g.z+dv:g.z+du,w=ax==='x'?su:sv,d=ax==='x'?sv:su;bx(x,z,w,d,h,c,col,y)};
+  [-1,1].forEach(s=>{const v=s*(half+PIER/2);pl(0,v,GD,PIER,PIERH+.3,WALLC,true,Y-.3);pl(0,v,GD+.5,PIER+.5,.5,COPEC,false,Y+PIERH);pl(0,v,GD+.2,PIER+.2,.4,BANDC,false,Y+3.3);pl(0,s*(half-.15),GD*.55,.25,4.2,DOORC,false,Y)});
+  pl(0,0,GD,g.pw,1,TWRC,false,Y+5.2);
+  const rw=ax==='x'?GD+2.4:g.pw+2*PIER+1.4,rd=ax==='x'?g.pw+2*PIER+1.4:GD+2.4;rf(g.x,g.z,rw,rd,Y+PIERH+.5,3.2,THAC);
+  [-1,1].forEach(s=>{const along=s*(half+PIER+2.4),dep=3.4;const px=ax==='x'?g.x+inw[0]*dep:g.x+along,pz=ax==='x'?g.z+along:g.z+inw[1]*dep;bx(px,pz,3.4,3.4,2.8,MASSC,true,Y);rf(px,pz,4.6,4.6,Y+2.8,2,THAC)})});
+ /*AYE-D3:BEGIN Phase 3: Dahomean royal palace precinct and central market. Stylised and invented, inspired by the spatial character of the Royal Palaces of Abomey (successive walled courts, long thatched halls, open audience pavilion, polychrome clay relief panels); not a reconstruction of any specific building or relief. Hash-based, no rnd().*/
+ const INDIGO=0x2f4f8f,WHITEC=0xf2ead8,YELLOW=0xd8a41f,GREENC=0x3f7f4a,ORANGE=0xc0562c,DARK=0x2a1a10;
+ const bqr=(g,c,x,y,z,sx,sy,sz,ry)=>{_qy.setFromAxisAngle(_Yax,ry);_m4.compose(_v.set(x,y,z),_qy,_s.set(sx,sy,sz));(BQ[c]=BQ[c]||[]).push([g,_m4.clone()])};
+ const hipC={},hipOf=rl=>hipC[rl]||(hipC[rl]=(()=>{const a=rl/2,A=[-.5,0,-.5],B=[.5,0,-.5],C=[.5,0,.5],D=[-.5,0,.5],R1=[-a,1,0],R2=[a,1,0],v=[];[[D,C,R2],[D,R2,R1],[B,A,R1],[B,R1,R2],[C,B,R2],[A,D,R1]].forEach(t=>t.forEach(p=>v.push(p[0],p[1],p[2])));const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.computeVertexNormals();return g})());
+ const hip=(cx,cz,len,wid,y,h,c,ax,rl)=>{rl=rl||.5;bqr(hipOf(rl),c,wx(cx),y,wz(cz),len,h,wid,ax==='z'?Math.PI/2:0);const rlen=len*rl+.7;ax==='z'?bx(cx,cz,.5,rlen,.35,COPEC,false,y+h-.12):bx(cx,cz,rlen,.5,.35,COPEC,false,y+h-.12)};/* steep thatched hip roof with ridge cap */
+ const wseg=(ax,fx,a,b,t,h,c,gaps)=>{gaps=(gaps||[]).slice().sort((p,q)=>p[0]-q[0]);let cur=a;const piece=(p,q)=>{if(q-p<.15)return;const m=(p+q)/2,L=q-p;ax==='x'?bx(m,fx,L,t,h+.3,c,true,Y-.3):bx(fx,m,t,L,h+.3,c,true,Y-.3)};
+  gaps.forEach(g=>{piece(cur,g[0]);const L=g[1]-g[0],m=(g[0]+g[1])/2;ax==='x'?bx(m,fx,L,t,h-2.7,c,false,Y+2.7):bx(fx,m,t,L,h-2.7,c,false,Y+2.7);cur=g[1]});piece(cur,b)};/* wall with open doorways (solid collider each side, lintel above) */
+ const panel=(axis,plane,u,sg,w,h,y,seed)=>{const cols=[INDIGO,WHITEC,YELLOW,WALLC,GREENC],put=(du,dv,sw,sh,c,th,pz)=>axis==='x'?bx(u+du,plane+sg*pz,sw,th,sh,c,false,y+dv):bx(plane+sg*pz,u+du,th,sw,sh,c,false,y+dv);
+  put(0,0,w,h,BANDC,.14,.04);const n=2,cw=(w-.5)/n,ch=(h-.5)/n;for(let i=0;i<n;i++)for(let j=0;j<n;j++){const c=cols[Math.floor(hash(seed+i*3.1,seed*1.7+j*2.3)*cols.length)%cols.length];put(-w/2+.25+cw*(i+.5),.25+ch*j,cw-.15,ch-.15,c,.2,.08)}};/* polychrome clay relief panel (abstract tiles) */
+ const colm=(x,z,h)=>{bx(x,z,.6,.6,h+.3,DOORC,true,Y-.3);bx(x,z,.95,.95,.3,BANDC,false,Y+h)};
+ const bldg=(x0,x1,z0,z1,o)=>{const t=o.t||.9,h=o.h||3.4,c=o.c||MASSC,d=o.doors||{},cx=(x0+x1)/2,cz=(z0+z1)/2,faces={S:['x',z1,1],N:['x',z0,-1],E:['z',x1,1],W:['z',x0,-1]};
+  wseg('x',z1,x0,x1,t,h,c,d.S);wseg('x',z0,x0,x1,t,h,c,d.N);wseg('z',x1,z0,z1,t,h,c,d.E);wseg('z',x0,z0,z1,t,h,c,d.W);
+  for(const f in d)d[f].forEach(g=>{const a=faces[f],m=(g[0]+g[1])/2,L=g[1]-g[0];a[0]==='x'?bx(m,a[1],L+.5,t+.2,.3,DOORC,false,Y+2.45):bx(a[1],m,t+.2,L+.5,.3,DOORC,false,Y+2.45)});
+  (o.win||[]).forEach(w=>{const a=faces[w[0]],u=w[1],off=a[2]*(t/2+.05);if(a[0]==='x'){bx(u,a[1]+off,.9,.12,1,DARK,false,Y+1.4);bx(u,a[1]+off,1.3,.14,.22,BANDC,false,Y+2.45)}else{bx(a[1]+off,u,.12,.9,1,DARK,false,Y+1.4);bx(a[1]+off,u,.14,1.3,.22,BANDC,false,Y+2.45)}});
+  (o.pan||[]).forEach(p=>{const a=faces[p[0]];panel(a[0],a[1]+a[2]*t/2,p[1],a[2],p[2],p[3],Y+p[4],p[5])});
+  bx(cx,cz,x1-x0+.5,z1-z0+.5,.22,DARK,false,Y+h);/* ceiling slab so the interior is never see-through */
+  const ax=o.ax||'x';hip(cx,cz,ax==='z'?z1-z0+1.6:x1-x0+1.6,ax==='z'?x1-x0+1.6:z1-z0+1.6,Y+h+.2,o.rh||3.4,o.rc||THAC,ax,o.rl)};
+ {const PT=1.6,PHT=4.4,pr=(ax,fx,a,b,out,ex)=>run(ax,fx,a,b,out,PT,PHT,MASSC,ex);
+  const band=(ax,fx,a,b,out)=>{const cs=[INDIGO,WHITEC,YELLOW,WALLC,WHITEC,INDIGO];let k=0;for(let u=a+.8;u<b-.4;u+=1.4,k++){const c=cs[k%cs.length];ax==='x'?bx(u,fx+out*.86,1,.16,.9,c,false,Y+2.9):bx(fx+out*.86,u,.16,1,.9,c,false,Y+2.9)}};
+  const seg=(ax,fx,a,b,out,ex)=>{pr(ax,fx,a,b,out,ex);band(ax,fx,a,b,out)};
+  /* precinct wall: stepped outline, relief band on the outside */
+  seg('x',-54,-24,28,-1,true);seg('z',28,-54,-8,1,true);seg('x',-8,-36,-11,1,false);seg('x',-8,3,28,1,false);seg('z',-36,-40,-8,-1,true);seg('x',-40,-36,-24,-1,true);seg('z',-24,-54,-40,-1,false);
+  /* main gateway: two relief pylons, roofed passage, open door leaves */
+  [-9,1].forEach((px,i)=>{bx(px,-8,4,7,6.7,WALLC,true,Y-.3);bx(px,-8,4.6,7.6,.5,COPEC,false,Y+6.4);panel('x',-4.5,px,1,3.2,3.2,Y+1.3,11+i);panel('x',-11.5,px,-1,3.2,3.2,Y+1.3,21+i)});
+  bx(-4,-8,6,7,.25,DARK,false,Y+5.2);[-6.2,-9.8].forEach(z=>bx(-4,z,6.6,.5,.6,DOORC,false,Y+4.5));[-6.9,-1.1].forEach(x=>bx(x,-8,.15,3.6,3.8,DOORC,false,Y));hip(-4,-8,18.6,9.4,Y+6.9,3.8,THAC,'x',.55);
+  /* front court: assembly ground with an open audience pavilion (columns, thatched hip roof), two banner poles */
+  pad(-35,27,-25,-9,PLZC,.13);pad(8,26,-23,-11,RWC,.15);
+  [-21.5,-12.5].forEach(z=>[9.5,13.25,17,20.75,24.5].forEach(x=>colm(x,z,3.6)));bx(17,-17,17.6,11.4,.25,DARK,false,Y+3.9);hip(17,-17,20,13.2,Y+4.15,3.2,THAC,'x',.6);
+  [-12,4].forEach(x=>bx(x,-15.5,.45,.45,7.4,DOORC,true,Y-.3));
+  /* cross wall with the inner gateway and two side doors */
+  [[-36,-32],[-29,-6.5],[-1.5,22],[25,28]].forEach(s=>{pr('x',-26,s[0],s[1],1,false);band('x',-26,s[0],s[1],1)});[[-32,-29],[22,25]].forEach(g=>bx((g[0]+g[1])/2,-26,g[1]-g[0]+.4,1.8,.5,DOORC,false,Y+3.1));
+  [-7.8,-.2].forEach((px,i)=>{bx(px,-26,2.6,5.2,5.9,WALLC,true,Y-.3);bx(px,-26,3.2,5.8,.5,COPEC,false,Y+5.6);panel('x',-23.4,px,1,2,2,Y+1.6,31+i)});
+  bx(-4,-26,5,5.2,.25,DARK,false,Y+4.8);bx(-4,-24.2,5.6,.4,.5,DOORC,false,Y+4.3);hip(-4,-26,12.4,6.8,Y+6.1,3,THAC,'x',.5);
+  /* royal court: throne hall with columned veranda, two administrative halls, ancestral hall, three granaries */
+  pad(-35,27,-53,-27,PLZC,.13);
+  bldg(-16,8,-51.6,-40,{h:3.8,doors:{S:[[-5.5,-2.5]]},win:[['S',-14.5],['S',-11.2],['S',3.2],['S',6.5]],pan:[['S',-8.8,2.4,2.2,.9,41],['S',.8,2.4,2.2,.9,42]],rh:5.2,rl:.6,ax:'x'});
+  [-14.8,-11.8,-8.8,-5.8,-2.2,.8,3.8,6.8].forEach(x=>colm(x,-37.4,3.5));bx(-4,-38.4,25.6,4.4,.3,THAC,false,Y+3.8);bx(-4,-36.2,25.6,.25,.35,COPEC,false,Y+3.75);bx(-4,-48.6,9,3.6,.5,COPEC,false,Y);
+  bldg(12,23,-51,-44,{h:3.2,doors:{W:[[-49,-46]]},win:[['S',15.5],['S',19.5]],rh:3.4,ax:'x'});
+  bldg(12,23,-40,-34,{h:3.2,doors:{W:[[-38.5,-35.5]]},win:[['S',15.5],['S',19.5]],rh:3.4,ax:'x'});
+  bldg(-33.5,-24,-37.5,-30.5,{h:3.4,doors:{E:[[-35.5,-32.5]]},win:[['S',-30]],rh:4.4,rl:.4,ax:'x'});
+  [12.5,16.1,19.7].forEach(x=>{bx(x,-30,3.2,3.2,2.8,MASSC,true,Y-.3);rf(x,-30,4.6,4.6,Y+2.8,2.4,THAC)});
+  DAHL.palace={rect:[-36,28,-54,-8],gateway:[-4,-8],front:[-34,26,-24,-10],court2:[-34,26,-52,-28],
+   doors:[{id:'throne',out:[-4,-35.4],in:[-4,-46]},{id:'adminA',out:[10,-47.5],in:[17.5,-47.5]},{id:'adminB',out:[10,-37],in:[17.5,-37]},{id:'ancestral',out:[-22,-34],in:[-29,-34]},{id:'innerGate',out:[-4,-22],in:[-4,-30]}],
+   anchors:{throneDais:[-4,-48.6],audience:[17,-17],banners:[[-12,-15.5],[4,-15.5]],adminDesks:[[17.5,-47.5],[17.5,-37]]}}}
+ /* ---- ground plots, courts and gathering spaces (thin, non-colliding, stacked so they never z-fight) ---- */
+ const ZN={market:[30,72,-34,24,MKTC],plaza:[-40,26,-7.2,22,PLZC],resNW:[-72,-44,-46,-10,RESC],resW:[-76,-46,4,26,RESC],resS:[-28,14,30,54,RESC],stables:[-68,-34,32,52,RESC],craft:[22,68,28,50,CRFC],sacred:[34,60,-55,-38,SACC],resE:[10,21,24,51,RESC]};
+ for(const k in ZN){const q=ZN[k];pad(q[0],q[1],q[2],q[3],q[4],k==='plaza'||k==='market'?.07:.05);DAHL.zones[k]=q.slice(0,4)}
+ const CT={nwCourt:[-62,-50,-34,-22],wCourt:[-72,-62,8,18],sCourt:[-24,-12,36,46],craftSquare:[47,57,31,38],stableYard:[-59,-43,36,50],sacredCourt:[38,58,-52,-42],marketSquare:[40,58,-18,0],gateForecourt:[-2,14,66,78]};
+ for(const k in CT){const q=CT[k];pad(q[0],q[1],q[2],q[3],PLZC,.13);DAHL.courts[k]=q.slice()}
+ /* ---- streets: Catmull-Rom ribbons of short boxes (no collision) ---- */
+ const ribbon=(ps,w,c,h)=>{const q=[ps[0]].concat(ps,[ps[ps.length-1]]),pts=[];for(let i=1;i<q.length-2;i++)for(let k=0;k<6;k++){const t=k/6,t2=t*t,t3=t2*t,f=j=>.5*((2*q[i][j])+(-q[i-1][j]+q[i+1][j])*t+(2*q[i-1][j]-5*q[i][j]+4*q[i+1][j]-q[i+2][j])*t2+(-q[i-1][j]+3*q[i][j]-3*q[i+1][j]+q[i+2][j])*t3);pts.push([f(0),f(1)])}pts.push(ps[ps.length-1]);
+  for(let i=0;i<pts.length-1;i++){const a=pts[i],b=pts[i+1],dx=b[0]-a[0],dz=b[1]-a[1];rbox(wx((a[0]+b[0])/2),wz((a[1]+b[1])/2),w,Math.hypot(dx,dz)+.6,h,Y-.02,c,Math.atan2(dx,dz))}return pts};
+ const ST={
+  royalWay:[[HX+14,gE],[HX-10,gE+1.5],[56,-8.5],[42,-7],[28,-4.5],[14,-3.5],[4,-1.8],[-4,-1.5],[-4,-4.5],[-4,-8]],
+  lagoonRoad:[[-HX-14,0],[-72,1.2],[-58,3],[-46,3.5],[-40,3.2]],
+  northLane:[[-48,-HZ-12],[-47.5,-50],[-45,-38],[-43,-28],[-42,-16],[-41,-9],[-40,-6]],
+  southRoad:[[6,HZ+12],[5,52],[2.5,42],[0,34],[2,26],[4,21]],
+  craftLane:[[2,40],[12,37.5],[22,36],[32,35],[42,35.5],[49,35]],
+  marketCraftLink:[[52,24],[52,30],[52,37],[52,46]],
+  stableLane:[[-50,HZ+12],[-50,52],[-52,42],[-56,32],[-59,22],[-60,12],[-58,6],[-57,3]],
+  nwLane:[[-72,-28],[-60,-27],[-50,-27],[-43,-26.5]],
+  wLane:[[-76,14],[-66,13],[-60,12.5]],
+  sLane:[[-26,41],[-14,41],[-4,40],[1.5,38.5]],
+  sacredApproach:[[52,-34],[50,-37],[47.5,-39]]};
+ const SW={royalWay:[8,RWC,.09],lagoonRoad:[4.5,STC,.09],northLane:[4.5,STC,.09],southRoad:[5.5,STC,.09],craftLane:[4.5,STC,.09],marketCraftLink:[4,STC,.09],stableLane:[4.5,STC,.09],nwLane:[3,STC,.09],wLane:[3,STC,.09],sLane:[3,STC,.09],sacredApproach:[3.5,STC,.09]};
+ for(const k in ST){const s=SW[k];ribbon(ST[k],s[0],s[1],s[2]);DAHL.streets[k]={width:s[0],pts:ST[k].map(p=>[wx(p[0]),wz(p[1])])}}
+ const FP={palaceEast:[[31.5,-52],[31.5,-9]],sacredLink:[[38,-47],[31.5,-47]],nwToPlaza:[[-58,-10],[-50,-5],[-42,-1]],sWardToPlaza:[[-8,30],[-6,26],[-5,22]]};
+ for(const k in FP){ribbon(FP[k],1.8,STC,.1);DAHL.streets['foot_'+k]={width:1.8,pts:FP[k].map(p=>[wx(p[0]),wz(p[1])])}}
+ G.forEach(g=>{const o=g.out;if(g.id==='E'||g.id==='W')return;const L=12,m=[g.x+o[0]*(L/2+4),g.z+o[1]*(L/2+4)];pad(m[0]-(o[0]?L/2:g.pw/2+1),m[0]+(o[0]?L/2:g.pw/2+1),m[1]-(o[1]?L/2:g.pw/2+1),m[1]+(o[1]?L/2:g.pw/2+1),STC,.09)});/* paved aprons outside the N, S and H gates (E and W meet the trunk road) */
+ /* ---- Phase 3 central market: 32 permanent stalls in four rows and an east belt, aisles, storage houses, administration house, shade tree, two reserved plots ---- */
+ {const MKD={stalls:[],plots:[]};
+  const KP={food:[ORANGE,YELLOW,GREENC],produce:[GREENC,ORANGE,YELLOW,0x7a4a2a],textile:[INDIGO,WHITEC,YELLOW,WALLC],pottery:[MASSC,TWRC,DARK,ORANGE],craft:[DOORC,YELLOW,BANDC]};
+  const booth=(xc,zc,dir,awn,kind,seed)=>{bx(xc,zc-dir*1.5,3.6,.4,2.3,MASSC,true,Y);bx(xc,zc+dir*1.25,3.4,.75,1,DOORC,true,Y);
+   [-1.75,1.75].forEach(s=>[zc-dir*1.5,zc+dir*1.25].forEach(z=>bx(xc+s,z,.3,.3,2.6,DOORC,false,Y)));
+   hip(xc,zc,4,3.7,Y+2.6,1.1,THAC,'x',.5);bx(xc,zc+dir*1.7,3.9,1.6,.16,awn,false,Y+2.3);
+   const P=KP[kind];for(let k=0;k<3;k++){const c=P[Math.floor(hash(seed+k*1.3,seed*.7+k)*P.length)%P.length];bx(xc-1.1+k*1.1+(hash(seed,k)-.5)*.2,zc+dir*1.25,.7,.7,.45+hash(seed+k,5)*.3,c,false,Y+1)}
+   MKD.stalls.push({x:wx(xc),z:wz(zc-dir*.1),kind,dir})};
+  const xs=[0,1,2,3,4,5,6,7].map(i=>36.4+4.2*i);let sd=1;
+  [[-31.2,1,GREENC,'food'],[-22.8,-1,YELLOW,'produce'],[6,1,INDIGO,'textile'],[14.2,-1,ORANGE,'pottery']].forEach(r=>xs.forEach((x,i)=>{if(i===4)return;booth(x,r[0],r[1],r[2],r[3],sd++)}));/* the gap at i=4 keeps the north and south entrances open */
+  [[-17.4,1],[-1.5,-1]].forEach(r=>[62.2,66.4].forEach(x=>booth(x,r[0],r[1],DOORC,'craft',sd++)));
+  bldg(34,42,19.4,23.8,{h:3,doors:{N:[[36.5,39.5]]},rh:3,ax:'x'});bldg(62,70,19.4,23.8,{h:3,doors:{N:[[64.5,67.5]]},rh:3,ax:'x'});
+  bldg(33.5,39.5,-19,-13,{h:3.2,doors:{E:[[-17,-15]]},win:[['S',36.5],['N',36.5]],rh:3.2,ax:'z'});
+  bx(47.5,-15,1.2,1.2,5.2,DOORC,true,Y-.3);inst(blobG(.5,1,9),lam(GREENC),[[wx(47.5),Y,wz(-15)]],(o,t)=>{o.position.set(t[0],t[1]+6.6,t[2]);o.scale.set(9,4.6,9);o.rotation.y=.7},false);
+  [[43,48.5],[55.5,61]].forEach(p=>{pad(p[0],p[1],19.4,23.8,PLZC,.06);[[p[0],19.4],[p[1],19.4],[p[0],23.8],[p[1],23.8]].forEach(q=>bx(q[0],q[1],.3,.3,1.3,DOORC,false,Y));MKD.plots.push([wx(p[0]),wx(p[1]),wz(19.4),wz(23.8)])});
+  const ML={northAisle:[[[32.5,-27],[44,-27],[58,-27],[71.5,-27]],4.5],southAisle:[[[27,10.1],[33,10.1],[52,10.1],[71.5,10.1]],4.5],rearLane:[[[33,17.5],[52,17.5],[71.5,17.5]],3],eastLane:[[[71.5,-30],[71.5,-9],[71.5,17.5]],3],westFoot:[[[31.5,-9],[31.5,10]],1.8]};
+  for(const k in ML){ribbon(ML[k][0],ML[k][1],STC,.1);DAHL.streets['market_'+k]={width:ML[k][1],pts:ML[k][0].map(p=>[wx(p[0]),wz(p[1])])}}
+  MKD.doors=[{id:'adminHouse',out:[42,-16],in:[36.5,-16]},{id:'storeWest',out:[38,17.8],in:[38,21.6]},{id:'storeEast',out:[66,17.8],in:[66,21.6]}];
+  DAHL.market=MKD}
+ /*AYE-D3:END*/
+ /*AYE-D4:BEGIN Phase 4: family compounds, craft quarter, sacred spaces, stables. Stylised and invented, with the spatial pattern inspired by Abomey-region compound life. Sacred spaces are built as working community places (shrine houses, priest house, ceremonial ground, threshold shrines) with respectful, restrained detail; names of deities are working labels pending review by a cultural advisor. Hash-based, no rnd().*/
+ {const t0=.8,solid=(x,z,w,d,h,c)=>bx(x,z,w,d,h+.3,c,true,Y-.3),cone=(x,z,s,y,h,c)=>rf(x,z,s,s,y,h,c);
+  const yard=(x0,x1,z0,z1,h,c,g)=>{g=g||{};wseg('x',z1,x0,x1,t0,h,c,g.S);wseg('x',z0,x0,x1,t0,h,c,g.N);wseg('z',x1,z0,z1,t0,h,c,g.E);wseg('z',x0,z0,z1,t0,h,c,g.W)};
+  const TREES=[],tree=(x,z,s)=>{solid(x,z,1.2,1.2,5,DOORC);bx(x,z,1.5,1.5,.25,WHITEC,false,Y+1.5);bx(x,z,1.5,1.5,.25,WALLC,false,Y+1.9);TREES.push([wx(x),Y,wz(z),s||1])};
+  const well=(x,z)=>{solid(x,z,1.9,1.9,.8,TWRC);bx(x,z,1.2,1.2,.05,DARK,false,Y+.8)};
+  const legba=(x,z)=>{solid(x,z,1.3,1.3,1,MASSC);cone(x,z,1.9,Y+1,1,THAC);solid(x+.95,z,.3,.3,1.6,DOORC);bx(x+.95,z,.36,.36,.3,WHITEC,false,Y+1)};/* threshold (Legba) shrine: small clay house, thatched cap, post with a cloth band */
+  /* ---- family compounds ---- */
+  const CMP=[];
+  const compound=(id,x0,x1,z0,z1,face,style,seed)=>{
+   const hz=face==='S'||face==='N',w=hz?x1-x0:z1-z0,d=hz?z1-z0:x1-x0,st=style%3,axw=hz?'x':'z';
+   const M=(u,v)=>face==='S'?[x0+u,z1-v]:face==='N'?[x1-u,z0+v]:face==='E'?[x1-v,z0+u]:[x0+v,z1-u];
+   const R=(u0,u1,v0,v1)=>{const a=M(u0,v0),b=M(u1,v1);return[Math.min(a[0],b[0]),Math.max(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[1],b[1])]};
+   const dl=(du,dv)=>{const a=M(0,0),b=M(du,dv),dx=b[0]-a[0],dz=b[1]-a[1];return Math.abs(dx)>Math.abs(dz)?(dx>0?'E':'W'):(dz>0?'S':'N')};
+   const fl=dl(0,-1),al=p=>hz?p[0]:p[1],gap=(u,v,hf)=>{const a=al(M(u,v));return[a-hf,a+hf]};
+   const cols=[MASSC,WALLC,BANDC],wc=cols[Math.floor(hash(seed,1)*3)%3],hc=[MASSC,WALLC][Math.floor(hash(seed,2)*2)%2],h=[2.3,2.6,2.9][st];
+   const ec=w/2+(hash(seed,3)-.5)*Math.max(0,w-8)*.4,g={};g[face]=[gap(ec,0,1.2)];yard(x0,x1,z0,z1,h,wc,g);
+   const ep=M(ec,0);
+   if(st===1){[-1.5,1.5].forEach(s=>{const q=M(ec+s,0);solid(q[0],q[1],.5,.5,3,DOORC)});hip(ep[0],ep[1],4.4,3.4,Y+3.1,1.3,THAC,axw,.5)}/* gate hut: two posts under a small thatched roof */
+   if(st===2)[-1.55,1.55].forEach(s=>{const q=M(ec+s,0);solid(q[0],q[1],1.1,1.1,3.5,WALLC);bx(q[0],q[1],1.5,1.5,.4,COPEC,false,Y+3.5)});/* gate piers with caps */
+   const hw=Math.min(9,Math.max(4.6,w-3.3)),hd=3.7,hcc=w/2+(hash(seed,5)-.5)*Math.max(0,w-hw-4)*.5,v1=d-1.4,v0=v1-hd,hr=R(hcc-hw/2,hcc+hw/2,v0,v1),dc={};dc[fl]=[gap(hcc,v0,.9)];
+   bldg(hr[0],hr[1],hr[2],hr[3],{h:2.9+st*.25,c:hc,doors:dc,win:[hcc-hw/2+1.3,hcc+hw/2-1.3].map(u=>[fl,al(M(u,v0))]),rh:2.8+st*.45,rl:[.55,.4,1][st],ax:axw});
+   const k1=M(w-2.1,2.5),k2=M(2.1,2.5),sw=hash(seed,7)>.5,kit=sw?k1:k2,gra=sw?k2:k1;
+   solid(kit[0],kit[1],2.4,2.4,2.3,MASSC);cone(kit[0],kit[1],3.5,Y+2.3,2.3,THAC);/* kitchen hut */
+   solid(gra[0],gra[1],2.2,2.2,2,WALLC);cone(gra[0],gra[1],3.2,Y+2,2.1,THAC);/* granary */
+   [-1,1].forEach(s=>{const u=hcc+s*(hw/2+.5);if(u>.8&&u<w-.8){const q=M(u,v0-.6);bx(q[0],q[1],.6,.6,.75,ORANGE,false,Y)}});
+   const o=M(ec,-2),i=M(ec,2.7),hi=M(hcc,(v0+v1)/2);CMP.push({id,face,size:[w,d],style:st,wall:wc,out:o,in:i,houseIn:hi})};
+  const CL=[['nw1',-71,-62,-45,-36,'S'],['nw2',-60,-52,-46,-37,'S'],['nw3',-71,-63,-23,-12,'N'],['nw4',-60,-51,-20.5,-11,'N'],['w1',-76,-66,19.5,28.5,'N'],['w2',-54,-45,6.5,15,'W'],['w3',-54,-45,18,26.5,'W'],['s1',-27,-18,46.5,55.5,'N'],['s2',-16,-7,46.5,55.5,'N'],['s3',11,20,24.5,33.5,'S'],['s4',11,20,41,50,'N'],['nw5',-72,-64,-34,-29.5,'S']];
+  CL.forEach((c,i)=>{if(c[0]==='nw5')return;compound(c[0],c[1],c[2],c[3],c[4],c[5],i,11+i*7)});
+  tree(-55,-31,1.1);tree(-18,44.2,1.2);well(-67,9.4);well(-14.5,37.5);
+  /* ---- craft quarter: pottery, textiles, woodworking and carving, blacksmith with a forge shrine, stores ---- */
+  const CRF=[];
+  yard(23,36.5,39.4,49.8,2.4,MASSC,{N:[[28.3,31.3]]});
+  [[28.4,47.6],[33.2,47.6]].forEach(k=>{solid(k[0],k[1],2.8,2.8,1.9,TWRC);cone(k[0],k[1],3.9,Y+1.9,1.9,MASSC);bx(k[0],k[1]-1.45,.9,.14,.8,DARK,false,Y+.4)});
+  [[27,42.4],[27,45]].forEach(r=>{solid(r[0],r[1],3,.9,.5,DOORC);[-1,0,1].forEach(i=>bx(r[0]+i*.9,r[1],.6,.6,.55,ORANGE,false,Y+.5))});
+  pad(30.6,35.2,44.2,46.8,COPEC,.07);[[32.6,40.9],[35.4,40.9],[32.6,43.1],[35.4,43.1]].forEach(c=>colm(c[0],c[1],2.6));hip(34,42,4.6,3.8,Y+2.9,1.3,THAC,'x',.5);bx(31,48.4,.7,.7,.8,ORANGE,false,Y);
+  CRF.push({id:'pottery',kind:'pottery',out:[29.8,37.9],in:[29.8,43.5]});
+  yard(38,49,39.4,49.8,2.4,WALLC,{N:[[42,45]]});
+  [[44.8,45.4],[46.4,45.4],[48,45.4]].forEach(c=>colm(c[0],c[1],2.6));hip(46.4,47.4,5.4,4.6,Y+2.9,1.5,THAC,'x',.5);[45.5,47.3].forEach(x=>solid(x,47.8,1,.5,1.5,DOORC));
+  [[39.8,47.8,INDIGO],[42.2,47.8,YELLOW],[39.8,45.4,WALLC]].forEach(v=>{solid(v[0],v[1],1.7,1.7,.55,TWRC);bx(v[0],v[1],1.2,1.2,.05,v[2],false,Y+.55)});
+  [[39.2,40.6],[39.2,43.6],[48.2,40.6],[48.2,43.6]].forEach(p=>solid(p[0],p[1],.3,.3,2.4,DOORC));bx(39.2,42.1,.06,3,1.5,INDIGO,false,Y+.9);bx(48.2,41.5,.06,1.2,1.5,WHITEC,false,Y+.9);bx(48.2,43.1,.06,1.2,1.5,YELLOW,false,Y+.9);
+  CRF.push({id:'textile',kind:'textile',out:[43.5,37.9],in:[43.5,42]});
+  yard(55.2,67,27.5,36.5,2.4,MASSC,{W:[[30.5,33.5]]});
+  [[61.2,29],[61.2,35],[66.2,29],[66.2,35]].forEach(c=>colm(c[0],c[1],2.8));hip(63.8,32,8,6.6,Y+3.1,2.3,THAC,'z',.5);[30.2,33.8].forEach(z=>solid(64.4,z,3,.8,.9,DOORC));
+  [[29.2,28.9],[35,35.2]].forEach(a=>{solid(57.8,a[0],2.6,1.5,1.2,DOORC);solid(59.6,a[1],.5,.5,3.2,YELLOW);bx(59.6,a[1],.62,.62,.35,WALLC,false,Y+1.5);bx(59.6,a[1],.62,.62,.35,INDIGO,false,Y+2.2)});
+  CRF.push({id:'carving',kind:'woodwork',out:[53.5,32],in:[58.6,32]});
+  yard(55.2,67,38.8,49.5,2.4,MASSC,{W:[[42.5,45.5]]});
+  bldg(61.5,66,40.6,45.2,{h:3,doors:{W:[[42.2,44.4]]},win:[['N',63.7]],rh:3.4,ax:'x',c:TWRC});bx(65,41.2,1,1,5,TWRC,false,Y);solid(64.4,42.6,.8,.8,.8,DARK);
+  bldg(61.5,66,46.6,49,{h:2.6,doors:{W:[[47.1,48.5]]},rh:2.6,ax:'x'});solid(59.2,40.6,3,.9,.7,DOORC);solid(56.3,40.5,1.8,1.6,.8,DARK);solid(57.2,48.7,1.6,1.4,.7,DARK);
+  solid(58.4,47.2,1.8,1.6,1.1,MASSC);cone(58.4,47.2,2.6,Y+1.1,1.4,THAC);bx(59.6,47.2,.6,.6,.7,ORANGE,false,Y);bx(58.4,46.3,1.2,.06,.5,WHITEC,false,Y+.5);/* forge shrine to Gu, the iron deity, honoured by smiths */
+  CRF.push({id:'smithy',kind:'blacksmith',out:[53.5,44],in:[58.6,44],interior:[63.8,44]});
+  [[23,29.4],[31,37.4],[39,45.4]].forEach((s,i)=>{const m=(s[0]+s[1])/2;bldg(s[0],s[1],27.6,32,{h:2.8,doors:{S:[[m-.9,m+.9]]},rh:2.8,ax:'x'});CRF.push({id:'store'+i,kind:'store',out:[m,33.4],in:[m,29.8]})});
+  pad(47,57,31,38,PLZC,.13);well(48.2,31.8);
+  /* ---- sacred precinct (north-east): walled community enclosure, ceremonial ground, sacred tree, three shrine houses, ceremony shelter ---- */
+  yard(35,60,-54.8,-39.5,2.8,BANDC,{S:[[45.5,48.5]]});bx(47,-39.5,3.6,1.2,.4,DOORC,false,Y+2.7);
+  pad(38,57,-48.5,-41,PLZC,.13);tree(42.5,-44.5,1.3);
+  bldg(36.4,42.4,-54.1,-49.6,{h:2.9,c:WALLC,doors:{S:[[38.6,40.4]]},rh:3.8,rl:.4,ax:'x'});solid(39.4,-52.2,1.3,1.3,.6,TWRC);bx(37.6,-49.1,.6,.6,.7,ORANGE,false,Y);/* shrine to the thunder deity (working label) */
+  bldg(44.4,50.6,-54.1,-49.6,{h:3.1,c:MASSC,doors:{S:[[46.6,48.4]]},win:[['S',45.4],['S',49.6]],rh:4,ax:'x'});/* priest house */
+  bldg(52.6,58.4,-54.1,-49.6,{h:2.7,c:TWRC,doors:{S:[[54.6,56.4]]},rh:3.4,rl:.4,ax:'x'});solid(55.5,-52.2,1.4,1.4,.5,COPEC);/* earth shrine (working label) */
+  [[55.6,-46.8],[58.6,-46.8],[55.6,-43.8],[58.6,-43.8]].forEach(c=>colm(c[0],c[1],2.8));hip(57.1,-45.3,4.8,4.8,Y+3.1,1.7,THAC,'x',.5);bx(57.1,-45.3,2.2,2.2,.35,DOORC,false,Y);/* ceremony shelter with drum platform */
+  legba(43.4,-37.8);
+  /* ---- stables (south-west): two open stall barns, feeding troughs, handling yard, feed store, hay ---- */
+  const SBL=[];
+  solid(-67,42.25,.5,17.9,3,MASSC);[33.5,37,40.5,44,47.5,51].forEach(z=>{solid(-64.5,z,5,.35,1.8,WALLC);colm(-61.2,z,3.1)});bx(-63.6,42.25,7.6,18.2,.3,THAC,false,Y+3.4);hip(-63.6,42.25,18.6,9.2,Y+3.7,2.8,THAC,'z',.6);
+  for(let k=0;k<5;k++){const zc=35.25+3.5*k;solid(-66.3,zc,.7,2.4,.6,DOORC);SBL.push([-63.8,zc])}
+  solid(-35,45.8,.5,11.8,3,MASSC);[40,43.9,47.8,51.6].forEach(z=>{solid(-37.5,z,5,.35,1.8,WALLC);colm(-40.8,z,3.1)});bx(-37.5,45.8,7.2,11.8,.3,THAC,false,Y+3.4);hip(-37.5,45.8,12,8.4,Y+3.7,2.6,THAC,'z',.6);
+  for(let k=0;k<3;k++){const zc=41.95+3.9*k;solid(-35.7,zc,.7,2.4,.6,DOORC);SBL.push([-37.9,zc])}
+  bldg(-45,-36,32.8,38.4,{h:3,c:WALLC,doors:{W:[[34.4,36.6]]},rh:3.2,ax:'x'});[[-42.5,30.4],[-39,30.2]].forEach(p=>{solid(p[0],p[1],2.4,2.4,1.6,YELLOW);cone(p[0],p[1],3.4,Y+1.6,2.2,THAC)});
+  solid(-45.5,44.5,5,.9,.7,DOORC);solid(-56.5,38.5,.6,4,1,DOORC);
+  /* ---- threshold shrines outside each gate, trees and the single instanced canopy batch ---- */
+  const LG=[];G.forEach(g=>{const o=g.out,l=g.ax==='x'?[0,1]:[1,0],sg=g.id==='W'?-1:1,off=g.pw/2+3.5,x=g.x+o[0]*7+l[0]*sg*off,z=g.z+o[1]*7+l[1]*sg*off;legba(x,z);LG.push([wx(x),wz(z)])});
+  inst(blobG(.5,1,9),lam(GREENC),TREES,(o,t)=>{const s=t[3];o.position.set(t[0],t[1]+6.4*s,t[2]);o.scale.set(8*s,4.2*s,8*s);o.rotation.y=t[0]*.37},false);
+  DAHL.compounds=CMP;DAHL.craft=CRF;DAHL.legba=LG;
+  DAHL.sacred={enclosure:[35,60,-54.8,-39.5],gate:{out:[47,-37.2],in:[47,-41.2]},ground:[38,57,-48.5,-41],doors:[{id:'thunderShrine',out:[39.5,-48.4],in:[37.5,-51]},{id:'priestHouse',out:[47.5,-48.4],in:[47.5,-51.9]},{id:'earthShrine',out:[55.5,-48.4],in:[55.5,-51]}],tree:[42.5,-44.5],note:'working labels for deities; review with a cultural advisor before presenting as heritage'};
+  DAHL.stables={barnWest:[-67,-60,33.5,51],barnEast:[-41,-35,40,51.6],stalls:SBL,yard:[-59,-43,36,50],feedStore:{out:[-47.5,35.5],in:[-40.5,35.6]}}}
+ /*AYE-D4:END*/
+ /* ---- thorn belt: scrub ring outside the wall (visual only; open at every gate approach and on the trunk road) ---- */
+ {const R=[[-69.3,-66],[69.3,-66],[88,-47.3],[88,47.3],[69.3,66],[-69.3,66],[-88,47.3],[-88,-47.3]],it=[];let n=0;
+  for(let i=0;i<R.length;i++){const a=R[i],b=R[(i+1)%R.length],L=Math.hypot(b[0]-a[0],b[1]-a[1]),k=Math.round(L/3.8);for(let j=0;j<k;j++){const f=(j+.5)/k,jx=(hash(n,31)-.5)*2.4,jz=(hash(n,32)-.5)*2.4;n++;const x=a[0]+(b[0]-a[0])*f+jx,z=a[1]+(b[1]-a[1])*f+jz;
+   if(G.some(g=>g.ax==='x'?Math.abs(z-g.z)<13&&Math.abs(x-g.x)<30:Math.abs(x-g.x)<13&&Math.abs(z-g.z)<30))continue;const X=wx(x),Z=wz(z);if(onRoad(X,Z)||gh(X,Z)<-.5)continue;it.push([X,gh(X,Z),Z])}}
+  inst(blobG(.5,1,5),lam(0x59662f),it,(o,t,i)=>{const s=1.4+hash(i,77)*1.1;o.position.set(t[0],t[1]+s*.3,t[2]);o.scale.set(s*2.3,s*.9,s*2.3);o.rotation.y=hash(i,78)*6},false)}
+ /* ---- reserved for later phases (data only: nothing is built or blocked here) ---- */
+ DAHL.expansion={outerWardSouth:[-40,60,64,96],caravanYardEast:[HX+4,HX+34,gE-24,gE+24],lagoonSuburbWest:[-HX-60,-HX-6,-24,34],palaceGrowthEast:[28,34,-54,-8]};
+ DAHL.spawn=[wx(6),wz(70)];DAHL.centre=[X0,Z0];DAHL.half=[HX,HZ,CH]}
+/*AYE-D2:END*/</script>
 <script type="text/plain" data-aye-chunk="7" data-m="Loading the environment." data-d="Benin and Songhai" data-k="3,4">
 
 // ---------- BENIN: rainforest, rivers, palace ----------
@@ -959,7 +1166,7 @@ const tex=(()=>{
  g2.putImageData(im,0,0);
  const T=new THREE.CanvasTexture(cvs);T.wrapT=THREE.RepeatWrapping;T.anisotropy=Math.min(4,ren.capabilities.getMaxAnisotropy());return T})();
 const mat=new THREE.MeshLambertMaterial({map:tex,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
-const inTown=(x,z)=>inOval2(x,z,1.5)||Math.hypot(x-IT.x,z-IT.z)<17||Math.hypot(x-DT.x,z-DT.z)<21||Math.hypot(x-ST.x,z-ST.z)<21||Math.hypot(x-KT.x,z-KT.z)<21||Math.hypot(x-BT.x,z-BT.z)<23;
+const inTown=(x,z)=>inOval2(x,z,1.5)||Math.hypot(x-IT.x,z-IT.z)<17||inDah(x,z,1.5)||Math.hypot(x-ST.x,z-ST.z)<21||Math.hypot(x-KT.x,z-KT.z)<21||Math.hypot(x-BT.x,z-BT.z)<23;
 const pb=[],tf=[],CU=[-1,-.5,0,.5,1];
 const road=(f,a,b,seed)=>{
  const runs=[];let run=null;const flush=()=>{if(run&&run.p.length>=3)runs.push(run);run=null};
@@ -1071,6 +1278,7 @@ function spawn(t,n,f=sav){let lead=null;scatter(n,f).forEach((s,k)=>{const b=bea
  if(HERD[t]){if(k%4===0)lead=b;else if(lead){const x=lead.g.position.x+(hash(k,3)-.5)*8,z=lead.g.position.z+(hash(k,5)-.5)*8;if(gh(x,z)>-1.2)s=[x,gh(x,z),z];b.ld=lead}}
  b.g.position.set(...s);b.t=t;b.sp=TY[t].sp;b.tx=s[0];b.tz=s[2];b.wait=rnd()*4;scene.add(b.g);B.push(b)})}
 spawn('ant',16);spawn('ele',4);spawn('lion',3);spawn('duik',12,fo);spawn('mon',18,fo);spawn('horse',8,dw);spawn('croc',8,cr);spawn('ele',3,bf);spawn('mon',16,bf);spawn('duik',10,bf);spawn('croc',6,crb);spawn('camel',8,sg);spawn('hippo',4,hp);spawn('croc',4,hp);spawn('camel',6,kg);spawn('croc',5,kh);spawn('hippo',3,kh);
+/*AYE-D2*/B.forEach(b=>{const p=b.g.position;if(!inDah(p.x,p.z,4))return;let dx=p.x-DT.x,dz=p.z-DT.z;const L=Math.hypot(dx,dz)||1;dx/=L;dz/=L;let r=L;while(inDah(DT.x+dx*r,DT.z+dz*r,12)&&r<400)r+=1;const x=DT.x+dx*r,z=DT.z+dz*r;p.set(x,gh(x,z),z);b.tx=x;b.tz=z});/* animals that spawned inside the walls are moved just outside (no rnd) */
 /*AYE-FIRE lanterns: round post and bowl, flame is an animated billboard shader (no cubes)*/
 {const n=FLM.length;if(n){const o=new THREE.Object3D(),post=new THREE.InstancedMesh(new THREE.CylinderGeometry(.06,.09,1,8),new THREE.MeshLambertMaterial({color:0x5a3a22}),n),bowl=new THREE.InstancedMesh(new THREE.CylinderGeometry(.21,.1,.17,12),new THREE.MeshLambertMaterial({color:0x2a1a10}),n),fl=new THREE.InstancedMesh(new THREE.PlaneGeometry(1,1),new THREE.ShaderMaterial({uniforms:{t:{value:0},uOn:{value:0}},transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false,
  vertexShader:`uniform float t;varying vec2 vU;varying float vS;
@@ -1256,7 +1464,7 @@ function camHit(x,y,z){if(!GR)bgrid();if(y<ground(x,z)+.45)return 1;const c=GR[c
 function camLand(v){if(RM)return;CM.lv+=cl(v*.2,-2.2,0)*(third?.6:1)}
 const bv=()=>{third=!third};
 addEventListener('keydown',e=>{keys[e.code]=1;if(e.code==='KeyV')bv()});addEventListener('keyup',e=>keys[e.code]=0);
-document.getElementById('bv').onclick=bv;let at=0;document.getElementById('bt').onclick=()=>{if(window.AYE&&AYE.online)return;at=(at+1)%6;P.x=[4,IT.x+4,DT.x+3,BT.x,ST.x,KT.x][at];P.z=[32,IT.z+26,DT.z+28,BT.z+36,ST.z+36,KT.z+36][at];P.y=gh(P.x,P.z)+2;P.yaw=0;P.vy=0};document.getElementById('bj').onclick=()=>{keys.Space=1;setTimeout(()=>keys.Space=0,120)};
+document.getElementById('bv').onclick=bv;let at=0;document.getElementById('bt').onclick=()=>{if(window.AYE&&AYE.online)return;at=(at+1)%6;P.x=[4,IT.x+4,DT.x+6,BT.x,ST.x,KT.x][at];P.z=[32,IT.z+26,DT.z+70,BT.z+36,ST.z+36,KT.z+36][at];P.y=gh(P.x,P.z)+2;P.yaw=0;P.vy=0};document.getElementById('bj').onclick=()=>{keys.Space=1;setTimeout(()=>keys.Space=0,120)};
 document.getElementById('bp').onclick=()=>dist=Math.max(2.5,dist-1.5);document.getElementById('bm').onclick=()=>dist=Math.min(16,dist+1.5);
 cv.addEventListener('wheel',e=>{dist=cl(dist+e.deltaY*.01,2.5,16)});
 const ring=document.getElementById('ring'),knob=document.getElementById('knob');let joy=null,lk=null;const jv={x:0,y:0};
@@ -1271,7 +1479,7 @@ cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);</sc
 <script type="text/plain" data-aye-chunk="14" data-m="Setting up controls." data-d="The world map">
 
 // ---------- world map ----------
-const KG=[['OYO','Oyo-Ile','Open savanna, rolling grassland and rocky hills.',SET,[4,32]],['IFE','Ile-Ife','Dense woodland, fertile valleys and streams.',IT,[IT.x+4,IT.z+26]],['DAHOMEY','Abomey','Coastal lagoons, palms and open farmland.',DT,[DT.x+3,DT.z+28]],['BENIN','Benin City','Dense rainforest, winding rivers and fertile plains.',BT,[BT.x,BT.z+36]],['SONGHAI','Gao','Dry savanna, sandy plains and the broad river.',ST,[ST.x,ST.z+36]],['KUSH','Meroë','Arid highlands, rocky plateaus and the river valley.',KT,[KT.x,KT.z+36]]];
+const KG=[['OYO','Oyo-Ile','Open savanna, rolling grassland and rocky hills.',SET,[4,32]],['IFE','Ile-Ife','Dense woodland, fertile valleys and streams.',IT,[IT.x+4,IT.z+26]],['DAHOMEY','Abomey','Coastal lagoons, palms and open farmland.',DT,[DT.x+6,DT.z+70]],['BENIN','Benin City','Dense rainforest, winding rivers and fertile plains.',BT,[BT.x,BT.z+36]],['SONGHAI','Gao','Dry savanna, sandy plains and the broad river.',ST,[ST.x,ST.z+36]],['KUSH','Meroë','Arid highlands, rocky plateaus and the river valley.',KT,[KT.x,KT.z+36]]];
 const FT=[['Songhai River',-100,-70],['Ife Stream',128,15],['Benin River',90,135],['Nile Valley',130,-95],['Dahomey Lagoons',-130,70],['Sahel Dunes',-60,-130],['Highland Plateaus',150,-60],['Border Ranges',-160,-20]];
 FT.forEach(f=>{f[1]*=S;f[2]=WZ(f[2])});const kOf=(x,z)=>{const w=[IW(x,z),DW(x,z),BW(x,z),SW(x,z),KW(x,z)];let b=1-w.reduce((a,c)=>a+c,0),k=0;w.forEach((v,i)=>{if(v>b){b=v;k=i+1}});return k};
 let mapImg=null,mapOpen=false,selK=-1;const V={x:0,z:0,s:1,r:0},mapEl=document.getElementById('map'),mc=document.getElementById('mc'),mctx=mc.getContext('2d'),sheet=document.getElementById('sheet');
@@ -1673,7 +1881,7 @@ document.getElementById('bs').onclick=()=>{AU.mute=!AU.mute;if(AU.l)AU.l.setMast
 document.getElementById('bq').onclick=()=>setQL((QL+1)%3);setQL((/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||navigator.maxTouchPoints>1)?1:2);
 /*AYE-S0:BRIDGE-BEGIN Stage 0 networking bridge. Inert offline: nothing in the game calls it except the single AYE.onFrame hook in tick(). Revert: delete this block and the other AYE-S0 lines (see stage0.diff).*/
 window.AYE=(()=>{
-const WORLD_VER='aye-world-6',PROTO=1,DAY_LEN=420/* must match tick(): _tod+dt/420 */,TOD0=_tod;
+const WORLD_VER='aye-world-9',PROTO=1,DAY_LEN=420/* must match tick(): _tod+dt/420 */,TOD0=_tod;
 const KINDS={acacia:trees,rock:rk,ifeTree:ft,ifeBush:bsh,ifeFlower:fl,palm:pm,reed:rd,dahCrop:cr2,benTree:bt2,benBush:bsh2,yam:yam,baobab:bao,millet:mil,kushRock:kr,kushCrop:kc};
 const ANCH={oyo:SET,ife:IT,dahomey:DT,benin:BT,songhai:ST,kush:KT};
 const ANI=B.map(b=>[b.t,b.g.position.x,b.g.position.z,b.ld?B.indexOf(b.ld):-1]);/* spawn snapshot, taken before the first frame */
