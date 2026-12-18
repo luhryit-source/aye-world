@@ -195,7 +195,9 @@ const d0=(x,z)=>Math.hypot(x-SET.x,z-SET.z),onRoad=(x,z)=>Math.abs(z-roadZ(x))<4
 /*AYE-D2:PURE Dahomey walled-capital footprint (chamfered rectangle 160 x 116 around the anchor); pure maths*/
 const DAHW={hx:80,hz:58,ch:14},inDah=(x,z,m=0)=>{const dx=Math.abs(x-DT.x),dz=Math.abs(z-DT.z);return dx<=DAHW.hx+m&&dz<=DAHW.hz+m&&dx+dz<=DAHW.hx+DAHW.hz-DAHW.ch+m*1.4142};
 const DAHG=(()=>{const gE=cl(roadZ(DT.x+DAHW.hx)-DT.z,-30,30);return[{id:'E',name:'East Gate (Oyo road)',ax:'x',x:DAHW.hx,z:gE,pw:9,out:[1,0]},{id:'W',name:'West Gate (lagoon road)',ax:'x',x:-DAHW.hx,z:0,pw:7,out:[-1,0]},{id:'N',name:'North Gate (Songhai road)',ax:'z',x:-48,z:-DAHW.hz,pw:6,out:[0,-1]},{id:'S',name:'South Gate (Benin and coast road)',ax:'z',x:6,z:DAHW.hz,pw:7,out:[0,1]},{id:'H',name:'Horse Gate (stables and pasture)',ax:'z',x:-50,z:DAHW.hz,pw:5,out:[0,1]}]})();
-const dahClear=(x,z)=>inDah(x,z,6)||DAHG.some(g=>{const u=(x-DT.x-g.x)*g.out[0]+(z-DT.z-g.z)*g.out[1],v=Math.abs(g.ax==='x'?z-DT.z-g.z:x-DT.x-g.x);return u>-4&&u<36&&v<g.pw/2+6});/* walled footprint plus a cleared approach outside every gate */
+const DAHO=(()=>{const gz=DAHG[0].z;return{comp:[['n1',-40,-31,-87,-78,'W'],['n3',-28.5,-19.5,-87,-78,'S'],['n5',-14,-5,-88,-79,'S'],['n6',6,15,-88,-79,'S'],['n7',26,35,-86,-77,'S'],['so1',-30,-21,73,82,'S'],['so2',-18,-9,73,82,'S'],['so3',12,21,73,82,'S'],['sw1',-78,-69,88,97,'N']],farms:[[-30,-10,-75,-69],[8,32,-75,-69]],fish:[[-100,-93.5,-12,-5],[-100,-93.5,6,13],[-100,-93.5,16,23],[-100,-93.5,25.5,32]],paddock:[-82,-56,66,84],yardE:[84,104,gz-15,gz+15],roads:[[4.5,[[-48,-66],[-48,-84],[-40,-92],[-10,-95],[30,-95],[58,-97],[74,-108],[84,-126],[92,-146],[96,-166]]],[4.5,[[6,66],[7,84],[10,100],[28,112],[60,124],[100,136],[140,150]]]],paths:[[1.8,[[-66,-76],[-40,-76],[-10,-76],[20,-76],[44,-76]]],[1.8,[[-50,85],[-20,85],[10,85],[40,85]]],[1.8,[[-92,-9],[-91,10],[-91,28]]]],stones:[[99,-168,'Songhai'],[140,150,'Benin'],[93,gz-7,'Oyo']]}})();
+const dahOut=(x,z)=>{const lx=x-DT.x,lz=z-DT.z,R=(r,m)=>lx>r[0]-m&&lx<r[1]+m&&lz>r[2]-m&&lz<r[3]+m;if(DAHO.comp.some(c=>R([c[1],c[2],c[3],c[4]],3.5))||DAHO.farms.some(r=>R(r,2.5))||DAHO.fish.some(r=>R(r,4))||R(DAHO.paddock,3)||R(DAHO.yardE,3)||DAHO.stones.some(q=>Math.hypot(lx-q[0],lz-q[1])<4))return true;return DAHO.roads.concat(DAHO.paths).some(r=>{for(let i=0;i<r[1].length-1;i++){const p=r[1][i],q=r[1][i+1],dx=q[0]-p[0],dz=q[1]-p[1],t=cl(((lx-p[0])*dx+(lz-p[1])*dz)/(dx*dx+dz*dz||1),0,1);if(Math.hypot(lx-p[0]-dx*t,lz-p[1]-dz*t)<r[0]/2+3.5)return true}return false})};
+const dahClear=(x,z)=>inDah(x,z,6)||dahOut(x,z)||DAHG.some(g=>{const u=(x-DT.x-g.x)*g.out[0]+(z-DT.z-g.z)*g.out[1],v=Math.abs(g.ax==='x'?z-DT.z-g.z:x-DT.x-g.x);return u>-4&&u<36&&v<g.pw/2+6});/* walled footprint plus a cleared approach outside every gate */
 
 let g=new THREE.PlaneGeometry(W,W,N,N);g.rotateX(-Math.PI/2);
 {const p=g.attributes.position;for(let k=0;k<p.count;k++)p.setY(k,GH[k]);}
@@ -544,10 +546,10 @@ inst(tkG(.5),lam(0x7a5a3a),pm,(o,t,i)=>{const s=ps[i];const v=tv(i,t);o.position
 [0,1.57].forEach(r=>inst(frondG(),lam(0x3f7d2c),pm,(o,t,i)=>{const s=ps[i];const v=tv(i,t),H=(6+i%4)*s*v[0];o.position.set(t[0]-v[2]*1.4*H,t[1]+H,t[2]+v[1]*1.4*H);o.rotation.y=i+r;o.scale.set(6.5*s*(.85+v[3]*.2),.3,s)},true));
 const rd=scatter(1400,(x,z,y)=>DW(x,z)>.3&&y>-1.8&&y<-.2),rm=inst(stalkG(.12),lam(0xffffff),rd,(o,t,i,m)=>{o.position.set(t[0],t[1],t[2]);o.scale.set(1,1.2+rnd()*1.4,1);cc.setHSL(.16+rnd()*.06,.45,.4+rnd()*.12);m.setColorAt(i,cc)},false);rm.instanceColor.needsUpdate=true;
 const cr2=scatter(2600,(x,z,y)=>DW(x,z)>.5&&y>0&&y<2&&vn(x*.04+30,z*.04)>.6&&Math.hypot(x-DT.x,z-DT.z)>26&&!onRoad(x,z));const _cr0=cr2.length;for(let i=cr2.length-1;i>=0;i--)if(dahClear(cr2[i][0],cr2[i][2]))cr2.splice(i,1);/*AYE-D2*/const cm=inst(stalkG(.45),lam(0xffffff),cr2,(o,t,i,m)=>{const x=Math.round(t[0]/2)*2;o.position.set(x,gh(x,t[2]),t[2]);o.scale.set(1,.9+rnd()*.7,1);cc.setHSL(.22+rnd()*.06,.55,.3+rnd()*.12);m.setColorAt(i,cc)},false);cm.instanceColor.needsUpdate=true;for(let k=0;k<(_cr0-cr2.length)*3;k++)rnd();/*AYE-D2: replay the 3 draws per removed crop so later kingdoms are unchanged*/
-/*AYE-D2:BEGIN Dahomey (Abomey) Phases 2-4: chamfered earth wall, five gates, street network, courts, zone plots, palace greybox and collision. Invented layout inspired by Abomey, not a survey. Replaces the Phase 0 compound and hut ring. Placement is hash-based; the only rnd() calls are the replayed Phase 0 draws, so every later kingdom is unchanged.*/
+/*AYE-D2:BEGIN Dahomey (Abomey) Phases 2-5: chamfered earth wall, five gates, street network, courts, zone plots, palace greybox and collision. Invented layout inspired by Abomey, not a survey. Replaces the Phase 0 compound and hut ring. Placement is hash-based; the only rnd() calls are the replayed Phase 0 draws, so every later kingdom is unchanged.*/
 for(let i=0;i<12;i++){const a=i/12*6.283+.2,r=38+rnd()*8,x=DT.x+Math.cos(a)*r,z=DT.z+Math.sin(a)*r;if(DW(x,z)>.5&&gh(x,z)>0&&Math.abs(z-roadZ(x))>6&&Math.abs(z)<W/2-15)rnd()}/* Phase 0 hut ring draws, replayed (no huts are built) */
-INS.forEach(e=>{if(!e.g)return;const A=e.m.instanceMatrix.array;let ch=0;for(let l=0;l<e.n;l++){const o=l*16;if(inDah(A[o+12],A[o+14],2.5)){for(const q of [0,1,2,4,5,6,8,9,10])A[o+q]=0;ch=1}}if(ch)e.m.instanceMatrix.needsUpdate=true});/* no grass inside the walls: zero those blades (positions in the world hash are untouched) */
-const DAHL={gates:[],zones:{},courts:{},streets:{},palace:{},expansion:{},spawn:null};
+INS.forEach(e=>{if(!e.g)return;const A=e.m.instanceMatrix.array;let ch=0;for(let l=0;l<e.n;l++){const o=l*16;if(inDah(A[o+12],A[o+14],2.5)||dahOut(A[o+12],A[o+14])){for(const q of [0,1,2,4,5,6,8,9,10])A[o+q]=0;ch=1}}if(ch)e.m.instanceMatrix.needsUpdate=true});/* no grass inside the walls: zero those blades (positions in the world hash are untouched) */
+const DAHL={gates:[],zones:{},courts:{},streets:{},palace:{},expansion:{},spawn:null,lights:[],glow:[],smoke:[],banners:[],npcs:[],horses:[],outskirts:{}};
 {const X0=DT.x,Z0=DT.z,HX=DAHW.hx,HZ=DAHW.hz,CH=DAHW.ch,T=2.4,WALLH=5,PIER=3.6,GD=8,PIERH=6.4;
  const WALLC=0xa24a2c,TWRC=0x8c3d24,MASSC=0xb4552f,COPEC=0x7d3a22,THAC=0x7d6b2f,BANDC=0xe0c9a0,DOORC=0x5a3a22;
  const RWC=0xd3a574,STC=0xc7966a,PLZC=0xdbb584,MKTC=0xd2a56c,RESC=0xa87b4c,CRFC=0x9f7b50,SACC=0xbda072;
@@ -595,7 +597,7 @@ const DAHL={gates:[],zones:{},courts:{},streets:{},palace:{},expansion:{},spawn:
  const bldg=(x0,x1,z0,z1,o)=>{const t=o.t||.9,h=o.h||3.4,c=o.c||MASSC,d=o.doors||{},cx=(x0+x1)/2,cz=(z0+z1)/2,faces={S:['x',z1,1],N:['x',z0,-1],E:['z',x1,1],W:['z',x0,-1]};
   wseg('x',z1,x0,x1,t,h,c,d.S);wseg('x',z0,x0,x1,t,h,c,d.N);wseg('z',x1,z0,z1,t,h,c,d.E);wseg('z',x0,z0,z1,t,h,c,d.W);
   for(const f in d)d[f].forEach(g=>{const a=faces[f],m=(g[0]+g[1])/2,L=g[1]-g[0];a[0]==='x'?bx(m,a[1],L+.5,t+.2,.3,DOORC,false,Y+2.45):bx(a[1],m,t+.2,L+.5,.3,DOORC,false,Y+2.45)});
-  (o.win||[]).forEach(w=>{const a=faces[w[0]],u=w[1],off=a[2]*(t/2+.05);if(a[0]==='x'){bx(u,a[1]+off,.9,.12,1,DARK,false,Y+1.4);bx(u,a[1]+off,1.3,.14,.22,BANDC,false,Y+2.45)}else{bx(a[1]+off,u,.12,.9,1,DARK,false,Y+1.4);bx(a[1]+off,u,.14,1.3,.22,BANDC,false,Y+2.45)}});
+  (o.win||[]).forEach(w=>{const a=faces[w[0]],u=w[1],off=a[2]*(t/2+.05);if(a[0]==='x'){bx(u,a[1]+off,.9,.12,1,DARK,false,Y+1.4);bx(u,a[1]+off,1.3,.14,.22,BANDC,false,Y+2.45);DAHL.glow.push([wx(u),Y+1.9,wz(a[1]+off+a[2]*.04),.68,.8,.17])}else{bx(a[1]+off,u,.12,.9,1,DARK,false,Y+1.4);bx(a[1]+off,u,.14,1.3,.22,BANDC,false,Y+2.45);DAHL.glow.push([wx(a[1]+off+a[2]*.04),Y+1.9,wz(u),.17,.8,.68])}});
   (o.pan||[]).forEach(p=>{const a=faces[p[0]];panel(a[0],a[1]+a[2]*t/2,p[1],a[2],p[2],p[3],Y+p[4],p[5])});
   bx(cx,cz,x1-x0+.5,z1-z0+.5,.22,DARK,false,Y+h);/* ceiling slab so the interior is never see-through */
   const ax=o.ax||'x';hip(cx,cz,ax==='z'?z1-z0+1.6:x1-x0+1.6,ax==='z'?x1-x0+1.6:z1-z0+1.6,Y+h+.2,o.rh||3.4,o.rc||THAC,ax,o.rl)};
@@ -696,7 +698,7 @@ const DAHL={gates:[],zones:{},courts:{},streets:{},palace:{},expansion:{},spawn:
    solid(kit[0],kit[1],2.4,2.4,2.3,MASSC);cone(kit[0],kit[1],3.5,Y+2.3,2.3,THAC);/* kitchen hut */
    solid(gra[0],gra[1],2.2,2.2,2,WALLC);cone(gra[0],gra[1],3.2,Y+2,2.1,THAC);/* granary */
    [-1,1].forEach(s=>{const u=hcc+s*(hw/2+.5);if(u>.8&&u<w-.8){const q=M(u,v0-.6);bx(q[0],q[1],.6,.6,.75,ORANGE,false,Y)}});
-   const o=M(ec,-2),i=M(ec,2.7),hi=M(hcc,(v0+v1)/2);CMP.push({id,face,size:[w,d],style:st,wall:wc,out:o,in:i,houseIn:hi})};
+   const o=M(ec,-2),i=M(ec,2.7),hi=M(hcc,(v0+v1)/2);CMP.push({id,face,size:[w,d],style:st,wall:wc,out:o,in:i,houseIn:hi,kit})};
   const CL=[['nw1',-71,-62,-45,-36,'S'],['nw2',-60,-52,-46,-37,'S'],['nw3',-71,-63,-23,-12,'N'],['nw4',-60,-51,-20.5,-11,'N'],['w1',-76,-66,19.5,28.5,'N'],['w2',-54,-45,6.5,15,'W'],['w3',-54,-45,18,26.5,'W'],['s1',-27,-18,46.5,55.5,'N'],['s2',-16,-7,46.5,55.5,'N'],['s3',11,20,24.5,33.5,'S'],['s4',11,20,41,50,'N'],['nw5',-72,-64,-34,-29.5,'S']];
   CL.forEach((c,i)=>{if(c[0]==='nw5')return;compound(c[0],c[1],c[2],c[3],c[4],c[5],i,11+i*7)});
   tree(-55,-31,1.1);tree(-18,44.2,1.2);well(-67,9.4);well(-14.5,37.5);
@@ -744,8 +746,76 @@ const DAHL={gates:[],zones:{},courts:{},streets:{},palace:{},expansion:{},spawn:
   inst(blobG(.5,1,9),lam(GREENC),TREES,(o,t)=>{const s=t[3];o.position.set(t[0],t[1]+6.4*s,t[2]);o.scale.set(8*s,4.2*s,8*s);o.rotation.y=t[0]*.37},false);
   DAHL.compounds=CMP;DAHL.craft=CRF;DAHL.legba=LG;
   DAHL.sacred={enclosure:[35,60,-54.8,-39.5],gate:{out:[47,-37.2],in:[47,-41.2]},ground:[38,57,-48.5,-41],doors:[{id:'thunderShrine',out:[39.5,-48.4],in:[37.5,-51]},{id:'priestHouse',out:[47.5,-48.4],in:[47.5,-51.9]},{id:'earthShrine',out:[55.5,-48.4],in:[55.5,-51]}],tree:[42.5,-44.5],note:'working labels for deities; review with a cultural advisor before presenting as heritage'};
-  DAHL.stables={barnWest:[-67,-60,33.5,51],barnEast:[-41,-35,40,51.6],stalls:SBL,yard:[-59,-43,36,50],feedStore:{out:[-47.5,35.5],in:[-40.5,35.6]}}}
+  DAHL.stables={barnWest:[-67,-60,33.5,51],barnEast:[-41,-35,40,51.6],stalls:SBL,yard:[-59,-43,36,50],feedStore:{out:[-47.5,35.5],in:[-40.5,35.6]}};
+ /*AYE-D5:BEGIN Phase 5: outskirts (hamlets, farms, lagoon fishing settlement, paddock, caravan stop, roads towards neighbouring kingdoms, rocks, termite mounds, reeds), plus the data for night lighting and ambient life that the game's lantern, glow, smoke, banner, NPC and horse systems pick up later. Hash-based, no rnd().*/
+ {const OT=DAHO,gy=(x,z)=>gh(wx(x),wz(z)),FS=[],T2=[],RDc=0xb0452e,WHc=0xece2c8,OCc=0xc98a2e,INc=0x2f4a8a,SOc=0x3a2a22,HAT=0x5a3a22,HAT2=0xc9b060,SOIL=0x6b4a2a,STONE=0x8a7d6c,BOAT=0x7a4a2a;
+  const L=(x,z,h)=>DAHL.lights.push([wx(x),wz(z),h||2.5]),SM=(x,y,z)=>DAHL.smoke.push([wx(x),y,wz(z)]),NP=(k,x,z,tx,tz,c)=>DAHL.npcs.push([k,wx(x),wz(z),wx(tx),wz(tz),c]),HR=(x,z,r)=>DAHL.horses.push([wx(x),wz(z),r]);
+  const tree2=(x,z,s)=>{solid(x,z,1.2,1.2,5,DOORC);T2.push([wx(x),gy(x,z),wz(z),s||1])};
+  const ribbonH=(ps,w,c)=>{const q=[ps[0]].concat(ps,[ps[ps.length-1]]),pts=[];for(let i=1;i<q.length-2;i++){const n=Math.max(2,Math.ceil(Math.hypot(q[i+1][0]-q[i][0],q[i+1][1]-q[i][1])/3));for(let k=0;k<n;k++){const t=k/n,t2=t*t,t3=t2*t,f=j=>.5*((2*q[i][j])+(-q[i-1][j]+q[i+1][j])*t+(2*q[i-1][j]-5*q[i][j]+4*q[i+1][j]-q[i+2][j])*t2+(-q[i-1][j]+3*q[i][j]-3*q[i+1][j]+q[i+2][j])*t3);pts.push([f(0),f(1)])}}pts.push(ps[ps.length-1]);
+   for(let i=0;i<pts.length-1;i++){const a=pts[i],b=pts[i+1],dx=b[0]-a[0],dz=b[1]-a[1],mx=(a[0]+b[0])/2,mz=(a[1]+b[1])/2;rbox(wx(mx),wz(mz),w,Math.hypot(dx,dz)+.7,.12,gy(mx,mz)-.04,c,Math.atan2(dx,dz))}return pts};
+  /* ---- rural hamlets: family compounds, wells, field huts, shade trees ---- */
+  OT.comp.forEach((c,i)=>compound(c[0],c[1],c[2],c[3],c[4],c[5],i+3,200+i*13));
+  [[.5,-83],[20.5,-83],[-4,78]].forEach(p=>well(p[0],p[1]));[[-35,-72],[37,-72],[-6,87],[26,87],[-86,80],[-59,-72]].forEach(p=>tree2(p[0],p[1],1+hash(p[0],p[1])*.3));
+  /* ---- farms: ridged fields with rows of stalks, corner posts and a field hut ---- */
+  const farm=(x0,x1,z0,z1,k)=>{pad(x0,x1,z0,z1,SOIL,.06);const rows=Math.floor((z1-z0-1)/1.4);for(let r=0;r<rows;r++){const z=z0+.9+r*1.4;bx((x0+x1)/2,z,x1-x0-1,.5,.28,DOORC,false,Y-.02);for(let x=x0+1;x<x1-.8;x+=1.5)FS.push([wx(x+(hash(k+r,x)-.5)*.3),Y+.2,wz(z)])}[[x0,z0],[x1,z0],[x0,z1],[x1,z1]].forEach(p=>bx(p[0],p[1],.25,.25,1,DOORC,false,Y))};
+  OT.farms.forEach((f,i)=>farm(f[0],f[1],f[2],f[3],20+i));
+  [[-33,-72],[35.5,-72]].forEach(p=>{solid(p[0],p[1],2.4,2.4,2.1,MASSC);cone(p[0],p[1],3.4,Y+2.1,2,THAC);L(p[0]+2,p[1]+2,2.2)});
+  OT.paths.forEach(p=>ribbonH(p[1],p[0],STC));
+  /* ---- lagoon fishing settlement on the west shore: houses, canoes, drying racks, net frame, jetty, fish stakes, reeds ---- */
+  OT.fish.forEach((r,i)=>{const zc=(r[2]+r[3])/2;bldg(r[0],r[1],r[2],r[3],{h:2.6,c:i%2?MASSC:WALLC,doors:{E:[[zc-.8,zc+.8]]},win:[['N',(r[0]+r[1])/2]],rh:2.5,rl:[.55,1][i%2],ax:'z'});L(r[1]+2,zc+2.2,2.3)});
+  const rack=(x,z)=>{[-1.3,1.3].forEach(s=>bx(x,z+s,.2,.2,1.9,DOORC,false,Y));bx(x,z,.12,2.8,.12,DOORC,false,Y+1.7);for(let k=0;k<5;k++)bx(x+.12,z-1.1+k*.55,.08,.14,.5,WHITEC,false,Y+1.2);SM(x-.4,Y+2.2,z)};
+  rack(-97,14.5);rack(-97,-1.6);
+  const canoe=(x,z,len)=>{const y=gy(x,z);bx(x,z,1.1,len,.55,BOAT,true,y-.15);bx(x,z,.7,len-1,.1,DARK,false,y+.4);bx(x,z-len/2-.35,.6,.8,.35,BOAT,false,y+.1);bx(x,z+len/2+.35,.6,.8,.35,BOAT,false,y+.1)};
+  canoe(-105.5,-8,5);canoe(-106,12,5.5);canoe(-105.5,27,4.6);
+  const post=(x,z,h)=>{const y=gy(x,z);bx(x,z,.25,.25,h,DOORC,false,y)};
+  bx(-116,10,10,1.8,.2,DOORC,false,.2);[[-111.5,9.1],[-111.5,10.9],[-121,9.1],[-121,10.9]].forEach(p=>post(p[0],p[1],gy(p[0],p[1])<0?1.9-gy(p[0],p[1])+.4:2.3));
+  [[-119,17],[-119,19],[-119,21],[-119,23],[-117,17],[-117,19],[-117,21],[-117,23]].forEach(p=>post(p[0],p[1],gy(p[0],p[1])<0?.9-gy(p[0],p[1])+.5:1.2));bx(-98.2,36,3,.12,1.2,0x8a7a5a,false,Y+.4);[-99.8,-96.6].forEach(x=>bx(x,36,.2,.2,1.8,DOORC,false,Y));/* net on a frame */
+  const RE=[];for(let z=-30;z<=70;z+=1.7)for(let x=-126;x<=-107;x+=1.7){const X=x+(hash(x,z)-.5)*1.2,Z=z+(hash(z,x)-.5)*1.2,y=gy(X,Z);if(y<-.15&&y>-1.5&&hash(x*3,z*5)>.35)RE.push([wx(X),y,wz(Z)])}
+  inst(stalkG(.12),lam(0x8aa23e),RE,(o,t,i)=>{o.position.set(t[0],t[1],t[2]);o.scale.set(1,1.4+hash(i,61)*1.3,1)},false);
+  /* ---- Horse Gate paddock: plank fence with a gate, trough, shade shelter, hay ---- */
+  {const P=OT.paddock;wseg('x',P[3],P[0],P[1],.2,1.1,DOORC);wseg('x',P[2],P[0],P[1],.2,1.1,DOORC);wseg('z',P[0],P[2],P[3],.2,1.1,DOORC);wseg('z',P[1],P[2],P[3],.2,1.1,DOORC,[[72,76]]);
+   solid(-71,70,3.6,.8,.7,DOORC);[[-66,78],[-62,78],[-66,81],[-62,81]].forEach(c=>colm(c[0],c[1],2.6));hip(-64,79.5,5,4.4,Y+2.9,1.4,THAC,'x',.5);solid(-78,82,2.4,2.4,1.5,YELLOW);cone(-78,82,3.4,Y+1.5,2,THAC);HR(-72,76,.8);HR(-66,72,2.4);HR(-76,80,4)}
+  /* ---- caravan stop outside the East Gate: three open shelters on cleared ground, hitching posts ---- */
+  {const Ye=OT.yardE,zc=(Ye[2]+Ye[3])/2;[[90,zc-9],[90,zc+9],[99,zc]].forEach((p,i)=>{const y0=gy(p[0],p[1]);bx(p[0],p[1],7,5.4,.3,PLZC,false,y0-.2);[[-2.6,-1.9],[2.6,-1.9],[-2.6,1.9],[2.6,1.9]].forEach(o=>bx(p[0]+o[0],p[1]+o[1],.5,.5,3.2,DOORC,true,y0-.3));const X=wx(p[0]),Z=wz(p[1]);bqr(hipOf(.5),THAC,X,y0+2.9,Z,8,1.6,6.6,0);L(p[0],p[1]+3.4,2.4)});[-4,4].forEach(o=>bx(94.5,zc+o*1.1,.3,.3,1.3,DOORC,false,gy(94.5,zc+o*1.1)));NP('idle',93,zc+1,92,zc+4,{torso:OCc,hat:HAT2})}
+  /* ---- roads towards neighbouring kingdoms (follow the terrain) and waystones ---- */
+  const RW=OT.roads.map(r=>({w:r[0],pts:ribbonH(r[1],r[0],STC)}));
+  const stone=(x,z,c)=>{const y=gy(x,z);bx(x,z,.9,.7,1.9,STONE,true,y-.3);bx(x,z,1,.8,.3,c,false,y+1.6);bx(x,z,.3,.3,.3,WHITEC,false,y+1.9);L(x+1.6,z+.4,2.2)};
+  OT.stones.forEach((s,i)=>stone(s[0],s[1],[YELLOW,GREENC,INDIGO][i%3]));
+  /* ---- natural detail: rocks and termite mounds on rough ground, never on sites or roads ---- */
+  {const RK=[],MD=[];for(let i=0;i<900&&(RK.length<34||MD.length<14);i++){const x=-118+hash(i,201)*236,z=-118+hash(i,202)*236,X=wx(x),Z=wz(z),y=gh(X,Z);if(inDah(X,Z,16)||dahClear(X,Z)||y<.15||y>6||TR.some(t=>(t[0]-X)**2+(t[1]-Z)**2<7))continue;if(hash(i,203)<.7){if(RK.length<34)RK.push([X,y,Z,.5+hash(i,13)*1.3])}else if(MD.length<14)MD.push([X,y,Z])}
+   inst(rockG(3),lam(STONE),RK,(o,t,i)=>{const s=t[3];o.position.set(t[0],t[1]-.1,t[2]);o.rotation.set(hash(i,14),hash(i,15)*3,0);o.scale.set(s*1.3,s,s)},false);RK.forEach(r=>{if(r[3]>1.1)TR.push([r[0],r[2],r[3]*.55])});
+   MD.forEach(m=>{bq(coneG,0x9a6a40,m[0],m[1]+1,m[2],1.7,2,1.7);bq(coneG,0x9a6a40,m[0]+.9,m[1]+.5,m[2]+.4,.9,1,.9);TR.push([m[0],m[2],.8])});DAHL.nature={rocks:RK.length,mounds:MD.length}}
+  inst(stalkG(.35),lam(0x6f9a3a),FS,(o,t,i)=>{o.position.set(t[0],t[1]-.2,t[2]);o.scale.set(1,1+hash(i,91)*.8,1)},false);
+  inst(blobG(.5,1,9),lam(GREENC),T2,(o,t)=>{const s=t[3];o.position.set(t[0],t[1]+6.4*s,t[2]);o.scale.set(8*s,4.2*s,8*s);o.rotation.y=t[0]*.37},false);
+  /* ---- night lighting: lanterns by area (drawn by the game's lantern system) ---- */
+  G.forEach(g=>{const o=g.out,inw=[-o[0],-o[1]],l=g.ax==='x'?[0,1]:[1,0],la=g.pw/2+PIER+.4;[-1,1].forEach(s=>{L(g.x+inw[0]*6+l[0]*s*la,g.z+inw[1]*6+l[1]*s*la);L(g.x+o[0]*6.5+l[0]*s*la,g.z+o[1]*6.5+l[1]*s*la)})});
+  [[-36,-4],[-36,18],[22,18],[22,-3.5],[-8,19.5],[-7,-4.6],[-11.5,-3.4],[3.5,-3.4],[8.5,-23.5],[25.5,-23.5],[8.5,-10.5],[25.5,-10.5],[-20,-12],[-9.8,-22.4],[1.8,-22.4],[-14,-36.2],[6,-36.2],[-4,-33],[-26,-29],[8.8,-33],[-24,-47],[20,-47],[-33,-30]].forEach(p=>L(p[0],p[1]));
+  [[40,-27],[52,-26],[64,-27],[40,10.1],[52,9],[64,10.1],[44,-3],[56,-3],[71.5,-20],[71.5,4],[45,17.5],[60,17.5],[31.5,-30],[31.5,-12],[31.5,4],[60,-14],[60,-4.2]].forEach(p=>L(p[0],p[1]));
+  [[29.8,38.2],[43.5,38.2],[53,28],[53,44],[54.4,44],[54.4,32],[50,34],[40,34.2],[26,34.2],[12,38.5]].forEach(p=>L(p[0],p[1]));
+  [[44.2,-37.2],[50.6,-37.2],[40,-45.5],[55,-41],[37.5,-48.4],[52.5,-48.4]].forEach(p=>L(p[0],p[1]));
+  [[-46,38],[-46,50],[-60,44],[-61,34],[-61,50],[-40,40],[-40,51.6],[-45.8,31.8]].forEach(p=>L(p[0],p[1]));
+  [[-42,-6],[-57,3],[3,38],[3,22],[-48,-50],[-50,52],[6,52],[-62,-26],[-55,12],[-20,40],[-10,-1]].forEach(p=>L(p[0],p[1]));
+  [[-91,0],[-91,14],[-91,28],[-121,12]].forEach(p=>L(p[0],p[1]));[-57,-19].forEach(x=>L(x,-76,2.2));[-30,12,38].forEach(x=>L(x,85,2.2));L(-58,74,2.4);
+  CMP.forEach(c=>{L(c.out[0],c.out[1],2.2);if(c.kit)SM(c.kit[0],Y+4.9,c.kit[1])});
+  /* ---- smoke, banners, glow ---- */
+  [[28.4,47.6],[33.2,47.6]].forEach(k=>{SM(k[0],Y+4.1,k[1]);DAHL.glow.push([wx(k[0]),Y+.8,wz(k[1]-1.52),.7,.6,.12])});SM(65,Y+5.6,41.2);DAHL.glow.push([wx(63.3),Y+.55,wz(43.8),.9,.5,.9],[wx(64.5),Y+.9,wz(41.1),.9,.5,.12]);[36.4,44.8,57.4].forEach(x=>SM(x,Y+4.1,-31.2));SM(-79,Y+4.6,-25);
+  const BA=[[-12,-15.5,INDIGO],[4,-15.5,YELLOW]];BA.forEach(b=>DAHL.banners.push([wx(b[0]),Y+6.7,wz(b[1]),b[2],2.4]));
+  const BC=[RDc,INDIGO,YELLOW,GREENC,WHITEC];G.forEach((g,i)=>{bx(g.x,g.z,.14,.14,3.2,DOORC,false,Y+10.1);DAHL.banners.push([wx(g.x),Y+12.2,wz(g.z),BC[i%5],2.4])});bx(-4,-8,.14,.14,3,DOORC,false,Y+10.6);DAHL.banners.push([wx(-4),Y+12.6,wz(-8),RDc,2.8]);bx(59.2,-48.6,.14,.14,4.2,DOORC,false,Y);DAHL.banners.push([wx(59.2),Y+3.9,wz(-48.6),WHITEC,1.6]);
+  /* ---- stable horses ---- */
+  DAHL.stables.stalls.forEach((s,i)=>HR(s[0],s[1],i<5?Math.PI/2:-Math.PI/2));HR(-45,39.5,1.2);HR(-44.5,49,4.1);
+  /* ---- ambient people (placeholders) ---- */
+  G.forEach(g=>{if(g.id==='H')return;const o=g.out,inw=[-o[0],-o[1]],l=g.ax==='x'?[0,1]:[1,0],la=g.pw/2+PIER+1.2;NP('idle',g.x+inw[0]*4+l[0]*la,g.z+inw[1]*4+l[1]*la,g.x,g.z,{torso:RDc,hat:HAT})});
+  NP('idle',-6.5,-4.8,-4,-4,{torso:RDc,hat:HAT});NP('idle',-1.5,-4.8,-4,-4,{torso:RDc,hat:HAT});NP('idle',-6.3,-24.6,-4,-24,{torso:RDc,hat:HAT});NP('idle',-1.7,-24.6,-4,-24,{torso:RDc,hat:HAT});NP('walk',-28,-17,18,-17,{torso:WHc,hat:WHc});NP('idle',-4,-35,-4,-30,{torso:OCc,hat:HAT2});
+  DAHL.market.stalls.filter((s,i)=>i%5===2).slice(0,4).forEach((s,i)=>NP('idle',s.x-X0,s.z-Z0,s.x-X0,s.z-Z0+s.dir*3,{torso:[INc,OCc,RDc,WHc,0x3a8a4a][i%5],hat:i%2?HAT2:HAT}));
+  NP('walk',36,-27,68,-27,{torso:INc});NP('walk',36,10.1,68,10.1,{torso:0x3a8a4a,hat:WHc});
+  NP('hammer',63.3,43.7,64.4,42.7,{torso:SOc,hat:HAT});NP('idle',28.8,43.8,28,46,{torso:OCc,hat:HAT2});NP('idle',44,44.5,46,47.6,{torso:INc,hat:WHc});NP('idle',58.5,32,60,30,{torso:OCc,hat:HAT});
+  NP('idle',47.5,-45.6,47.5,-49,{torso:WHc,hat:WHc});NP('idle',45,-44,47.5,-45,{torso:RDc,hat:WHc});NP('idle',-46.5,41,-45,44,{torso:OCc,hat:HAT2});
+  [['nw1',0],['s2',1]].forEach(a=>{const c=CMP.find(q=>q.id===a[0]);if(c)NP('idle',c.in[0],c.in[1],c.out[0],c.out[1],{torso:[WHc,INc,OCc][a[1]],hat:HAT2})});
+  NP('idle',-96.5,-3.5,-110,-3.5,{torso:OCc,hat:HAT2});NP('idle',-109,10.8,-118,10.8,{torso:INc,hat:WHc});NP('idle',-20,-72,-20,-70,{torso:0x3a8a4a,hat:HAT2});NP('idle',-69,74,-72,76,{torso:OCc,hat:HAT2});
+  DAHL.outskirts={comp:OT.comp.map(c=>c[0]),fish:OT.fish.map(r=>{const zc=(r[2]+r[3])/2;return{out:[r[1]+2,zc],in:[(r[0]+r[1])/2,zc]}}),roads:RW.map(r=>r.pts.map(p=>[wx(p[0]),wz(p[1])])),stones:OT.stones.map(s=>[wx(s[0]),wz(s[1]),s[2]]),paddock:{rect:OT.paddock,gate:{out:[-53.5,74],in:[-58.5,74]}},caravan:OT.yardE,farms:OT.farms}}
+}
  /*AYE-D4:END*/
+ /*AYE-D5:END*/
  /* ---- thorn belt: scrub ring outside the wall (visual only; open at every gate approach and on the trunk road) ---- */
  {const R=[[-69.3,-66],[69.3,-66],[88,-47.3],[88,47.3],[69.3,66],[-69.3,66],[-88,47.3],[-88,-47.3]],it=[];let n=0;
   for(let i=0;i<R.length;i++){const a=R[i],b=R[(i+1)%R.length],L=Math.hypot(b[0]-a[0],b[1]-a[1]),k=Math.round(L/3.8);for(let j=0;j<k;j++){const f=(j+.5)/k,jx=(hash(n,31)-.5)*2.4,jz=(hash(n,32)-.5)*2.4;n++;const x=a[0]+(b[0]-a[0])*f+jx,z=a[1]+(b[1]-a[1])*f+jz;
@@ -855,6 +925,7 @@ const SG=loafG(3.2,14,1,.13,0,5).translate(0,.5,0),RG=ellG.clone().translate(0,.
 const CLAY=0xa8704a,PLK=0x8a5a34,IND=0x2f4a8a,OCH=0xc98a2e,WHT=0xece2c8,STN=0x7a766c,SOOT=0x3a2a22,TH2=0x6e5226,RD=0xb0452e,HAY=0xd8c060;
 const gl=(x,y,z,sx,sy,sz)=>GW.push([x,y,z,sx,sy,sz]);/* emissive night glow: lit doors, windows, fires, lanterns */
 const lan=(x,z,h=2.4,y=Y)=>{FLM.push([x,y+h,z,h]);LN.push([x,y+h+.4,z])};/* drawn as post + bowl + fire in the dynamic block */
+/*AYE-D5 hook: Dahomey lanterns, glow, smoke, banners and ambient people join the game's own lists*/DAHL.lights.forEach(l=>lan(l[0],l[1],l[2],gh(l[0],l[1])));DAHL.glow.forEach(g=>gl(g[0],g[1],g[2],g[3],g[4],g[5]));DAHL.smoke.forEach(q=>SMK.push([q[0],q[1],q[2]]));DAHL.banners.forEach(b=>BAN.push(b));DAHL.npcs.forEach(n=>NPCS.push(n));
 const mk=(f,x0,z0)=>{const sw=f==='E'||f==='W',ry=(hash(x0*1.7+3,z0*2.3+5)-.5)*.3,cs=Math.cos(ry),sn=Math.sin(ry),
  P=(u,v)=>{const l=f==='E'?[v,u]:f==='W'?[-v,u]:f==='S'?[u,v]:[u,-v];return[x0+l[0]*cs+l[1]*sn,z0-l[0]*sn+l[1]*cs]};/* each building sits at its own slight angle */
  return{P,B:(u,v,su,sv,h,y,c,k)=>{const p=P(u,v);bxO(p[0],p[1],sw?sv:su,sw?su:sv,h,y,c,k!==false,ry)},G:(u,v,su,sv,h,y)=>{const p=P(u,v);gl(p[0],y+h/2,p[1],sw?sv:su,h,sw?su:sv)},R:(u,v,su,sv,y,h)=>{const p=P(u,v);roofO(p[0],p[1],sw?sv:su,sw?su:sv,y,h,TH2,ry)}}};
@@ -1342,6 +1413,7 @@ void main(){vec2 p=(vU-.5)*2.;float r=length(p);
  OYA.push((dt,t)=>gs.forEach((g,i)=>{g.rotation.y=.4+Math.sin(t*2.6+i*1.7)*.45;g.rotation.z=Math.sin(t*3.1+i)*.06}))}
 {const hs=OYO_SLOTS.stables.stalls.map(s=>[s.x,s.z,0]).concat([[44,-21.5,1.2]]);hs.forEach(([x,z,r],i)=>{const b=beast(TY.horse);b.g.position.set(x,gh(x,z),z);b.g.rotation.y=r;b.g.scale.setScalar(.92+i%2*.08);b.t='horse';STATIC.push(b);scene.add(b.g);OYA.push((dt,t)=>{b.g.rotation.y=r+Math.sin(t*.5+i*2)*.12})});OYO_SLOTS.stables.horses=hs.map(h=>({x:h[0],z:h[1]}));
  [[38.5,-19.5,.4],[48,-18.5,2.2]].forEach(([x,z,r])=>{const b=beast(TY.horse);b.g.position.set(x,gh(x,z),z);b.g.rotation.y=r;b.t='horse';STATIC.push(b);scene.add(b.g)})}
+/*AYE-D5: Dahomey stable, yard and paddock horses (static, not part of the animal hash)*/DAHL.horses.forEach(([x,z,r],i)=>{const b=beast(TY.horse);b.g.position.set(x,gh(x,z),z);b.g.rotation.y=r;b.g.scale.setScalar(.92+i%3*.05);b.t='horse';STATIC.push(b);scene.add(b.g);OYA.push((dt,t)=>{b.g.rotation.y=r+Math.sin(t*.5+i*2.3)*.12})});
 NPCS.forEach(([k,x,z,tx,tz,c],i)=>{const a=makeAvatar(Object.assign({head:i%2?0x5a3520:0x6b3f26,arm:i%2?0x5a3520:0x6b3f26,leg:0xe8dcc0},c)),g=a.g;g.position.set(x,gh(x,z),z);g.rotation.y=Math.atan2(tx-x,tz-z);scene.add(g);let u=hash(i,40);
  OYA.push((dt,t)=>{if(k==='hammer'){a.arms[0].rotation.x=-1+Math.sin(t*5)*.7;a.arms[1].rotation.x=-.3}else if(k==='walk'){u=(u+dt*.03*(i%2?1:1.2))%2;const f=u<1?u:2-u,px=x+(tx-x)*f,pz=z+(tz-z)*f;g.position.set(px,gh(px,pz),pz);g.rotation.y=Math.atan2(tx-x,tz-z)+(u<1?0:Math.PI);const s=Math.sin(t*5+i)*.6;a.legs[0].rotation.x=s;a.legs[1].rotation.x=-s;a.arms[0].rotation.x=-s;a.arms[1].rotation.x=s}else{a.arms[0].rotation.x=Math.sin(t*1.3+i)*.12;a.arms[1].rotation.x=-Math.sin(t*1.3+i)*.12;g.rotation.z=0}})});
 
@@ -1881,7 +1953,7 @@ document.getElementById('bs').onclick=()=>{AU.mute=!AU.mute;if(AU.l)AU.l.setMast
 document.getElementById('bq').onclick=()=>setQL((QL+1)%3);setQL((/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||navigator.maxTouchPoints>1)?1:2);
 /*AYE-S0:BRIDGE-BEGIN Stage 0 networking bridge. Inert offline: nothing in the game calls it except the single AYE.onFrame hook in tick(). Revert: delete this block and the other AYE-S0 lines (see stage0.diff).*/
 window.AYE=(()=>{
-const WORLD_VER='aye-world-9',PROTO=1,DAY_LEN=420/* must match tick(): _tod+dt/420 */,TOD0=_tod;
+const WORLD_VER='aye-world-10',PROTO=1,DAY_LEN=420/* must match tick(): _tod+dt/420 */,TOD0=_tod;
 const KINDS={acacia:trees,rock:rk,ifeTree:ft,ifeBush:bsh,ifeFlower:fl,palm:pm,reed:rd,dahCrop:cr2,benTree:bt2,benBush:bsh2,yam:yam,baobab:bao,millet:mil,kushRock:kr,kushCrop:kc};
 const ANCH={oyo:SET,ife:IT,dahomey:DT,benin:BT,songhai:ST,kush:KT};
 const ANI=B.map(b=>[b.t,b.g.position.x,b.g.position.z,b.ld?B.indexOf(b.ld):-1]);/* spawn snapshot, taken before the first frame */
