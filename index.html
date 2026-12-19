@@ -198,6 +198,20 @@ const DAHG=(()=>{const gE=cl(roadZ(DT.x+DAHW.hx)-DT.z,-30,30);return[{id:'E',nam
 const DAHO=(()=>{const gz=DAHG[0].z;return{comp:[['n1',-40,-31,-87,-78,'W'],['n3',-28.5,-19.5,-87,-78,'S'],['n5',-14,-5,-88,-79,'S'],['n6',6,15,-88,-79,'S'],['n7',26,35,-86,-77,'S'],['so1',-30,-21,73,82,'S'],['so2',-18,-9,73,82,'S'],['so3',12,21,73,82,'S'],['sw1',-78,-69,88,97,'N']],farms:[[-30,-10,-75,-69],[8,32,-75,-69]],fish:[[-100,-93.5,-12,-5],[-100,-93.5,6,13],[-100,-93.5,16,23],[-100,-93.5,25.5,32]],paddock:[-82,-56,66,84],yardE:[84,104,gz-15,gz+15],roads:[[4.5,[[-48,-66],[-48,-84],[-40,-92],[-10,-95],[30,-95],[58,-97],[74,-108],[84,-126],[92,-146],[96,-166]]],[4.5,[[6,66],[7,84],[10,100],[28,112],[60,124],[100,136],[140,150]]]],paths:[[1.8,[[-66,-76],[-40,-76],[-10,-76],[20,-76],[44,-76]]],[1.8,[[-50,85],[-20,85],[10,85],[40,85]]],[1.8,[[-92,-9],[-91,10],[-91,28]]]],stones:[[99,-168,'Songhai'],[140,150,'Benin'],[93,gz-7,'Oyo']]}})();
 const dahOut=(x,z)=>{const lx=x-DT.x,lz=z-DT.z,R=(r,m)=>lx>r[0]-m&&lx<r[1]+m&&lz>r[2]-m&&lz<r[3]+m;if(DAHO.comp.some(c=>R([c[1],c[2],c[3],c[4]],3.5))||DAHO.farms.some(r=>R(r,2.5))||DAHO.fish.some(r=>R(r,4))||R(DAHO.paddock,3)||R(DAHO.yardE,3)||DAHO.stones.some(q=>Math.hypot(lx-q[0],lz-q[1])<4))return true;return DAHO.roads.concat(DAHO.paths).some(r=>{for(let i=0;i<r[1].length-1;i++){const p=r[1][i],q=r[1][i+1],dx=q[0]-p[0],dz=q[1]-p[1],t=cl(((lx-p[0])*dx+(lz-p[1])*dz)/(dx*dx+dz*dz||1),0,1);if(Math.hypot(lx-p[0]-dx*t,lz-p[1]-dz*t)<r[0]/2+3.5)return true}return false})};
 const dahClear=(x,z)=>inDah(x,z,6)||dahOut(x,z)||DAHG.some(g=>{const u=(x-DT.x-g.x)*g.out[0]+(z-DT.z-g.z)*g.out[1],v=Math.abs(g.ax==='x'?z-DT.z-g.z:x-DT.x-g.x);return u>-4&&u<36&&v<g.pw/2+6});/* walled footprint plus a cleared approach outside every gate */
+/*AYE-I2:PURE-BEGIN Ile-Ife (Phase 2) footprint maths: wall radius table, outer earthwork, stables and clearing tests. Pure functions of the terrain, no rnd(), shared by terrain colouring, vegetation clearing and the settlement build.*/
+const IFER=[[0,60],[22.5,64],[45,66],[67.5,76],[90,80],[112.5,71],[135,70],[157.5,70],[180,67],[202.5,72],[225,78],[247.5,80],[270,80],[292.5,70],[315,64],[337.5,57]];
+const ifeRw=th=>{th=((th%360)+360)%360;for(let k=0;k<16;k++){const a=IFER[k][0],b=k===15?360:IFER[k+1][0];if(th>=a&&th<b){let t=(th-a)/(b-a);t=t*t*(3-2*t);return IFER[k][1]*(1-t)+IFER[(k+1)%16][1]*t}}return 60};
+const inIfe=(x,z,m=0)=>{const dx=x-IT.x,dz=z-IT.z;return Math.hypot(dx,dz)<=ifeRw(Math.atan2(dz,dx)*57.29578)+m};
+const ifeNearRoad=(x,z,d)=>Math.abs(z-roadZ(x))<d||(GZ(z)<-30&&Math.abs(x-roadK(z))<d)||(GZ(z)>0&&Math.abs(x-roadB(z))<d);
+const IFEO=(()=>{const R=[];for(let k=0;k<96;k++){const th=k*3.75,c=Math.cos(th/57.29578),s=Math.sin(th/57.29578);let r=40;while(r<125&&Math.abs(gh(IT.x+c*r,IT.z+s*r)-.75)<=1.5)r++;let ro=Math.min(r-8,ifeRw(th)+30);if(th>=100&&th<=165)ro=Math.min(r-6,ifeRw(th)+46);if(th>=150&&th<=215)ro=Math.min(ro,ifeRw(th)+16);R.push(ro)}
+ return R.map((_,k)=>{const th=k*3.75,g=i=>R[(i+96)%96],v=(g(k-2)+g(k-1)*2+g(k)*3+g(k+1)*2+g(k+2))/9,ro=Math.max(v,ifeRw(th)+16);return[IT.x+Math.cos(th/57.29578)*ro,IT.z+Math.sin(th/57.29578)*ro,th]})})();
+const IFEOS=(()=>{const s=[];for(let k=0;k<95;k++){const a=IFEO[k],b=IFEO[k+1];if(a[2]<72||b[2]>300)continue;const m=[(a[0]+b[0])/2,(a[1]+b[1])/2];if(Math.hypot(m[0]-IT.x-30,m[1]-IT.z+98)<24||ifeNearRoad(a[0],a[1],9)||ifeNearRoad(b[0],b[1],9)||ifeNearRoad(m[0],m[1],9))continue;s.push([a[0],a[1],b[0],b[1]])}return s})();
+const IFEST={x0:-72,x1:-50,z0:60,z1:78},ifeStab=(x,z,m=0)=>{const u=x-IT.x,v=z-IT.z;return u>IFEST.x0-m&&u<IFEST.x1+m&&v>IFEST.z0-m&&v<IFEST.z1+m};
+const ifeEw=(x,z,d)=>IFEOS.some(s=>{const dx=s[2]-s[0],dz=s[3]-s[1],t=cl(((x-s[0])*dx+(z-s[1])*dz)/(dx*dx+dz*dz||1),0,1);return Math.hypot(x-s[0]-dx*t,z-s[1]-dz*t)<d});
+const ifeGr=(x,z,m)=>Math.hypot(x-IT.x-30,z-IT.z+98)<12.5+m;
+const ifeClear=(x,z)=>inIfe(x,z,8)||ifeStab(x,z,4)||ifeEw(x,z,5)||ifeGr(x,z,0);
+const ifeOutZ=(x,z)=>ifeStab(x,z,2)||ifeEw(x,z,2.5)||ifeGr(x,z,0);
+/*AYE-I2:PURE-END*/
 
 let g=new THREE.PlaneGeometry(W,W,N,N);g.rotateX(-Math.PI/2);
 {const p=g.attributes.position;for(let k=0;k<p.count;k++)p.setY(k,GH[k]);}
@@ -205,7 +219,7 @@ g.computeVertexNormals();/*smooth: indexed mesh, shared vertex normals*/
 {const p=g.attributes.position,col=new Float32Array(p.count*3),c=new THREE.Color();
  const BC=[[.78,.71,.38],[.25,.49,.23],[.56,.68,.29],[.12,.35,.16],[.85,.72,.47],[.77,.50,.29]],tc=new THREE.Color(),rc0=new THREE.Color(0xb58a52);for(let k=0;k<p.count;k++){
   const cx=p.getX(k),cz=p.getZ(k),cy=p.getY(k),vi=k%(N+1),vj=(k/(N+1))|0,ys=[cy,p.getY(vj>0?k-N-1:k),p.getY(vj<N?k+N+1:k),p.getY(vi>0?k-1:k),p.getY(vi<N?k+1:k)],sl=(Math.max(...ys)-Math.min(...ys))*.8,n=vn(cx*.3,cz*.3),I=IW(cx,cz),D=DW(cx,cz),B=BW(cx,cz),S=SW(cx,cz),K=KW(cx,cz);let nr=0;const rdd=Math.min(Math.abs(cz-roadZ(cx)),GZ(cz)>0&&GZ(cz)<125?Math.abs(cx-roadB(cz)):99,GZ(cz)<-36&&GZ(cz)>-115?Math.abs(cx-roadN(cz)):99,GZ(cz)<-30&&GZ(cz)>-112?Math.abs(cx-roadK(cz)):99);
-  if(rdd<1.8||inOval2(cx,cz,3)||d0(cx,cz)<36||Math.hypot(cx-IT.x,cz-IT.z)<18||inDah(cx,cz,2)||Math.hypot(cx-ST.x,cz-ST.z)<22||Math.hypot(cx-KT.x,cz-KT.z)<22){nr=1;c.setHex(0xb58a52).offsetHSL(0,0,(n-.5)*.06)}
+  if(rdd<1.8||inOval2(cx,cz,3)||d0(cx,cz)<36||Math.hypot(cx-IT.x,cz-IT.z)<18||inDah(cx,cz,2)||inIfe(cx,cz,2)||Math.hypot(cx-ST.x,cz-ST.z)<22||Math.hypot(cx-KT.x,cz-KT.z)<22){nr=1;c.setHex(0xb58a52).offsetHSL(0,0,(n-.5)*.06)}
   else if(cy<-1.5)c.setHex(0x7a6a45);else if(K>.4&&cy>-1&&Math.abs(cx-(128+Math.sin(cz*.035)*10))<13)c.setHSL(.22+n*.05,.5,.3+n*.08);else if(K>.35&&(sl>1.4||cy>5))c.setHex(0x9a5a3a).offsetHSL(0,0,(n-.5)*.1);else if(K>.35)c.setHex(0xdcb070).offsetHSL(0,0,(n-.5)*.06);else if(S>.4&&cy>-1&&Math.abs(cz-(-70+Math.sin(cx*.03)*8))<14)c.setHSL(.22+n*.05,.5,.32+n*.08);else if(S>.35&&cy<5)c.setHex(0xd8b878).offsetHSL(0,0,(n-.5)*.08);else if(cy<-.3&&D>.3)c.setHex(0xd9c48a);else if(Math.hypot(cx-BT.x,cz-BT.z)<24)c.setHex(0x9a5a3a);else if(B>.5&&cy>0&&cy<2&&vn(cx*.05+60,cz*.05)>.62)c.setHex(Math.floor(cz/5)&1?0x4f9a3a:0x3f8230);else if(D>.5&&cy>0&&cy<2&&vn(cx*.04+30,cz*.04)>.6)c.setHex(Math.floor(cx/5)&1?0xa8b84e:0x86a23c);
   else if(sl>1.4||cy>9)c.setHex(0x8b7d6b).offsetHSL(0,0,(n-.5)*.1);
   else c.setHSL(.13+n*.1+I*.14+B*.15+D*.03,.45+I*.1+B*.12+D*.1,.36+n*.12-I*.1-B*.12+D*.02);
@@ -522,20 +536,265 @@ const OYO_SLOTS={};</script>
 // ---------- IFE: forest, undergrowth, town ----------
 const lush=(x,z,y)=>IW(x,z)>.3&&y>-1.5&&y<8&&!onRoad(x,z)&&Math.abs(x-xs(z))>4*S&&Math.hypot(x-IT.x,z-IT.z)>20;
 const ft=scatter(520,(x,z,y)=>lush(x,z,y)&&IW(x,z)>.35&&Math.hypot(x-IT.x,z-IT.z)>26&&vn(x*.06+5,z*.06)>.38),fs=ft.map(()=>.8+rnd()*.7);
+/*AYE-I2*/for(let i=ft.length-1;i>=0;i--)if(ifeClear(ft[i][0],ft[i][2])){ft.splice(i,1);fs.splice(i,1)}/* clear the walled city and its earthwork; the rnd() draws above are unchanged */
 ft.forEach((t,i)=>TR.push([t[0],t[2],.55*fs[i]]));
 inst(tkG(.9),lam(0x5a3a22),ft,(o,t,i)=>{const s=fs[i];const v=tv(i,t);o.position.set(t[0],t[1],t[2]);o.rotation.set(v[1]*.6,0,v[2]*.6);o.scale.set(s,7*s*v[0],s)},true);
 inst(blobG(.5,1,3),lam(0x2f6b2f),ft,(o,t,i)=>{const s=fs[i];const v=tv(i,t),H=4.5*s*v[0];o.position.set(t[0]-v[2]*.6*H,t[1]+H,t[2]+v[1]*.6*H);o.rotation.y=i;o.scale.set(8*s*v[3],3*s,8*s*v[3])},true);
 inst(blobG(.5,1,4),lam(0x3b8238),ft,(o,t,i)=>{const s=fs[i];const v=tv(i,t),H=7*s*v[0];o.position.set(t[0]-v[2]*.6*H,t[1]+H,t[2]+v[1]*.6*H);o.rotation.y=i+1;o.scale.set(5*s*v[3],3*s,5*s*v[3])},true);
-const bsh=scatter(700,lush),bm=inst(blobG(.5,1,5),lam(0xffffff),bsh,(o,t,i,m)=>{const s=.8+rnd()*1.2;o.position.set(t[0],t[1],t[2]);o.rotation.y=rnd()*3;o.scale.set(s*1.3,s*.9,s*1.3);cc.setHSL(.25+rnd()*.1,.5,.2+rnd()*.12);m.setColorAt(i,cc)},true);bm.instanceColor.needsUpdate=true;
-const fl=scatter(600,lush),fm=inst(stalkG(.25),lam(0xffffff),fl,(o,t,i,m)=>{o.position.set(t[0],t[1],t[2]);cc.setHex([0xe85a8a,0xf2d03b,0xffffff,0xe0702a][i%4]);m.setColorAt(i,cc)},false);fm.instanceColor.needsUpdate=true;
-{const X=IT.x,Z=IT.z,M=0xa65f3a;
- box(X,Z-12,28,1.2,2.6,Y,M);box(X-14,Z,1.2,24,2.6,Y,M);box(X+14,Z,1.2,24,2.6,Y,M);box(X-8.5,Z+12,11,1.2,2.6,Y,M);box(X+8.5,Z+12,11,1.2,2.6,Y,M);
- box(X,Z-6,12,6,4,Y,0xb87040);box(X,Z-2.9,2.4,.2,3,Y,0x2a1a10,false);roof(X,Z-6,14.5,8.5,Y+4,3.6,0x7d6b2f);
- for(let x=-5;x<=5;x+=2.5)box(X+x,Z-2,.7,.7,3.8,Y,0x5a3a22);
- box(X,Z+3,1.7,1.7,3,Y,0x7d7870);box(X,Z+3,1.2,1.2,3,Y+3,0x8a857c);box(X,Z+3,.8,.8,3,Y+6,0x979188);
- box(X,Z+19,10,10,.1,Y,0x7a4a36,false);box(X,Z+19,6.5,6.5,.14,Y,0xb8845a,false);box(X,Z+19,3,3,.18,Y,0x7a4a36,false);
- for(let i=0;i<12;i++){const a=i/12*6.283+.3,r=24+rnd()*8,x=X+Math.cos(a)*r,z=Z+Math.sin(a)*r;
-  if(Math.abs(z-roadZ(x))>7&&Math.abs(x-xs(z))>9*S&&!(Math.abs(x-X)<9&&z>Z+13&&z<Z+27)){const y=gh(x,z)-.5;box(x,z,6.4,4.4,3,y,M);box(x,z+2.25,1,.2,1.7,y+.5,0x2a1a10,false);roof(x,z,8,6,y+3,2.6,0x7d6b2f)}}}
+const bsh0=scatter(700,lush),bsh=bsh0.filter(t=>!ifeClear(t[0],t[2])),bm=inst(blobG(.5,1,5),lam(0xffffff),bsh,(o,t,i,m)=>{const s=.8+rnd()*1.2;o.position.set(t[0],t[1],t[2]);o.rotation.y=rnd()*3;o.scale.set(s*1.3,s*.9,s*1.3);cc.setHSL(.25+rnd()*.1,.5,.2+rnd()*.12);m.setColorAt(i,cc)},true);bm.instanceColor.needsUpdate=true;for(let k=0;k<(bsh0.length-bsh.length)*4;k++)rnd();/*AYE-I2: replay the 4 draws per removed bush*/
+const fl0=scatter(600,lush),fl=fl0.filter(t=>!ifeClear(t[0],t[2])),fm=inst(stalkG(.25),lam(0xffffff),fl,(o,t,i,m)=>{o.position.set(t[0],t[1],t[2]);cc.setHex([0xe85a8a,0xf2d03b,0xffffff,0xe0702a][i%4]);m.setColorAt(i,cc)},false);fm.instanceColor.needsUpdate=true;
+/*AYE-I2:BEGIN Ile-Ife Phase 2: irregular earth wall with seven gates and watch posts, partial outer earthwork, palace precinct greybox, market, craft yards, compound plots, stables, grove markers, street network, potsherd-and-stone courts and a plank bridge over the stream. Invented layout inspired by Yoruba royal cities, not an archaeological reconstruction. Replaces the Phase 0 compound and hut ring. Placement is hash-based; the only rnd() calls are the replayed Phase 0 draws, so every later kingdom is unchanged.*/
+for(let i=0;i<12;i++)rnd();/* Phase 0 hut ring draws, replayed (no huts are built) */
+INS.forEach(e=>{if(!e.g)return;const A=e.m.instanceMatrix.array;let ch=0;for(let l=0;l<e.n;l++){const o=l*16;if(inIfe(A[o+12],A[o+14],2)||ifeOutZ(A[o+12],A[o+14])){for(const q of [0,1,2,4,5,6,8,9,10])A[o+q]=0;ch=1}}if(ch)e.m.instanceMatrix.needsUpdate=true});/* no grass inside the walls */
+const IFEL={gates:[],streets:[],courts:[],compounds:[],zones:{},plots:{market:[]},towers:[],earthwork:IFEOS,stables:null,bridge:null,spawn:[IT.x+4,IT.z+26],grove:null};
+{const X0=IT.x,Z0=IT.z,Yb=Y,WH=4.2,T=4.2;
+ const WALLC=0xa65f3a,BASEC=0x8c4a2c,COPEC=0x7d3a22,THAC=0x7d6b2f,TIMC=0x5a3a22,KERBC=0x8a857c,DRAINC=0x4a3320,GREYC=0xb89a78,DITCHC=0x5b3d24,PLKC=0x7a5a3a;
+ const ROAD1=0xc98f58,ROAD2=0xd2a56c,LANEC=0xbf9566,EARTHC=0xb98a5c,TERRA=0xa8552f,PALE=0xd7bf96,STONEC=0x7d7870,MKTC=0xbf9566;
+ const L=(u,v)=>[X0+u,Z0+v];
+ /* rotated block: visual rbox plus a staircase of axis-aligned colliders along its length */
+ function rblk(cx,cz,len,wid,h,y,c,ry,col,gr){const dx=Math.sin(ry),dz=Math.cos(ry);rbox(cx,cz,wid,len,h,y,c,ry);if(!col)return;
+  if(gr){if(Math.abs(Math.sin(2*ry))<.4){abox(cx,cz,Math.abs(dx)*len+Math.abs(dz)*wid,Math.abs(dz)*len+Math.abs(dx)*wid,y+h);return}/* near axis-aligned: exact bounding box */
+   const g=1.5,nl=Math.ceil(len/g),nw=Math.ceil(wid/g);for(let i=0;i<nl;i++)for(let j=0;j<nw;j++){const t=-len/2+(i+.5)*len/nl,q=-wid/2+(j+.5)*wid/nw;abox(cx+dx*t+dz*q,cz+dz*t-dx*q,g+.1,g+.1,y+h)}return}/* tilted tower: tile it so no corner overhangs the passage */
+  const s=Math.min(wid*.82,len);if(len<=s*1.05||len<wid){abox(cx,cz,Math.abs(dx)*len+Math.abs(dz)*wid,Math.abs(dz)*len+Math.abs(dx)*wid,y+h);return}
+  const n=Math.max(2,Math.ceil((len-s)/(s*.7))+1);for(let i=0;i<n;i++){const t=-len/2+s/2+i*(len-s)/(n-1);abox(cx+dx*t,cz+dz*t,s,s,y+h)}/* squares flush with both ends so nothing overhangs a gate passage */}
+ const blk=(cx,cz,w,d,h,y,c,col)=>box(cx,cz,w,d,h,y,c,col);
+ const gy=(x,z)=>gh(x,z);
+ /* Phase 3 building kit: walled room with door, windows, plinth, terracotta band, hip roof and optional columned veranda. Local frame: a along the front, b outward from the front face. */
+ const BRASSC=0xb5832a,INDIGO=0x3a74a8,DARKC=0x5b3d24;
+ function bld(cx,cz,w,d,h,face,o){o=o||{};const m=(a,b)=>face==='S'?[cx+a,cz+b]:face==='N'?[cx-a,cz-b]:face==='E'?[cx+b,cz-a]:[cx-b,cz+a],sw=face==='E'||face==='W';
+  const B=(a,b,wa,wb,hh,y,c,col)=>{const p=m(a,b);blk(p[0],p[1],sw?wb:wa,sw?wa:wb,hh,y,c,col)};
+  const t=o.t||.8,dw=o.door||2.6,dh=o.dh||2.7,wc=o.wc||WALLC,y0=o.y0===undefined?Yb-.3:o.y0,vd=o.vd||0,sd=(w-dw)/2;
+  B(0,0,w+.7,d+.7,.35,y0,BASEC,false);
+  B(0,-d/2+t/2,w,t,h,y0,wc,true);B(-(w/2-t/2),0,t,d-2*t,h,y0,wc,true);B(w/2-t/2,0,t,d-2*t,h,y0,wc,true);
+  B(-(dw/2+sd/2),d/2-t/2,sd,t,h,y0,wc,true);B(dw/2+sd/2,d/2-t/2,sd,t,h,y0,wc,true);B(0,d/2-t/2,dw+.6,t,h-dh,y0+dh,wc,false);
+  [-1,1].forEach(s=>B(s*(dw/2+.15),d/2+.1,.4,.5,dh+.3,y0,TIMC,false));B(0,d/2+.1,dw+.8,.55,.4,y0+dh,TIMC,false);
+  if(sd>=2.2)[-1,1].forEach(s=>B(s*(dw/2+sd/2),d/2+.03,1,.12,.9,y0+1.5,DARKC,false));
+  B(0,0,w+.2,d+.2,.4,y0+h-.4,TERRA,false);
+  const rp=m(0,vd/2),ov=o.ov||1.8;roof(rp[0],rp[1],(sw?d+vd:w)+ov,(sw?w:d+vd)+ov,y0+h,o.rh||2.4,o.rc||THAC);
+  if(vd){B(0,d/2+vd/2,w,vd,.12,y0+.28,EARTHC,false);let nc=o.cols||Math.round(w/3);if(nc%2)nc++;for(let i=0;i<nc;i++){const a=-w/2+.8+i*(w-1.6)/(nc-1),b=d/2+vd-.5;B(a,b,.9,.9,.4,y0,STONEC,false);B(a,b,.5,.5,h-.9,y0+.4,TIMC,true);B(a,b,.8,.8,.35,y0+h-.5,TERRA,false)}B(0,d/2+vd-.5,w,.5,.4,y0+h-.95,TIMC,false)}
+  return{door:m(0,d/2+vd+1.5),inside:m(0,0)}}
+ const IN=[],reg=(id,r)=>IN.push({id,x:r.inside[0],z:r.inside[1],doorX:r.door[0],doorZ:r.door[1]});
+ const granary=(x,z)=>{blk(x,z,3.4,3.4,.4,Yb-.3,STONEC,false);blk(x,z,2.8,2.8,3.2,Yb+.1,0xb87040,true);rbox(x,z,2.8,2.8,3.2,Yb+.1,0xb87040,.785);roof(x,z,4,4,Yb+3.3,1.9,THAC)};
+ /* ---------- gates: where the world roads meet the wall, plus an animal gate and two pedestrian posterns ---------- */
+ const bis=(f,a,b)=>{for(let i=0;i<30;i++){const m=(a+b)/2;if(f(m))a=m;else b=m}return(a+b)/2};
+ const gdef=[
+  {id:'W',name:'West Gate (Oyo road)',pw:8,major:1,at:()=>{const x=bis(x=>inIfe(x,roadZ(x),0),X0-30,X0-110);return[x,roadZ(x)]}},
+  {id:'E',name:'East Gate (stream bridge)',pw:8,major:1,at:()=>{const x=bis(x=>inIfe(x,roadZ(x),0),X0+30,X0+110);return[x,roadZ(x)]}},
+  {id:'N',name:'North Gate (Kush road)',pw:8,major:1,at:()=>{const z=bis(z=>inIfe(roadK(z),z,0),Z0-30,Z0-120);return[roadK(z),z]}},
+  {id:'S',name:'South Gate (Benin road)',pw:8,major:1,at:()=>{const z=bis(z=>inIfe(roadB(z),z,0),Z0+30,Z0+120);return[roadB(z),z]}},
+  {id:'A',name:'Animal Gate (stables)',pw:6,at:()=>{const t=128,r=ifeRw(t);return[X0+Math.cos(t/57.29578)*r,Z0+Math.sin(t/57.29578)*r]}},
+  {id:'G',name:'Grove Postern (pedestrian)',pw:3.6,at:()=>{const t=297,r=ifeRw(t);return[X0+Math.cos(t/57.29578)*r,Z0+Math.sin(t/57.29578)*r]}},
+  {id:'H',name:'Water Postern (pedestrian)',pw:3.6,at:()=>{const t=30,r=ifeRw(t);return[X0+Math.cos(t/57.29578)*r,Z0+Math.sin(t/57.29578)*r]}}];
+ gdef.forEach(g=>{const p=g.at();g.x=p[0];g.z=p[1]});
+ /* generic wall builder: splits each edge around its gates, returns segments and gate frames */
+ function wallPoly(V,gs){const n=V.length,per=V.map(()=>[]);
+  gs.forEach(g=>{let best=1e9,bi=0,bt=0;for(let i=0;i<n;i++){const a=V[i],b=V[(i+1)%n],dx=b[0]-a[0],dz=b[1]-a[1],L2=dx*dx+dz*dz||1,t=cl(((g.x-a[0])*dx+(g.z-a[1])*dz)/L2,0,1),d=Math.hypot(g.x-a[0]-dx*t,g.z-a[1]-dz*t);if(d<best){best=d;bi=i;bt=t}}per[bi].push({g,t:bt})});
+  const segs=[],fr=[];
+  for(let i=0;i<n;i++){const a=V[i],b=V[(i+1)%n],dx=b[0]-a[0],dz=b[1]-a[1],Ln=Math.hypot(dx,dz)||1,ex=dx/Ln,ez=dz/Ln;let cur=0;
+   per[i].sort((p,q)=>p.t-q.t).forEach(({g,t})=>{const c=cl(t*Ln,cur+g.pw/2+.1,Ln-g.pw/2-.1),Gx=a[0]+ex*c,Gz=a[1]+ez*c;let nx=ez,nz=-ex;if((Gx-X0)*nx+(Gz-Z0)*nz<0){nx=-nx;nz=-nz}
+    if(c-g.pw/2>cur+.05)segs.push([a[0]+ex*cur,a[1]+ez*cur,Gx-ex*g.pw/2,Gz-ez*g.pw/2]);
+    fr.push({g,x:Gx,z:Gz,ex,ez,nx,nz,pw:g.pw});cur=c+g.pw/2});
+   if(Ln-cur>.05)segs.push([a[0]+ex*cur,a[1]+ez*cur,b[0],b[1]])}
+  return{segs,fr}}
+ /* ---------- city wall ---------- */
+ let V=[];for(let k=0;k<96;k++){const th=k*3.75,r=ifeRw(th)+(hash(k,311)-.5)*3;V.push([X0+Math.cos(th/57.29578)*r,Z0+Math.sin(th/57.29578)*r])}
+ V=V.filter(p=>!gdef.some(g=>Math.hypot(p[0]-g.x,p[1]-g.z)<g.pw/2+4.2));
+ const W1=wallPoly(V,gdef);
+ W1.segs.forEach(([ax,az,bx,bz])=>{const dx=bx-ax,dz=bz-az,Ln=Math.hypot(dx,dz);if(Ln<.2)return;const mx=(ax+bx)/2,mz=(az+bz)/2,ry=Math.atan2(dx,dz),y=Yb-.3;
+  rblk(mx,mz,Ln+.5,T+2,1.1,y,BASEC,ry,false);rblk(mx,mz,Ln+.5,T,WH,y,WALLC,ry,true);rblk(mx,mz,Ln+.4,T-1.2,.5,y+WH,COPEC,ry,false)});
+ /* watch posts on the wall, every eighth plot of the wall */
+ W1.segs.forEach(([ax,az,bx,bz],i)=>{if(i%8!==3)return;const x=(ax+bx)/2,z=(az+bz)/2;blk(x,z,3.4,3.4,7.2,Yb-.3,WALLC,true);blk(x,z,4,4,.5,Yb+6.9,COPEC,false);roof(x,z,5.4,5.4,Yb+7.4,2.6,THAC);IFEL.towers.push({x,z})});
+ /* gate halls: tower pair, header beam, roofed passage (major gates), guard shelters just inside */
+ W1.fr.forEach(f=>{const g=f.g,ry=Math.atan2(f.ex,f.ez),big=!!g.major,tw=big?6:4,td=big?7:5,th=big?7.4:5.6,h=th;
+  [-1,1].forEach(s=>{const cx=f.x+f.ex*s*(f.pw/2+tw/2),cz=f.z+f.ez*s*(f.pw/2+tw/2);rblk(cx,cz,tw,td,h,Yb-.3,WALLC,ry,true,1);rblk(cx,cz,tw+.6,td+.6,.5,Yb+h-.3,COPEC,ry,false);roof(cx,cz,tw+1.8,td+1.8,Yb+h+.2,big?3:2.2,THAC);
+   if(big){const gx=f.x-f.nx*5.2+f.ex*s*(f.pw/2+3.4),gz=f.z-f.nz*5.2+f.ez*s*(f.pw/2+3.4);blk(gx,gz,3,3,2.8,Yb,0xb87040,true);roof(gx,gz,4.2,4.2,Yb+2.8,1.8,THAC)}});
+  rblk(f.x,f.z,f.pw+.6,.9,.9,Yb+(big?5.4:4.2),TIMC,ry,false);if(big)roof(f.x,f.z,f.pw+tw*2+1.4,td+1.4,Yb+6.6,2.4,THAC);
+  rblk(f.x,f.z,f.pw,td+1,.1,Yb-.02,ROAD1,ry,false);
+  IFEL.gates.push({id:g.id,name:g.name,x:f.x,z:f.z,nx:f.nx,nz:f.nz,passage:f.pw,major:!!g.major})});
+ /* ---------- outer earthwork: low bank with a painted ditch, open at every road ---------- */
+ IFEOS.forEach(([ax,az,bx,bz])=>{const dx=bx-ax,dz=bz-az,Ln=Math.hypot(dx,dz),mx=(ax+bx)/2,mz=(az+bz)/2,ry=Math.atan2(dx,dz),y=Math.min(gy(ax,az),gy(bx,bz),gy(mx,mz))-.4;let nx=dz/Ln,nz=-dx/Ln;if((mx-X0)*nx+(mz-Z0)*nz<0){nx=-nx;nz=-nz}
+  rblk(mx,mz,Ln+.6,3.6,2.6,y,BASEC,ry,true);rblk(mx+nx*3.6,mz+nz*3.6,Ln+.6,2.4,.12,gy(mx+nx*3.6,mz+nz*3.6)-.02,DITCHC,ry,false)});
+ /* ---------- streets ---------- */
+ const strip=(pts,w,c,dy,o)=>{o=o||{};for(let i=0;i<pts.length-1;i++){const a=pts[i],b=pts[i+1],dx=b[0]-a[0],dz=b[1]-a[1],Ln=Math.hypot(dx,dz);if(Ln<.05)continue;const mx=(a[0]+b[0])/2,mz=(a[1]+b[1])/2,ry=Math.atan2(dx,dz),y=gy(mx,mz)-.03+dy,nx=dz/Ln,nz=-dx/Ln;
+   rblk(mx,mz,Ln+w*.4,w,.1,y,c,ry,false);
+   if(o.kerb)[-1,1].forEach(s=>{rblk(mx+nx*s*(w/2+.18),mz+nz*s*(w/2+.18),Ln,.36,.24,y,KERBC,ry,false);rblk(mx+nx*s*(w/2+.75),mz+nz*s*(w/2+.75),Ln,.34,.07,y,DRAINC,ry,false)});
+   if(o.gutter)rblk(mx,mz,Ln,.3,.06,y+.1,DRAINC,ry,false)}};
+ const roadPts=(us,f)=>us.map(u=>{const p=f(u);return[p[0],p[1]]});
+ const SQ={u:5,v:8,a:19,b:12};
+ const wpts=roadPts([-66,-52,-38,-24,-14],u=>[X0+u,roadZ(X0+u)]);
+ const epts=roadPts([24,36,48,60],u=>[X0+u,roadZ(X0+u)]);
+ const npts=[[X0-8.4,Z0-80],[X0-8.4,Z0-72],[X0-8.4,Z0-64]];
+ const spts=[61,50,40,30,22].map(z=>[roadB(z),z]).concat([[X0+8,Z0+20]]);
+ const sFix=spts.map(p=>p);
+ const streets=[
+  {id:'W Road',w:8,pts:wpts,c:ROAD1,dy:0,o:{kerb:1}},{id:'E Road',w:8,pts:epts,c:ROAD1,dy:0,o:{kerb:1}},{id:'N Road',w:8,pts:npts,c:ROAD1,dy:0,o:{kerb:1}},{id:'S Road',w:8,pts:sFix,c:ROAD1,dy:0,o:{kerb:1}},
+  {id:'Royal ring W',w:5.5,pts:[L(-8,-64),L(-24,-64),L(-38,-56),L(-40,-36),L(-36,-14),L(-26,-4),L(-14,2)],c:ROAD2,dy:.012,o:{gutter:1}},
+  {id:'Royal ring E',w:5.5,pts:[L(-8,-64),L(10,-64),L(23,-56),L(24,-36),L(23,-16),L(19,-5),L(16,1)],c:ROAD2,dy:.012,o:{gutter:1}}];
+ /* wall lane (inside the rampart) and radial connectors */
+ const wl=[];for(let k=0;k<=48;k++){const th=k*7.5,r=ifeRw(th)-6.2;if(th>150&&th<262){if(wl.length>1)wl.push(null);continue}wl.push([X0+Math.cos(th/57.29578)*r,Z0+Math.sin(th/57.29578)*r])}
+ {let cur=[];const parts=[];wl.forEach(p=>{if(p)cur.push(p);else{if(cur.length>1)parts.push(cur);cur=[]}});if(cur.length>1)parts.push(cur);parts.forEach((pp,i)=>streets.push({id:'Wall lane '+(i+1),w:3,pts:pp,c:LANEC,dy:.006,o:{gutter:1}}))}
+ streets.push({id:'NW connector',w:4.5,pts:[L(-40,-40),L(-50,-40),L(-58,-38)],c:LANEC,dy:.02,o:{gutter:1}});
+ streets.push({id:'East lane',w:4.5,pts:[L(46,8),L(49,-8),L(46,-22)],c:LANEC,dy:.02,o:{gutter:1}});
+ streets.push({id:'Water lane',w:3.6,pts:[L(30,28),L(46,26),L(56,30)],c:LANEC,dy:.024,o:{gutter:1}});
+ streets.push({id:'Animal track',w:5,pts:[L(-41,56),L(-46,60),L(-52,60)],c:LANEC,dy:.024,o:{gutter:1}});
+ streets.push({id:'Grove path',w:3.4,pts:[L(29,-62),L(30,-74),L(30,-84)],c:LANEC,dy:.024,o:{gutter:0}});
+ streets.forEach(s=>{strip(s.pts,s.w,s.c,s.dy,s.o);IFEL.streets.push({id:s.id,w:s.w,pts:s.pts})});
+ const sdist=(x,z)=>{let m=99;for(const s of streets)for(let i=0;i<s.pts.length-1;i++){const a=s.pts[i],b=s.pts[i+1],dx=b[0]-a[0],dz=b[1]-a[1],t=cl(((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1),0,1),d=Math.hypot(x-a[0]-dx*t,z-a[1]-dz*t)-s.w/2;if(d<m)m=d}return m};
+ /* ---------- potsherd-and-stone pavements ---------- */
+ const tile=(x,z,c,ry,y)=>rblk(x,z,1.9,1.15,.1,y,c,ry,false);
+ function court(cx,cz,a,b,seed,y0){const g=2.2,I=Math.ceil(a/g),J=Math.ceil(b/g);for(let i=-I;i<=I;i++)for(let j=-J;j<=J;j++){const u=i*g,v=j*g,q=(u/a)**2+(v/b)**2;if(q>.92)continue;const ring=Math.floor(Math.sqrt(q)*4),h=hash(i*7+seed,j*13+seed);let c=ring%3===2?STONEC:((i+j)&1?TERRA:PALE);if(h>.9)c=EARTHC;tile(cx+u,cz+v,c,((i+j)&1?.785:-.785),(y0===undefined?gy(cx+u,cz+v):y0)+.045)}}
+ function courtR(cx,cz,w,d,seed){const g=2.2;for(let u=-w/2+1.1;u<=w/2-1;u+=g)for(let v=-d/2+1.1;v<=d/2-1;v+=g){const i=Math.round(u/g),j=Math.round(v/g),h=hash(i*5+seed,j*11+seed);let c=((i+j)&1)?TERRA:PALE;if((i+j)%4===0)c=STONEC;if(h>.92)c=EARTHC;tile(cx+u,cz+v,c,((i+j)&1?.785:-.785),gy(cx+u,cz+v)+.045)}}
+ const sq=L(SQ.u,SQ.v);court(sq[0],sq[1],SQ.a,SQ.b,3);IFEL.courts.push({id:'Central square',x:sq[0],z:sq[1],a:SQ.a,b:SQ.b});
+ /* stone landmark in the square, north of the trade road (stepped monolith; a design reference, not a historical object) */
+ {const p=L(5,-1);blk(p[0],p[1],1.9,1.9,3,Yb,0x7d7870,true);blk(p[0],p[1],1.3,1.3,3,Yb+3,0x8a857c,false);blk(p[0],p[1],.8,.8,2.6,Yb+6,0x979188,false)}
+ /* ---------- palace precinct greybox ---------- */
+ const PAL=[[-30,-50],[-12,-58],[10,-54],[18,-40],[17,-24],[11,-12],[-6,-13],[-24,-12],[-31,-26],[-33,-40]].map(p=>L(p[0],p[1]));
+ {const pg=[L(2.5,-12.5),L(-21,-54),L(17.5,-32),L(-32,-33)].map((p,i)=>({id:'P'+i,x:p[0],z:p[1],pw:5}));const W=wallPoly(PAL,pg);
+  W.segs.forEach(([ax,az,bx,bz])=>{const dx=bx-ax,dz=bz-az,Ln=Math.hypot(dx,dz);if(Ln<.2)return;const mx=(ax+bx)/2,mz=(az+bz)/2,ry=Math.atan2(dx,dz);rblk(mx,mz,Ln+.3,1.5,3.4,Yb-.3,WALLC,ry,true);rblk(mx,mz,Ln+.2,2.1,.4,Yb+3.1,COPEC,ry,false)});
+  W.fr.forEach(f=>{const ry=Math.atan2(f.ex,f.ez);[-1,1].forEach(s=>{const cx=f.x+f.ex*s*(f.pw/2+.9),cz=f.z+f.ez*s*(f.pw/2+.9);blk(cx,cz,1.8,1.8,4.6,Yb-.3,BASEC,true);roof(cx,cz,2.8,2.8,Yb+4.3,1.5,THAC)});rblk(f.x,f.z,f.pw+1.6,.7,.7,Yb+3.4,TIMC,ry,false)});
+  /* great hall facing the forecourt, deep columned veranda */
+  {const hp=L(-4,-35);reg('Great hall',bld(hp[0],hp[1],21,11,5.4,'S',{door:5,vd:3.6,cols:10,rh:3.4,t:1,dh:3.4}));
+   const d=L(-4,-38.6);blk(d[0],d[1],9,2.4,.55,Yb,PALE,false);blk(d[0],d[1],1.6,1.6,1.5,Yb+.55,BRASSC,true);
+   [-10.5,-8.2,.2,2.5].forEach(u=>{const p=L(u,-33.5);blk(p[0],p[1],.6,.6,4.6,Yb,TIMC,true);blk(p[0],p[1],.9,.9,.3,Yb+4.4,TERRA,false)})}
+  /* west administrative range: three chambers facing the forecourt */
+  [-38,-31,-24].forEach((v,i)=>{const p=L(-25.8,v);reg('West chamber '+(i+1),bld(p[0],p[1],6,4.8,3.8,'E',{door:2.4,vd:2.4,cols:2,rh:2,t:.7}))});
+  /* east range: chambers facing west */
+  [-43.2,-37.8].forEach((v,i)=>{const p=L(11.4,v);reg('East chamber '+(i+1),bld(p[0],p[1],5,4.6,3.6,'W',{door:2.2,rh:2,t:.7}))});
+  /* inner royal court: walled, three residences on the north side, well in the yard */
+  {const wl=(u0,v0,u1,v1,gap)=>{const a=L(u0,v0),b=L(u1,v1),h2=v0===v1;const run=(p,q)=>{if(q-p<.3)return;const m=(p+q)/2;if(h2)blk(m,a[1],q-p,.9,3.2,Yb-.3,WALLC,true);else blk(a[0],m,.9,q-p,3.2,Yb-.3,WALLC,true)};const a0=h2?a[0]:a[1],a1=h2?b[0]:b[1];if(gap===undefined)run(a0,a1);else{run(a0,gap-1.4);run(gap+1.4,a1)}};
+   wl(-17,-53,4.5,-53);wl(-17,-53,-17,-43.5);wl(4.5,-53,4.5,-43.5);wl(-17,-43.5,4.5,-43.5,L(-6,0)[0]);
+   [-12.5,-6,.5].forEach((u,i)=>{const p=L(u,-50.6);reg('Residence '+(i+1),bld(p[0],p[1],6.2,4.2,3.6,'S',{door:2.2,vd:1.6,cols:2,rh:2,t:.7}))});
+   const wp=L(-15.4,-44.9);blk(wp[0],wp[1],1.8,1.8,.9,Yb,STONEC,true);blk(wp[0],wp[1],1,1,.1,Yb+.9,0x3a74a8,false)}
+  /* shrine court: low stone enclosure open to the south, altar and two sacred-tree trunks */
+  {const st=(u0,v0,u1,v1,gap)=>{const a=L(u0,v0),b=L(u1,v1),h2=v0===v1,a0=h2?a[0]:a[1],a1=h2?b[0]:b[1];const run=(p,q)=>{if(q-p<.3)return;const m=(p+q)/2;if(h2)blk(m,a[1],q-p,.7,1.7,Yb-.3,STONEC,true);else blk(a[0],m,.7,q-p,1.7,Yb-.3,STONEC,true)};if(gap===undefined)run(a0,a1);else{run(a0,gap-1.1);run(gap+1.1,a1)}};
+   st(-29,-49,-21,-49);st(-29,-49,-29,-43);st(-21,-49,-21,-43);st(-29,-43,-21,-43,L(-25,0)[0]);
+   const al=L(-25,-46);blk(al[0],al[1],1.8,1.2,.9,Yb,0x8a857c,true);
+   [[-27.4,-45],[-22.6,-47.6]].forEach(([u,v])=>{const p=L(u,v);blk(p[0],p[1],.8,.8,5,Yb,TIMC,true);blk(p[0],p[1],3.4,3.4,1.2,Yb+5,0x2f6b3a,false)});IFEL.zones.shrineCourt={x:al[0],z:al[1]}}
+  /* granaries */
+  [[9,-17.2],[11.9,-20.4],[8.6,-21.8]].forEach(([u,v])=>{const p=L(u,v);granary(p[0],p[1])});
+  /* wall treatment: stripe and pilasters on the perimeter wall; columned vestibule at the front gate */
+  {const c=L(-8,-33);W.segs.forEach(([ax,az,bx,bz])=>{const dx=bx-ax,dz=bz-az,Ln=Math.hypot(dx,dz);if(Ln<4)return;const mx=(ax+bx)/2,mz=(az+bz)/2,ry=Math.atan2(dx,dz);rblk(mx,mz,Ln,1.7,.3,Yb+2.1,TERRA,ry,false);if(Ln<7)return;const k=Math.hypot(c[0]-mx,c[1]-mz)||1,px=mx+(c[0]-mx)/k*1.1,pz=mz+(c[1]-mz)/k*1.1;blk(px,pz,1.1,1.1,3.7,Yb-.3,BASEC,false)});
+   const fg=L(2.5,-12.5);[-3.6,3.6].forEach(s=>[-13.6,-17].forEach(v=>{const p=L(2.5+s,v);blk(p[0],p[1],.7,.7,4.3,Yb-.3,TIMC,true);blk(p[0],p[1],1,1,.35,Yb+3.7,TERRA,false)}));
+   const vp=L(2.5,-15.3);roof(vp[0],vp[1],10,6.4,Yb+4.2,1.9,THAC)}
+  courtR(...L(-6,-20),30,11,5);IFEL.interiors=IN;
+  IFEL.zones.palace={poly:PAL,gates:pg.map(g=>[g.x,g.z])}}
+ /* ---------- royal market: paved ground, permanent halls, stall plots for later ---------- */
+ {const m1=L(2,37),m2=L(41.5,21);rblk(m1[0],m1[1],56,22,.1,gy(m1[0],m1[1])-.01,MKTC,0,false);rblk(m2[0],m2[1],21,12,.1,gy(m2[0],m2[1])-.01,MKTC,0,false);
+  const rc=v=>roadB(Z0+v)-X0,cats={food:[0x2f6b3a,0xb83a2a,0xb5832a,0xb5832a],cloth:[INDIGO,0xd7bf96,0xb83a2a,0x2f6b3a],pottery:[TERRA,0xbf9566,COPEC],household:[0xbf9566,0xb89a78,TIMC],beads:[0x3a74a8,0xd7bf96,0xb83a2a],metal:[BRASSC,KERBC],carving:[TIMC,PLKC,0x5b3d24]};let sn=0;
+  const stall=(u,v,cat)=>{const p=L(u,v),x=p[0],z=p[1],w=4.4,d=3.4,cc=cats[cat];[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>blk(x+a*(w/2-.25),z+b*(d/2-.25),.35,.35,2.7,Yb-.3,TIMC,false));
+   roof(x,z,w+1.2,d+1.2,Yb+2.4,1.3,THAC);blk(x,z+d/2-.45,w-.5,.8,.95,Yb-.1,PLKC,true);blk(x,z-d/2+.3,w-.6,.5,1.4,Yb-.1,TIMC,false);
+   for(let i=0;i<3;i++){const hh=.3+hash(sn*3+i,17)*.4;blk(x+(i-1)*1.35,z+d/2-.45,.85,.55,hh,Yb+.85,cc[(sn+i)%cc.length],false)}
+   IFEL.plots.market.push({id:'M'+(++sn),cat,x,z,w,d,face:'S',owner:null,counterZ:z+d/2-.45})};
+  [[29,'food','cloth'],[35.5,'cloth','metal'],[42,'pottery','carving']].forEach(([v,wc,ec],r)=>{const road=rc(v);
+   [-24,-19,-14,-9].forEach((u,i)=>stall(u,v,r===2?(i%2?'household':'pottery'):wc));
+   [16,21,26].forEach(u=>{if(u>road+7)stall(u,v,r===0?'beads':ec)})});
+  [34,39,44,49].forEach(u=>stall(u,17.6,'cloth'));
+  [[-20,49.2],[-9,49.2],[26,48.6]].forEach(([u,v],i)=>{const p=L(u,v);reg('Market storehouse '+(i+1),bld(p[0],p[1],9,4.4,3.6,'N',{door:2.6,rh:1.3,rc:TERRA,t:.7}))});
+  {const p=L(41.5,23.8);[[-5,-1.7],[0,-1.7],[5,-1.7],[-5,1.7],[0,1.7],[5,1.7]].forEach(([a,b])=>{blk(p[0]+a,p[1]+b,.5,.5,3.5,Yb-.3,TIMC,true)});roof(p[0],p[1],13.2,6.4,Yb+3.2,1.7,THAC);blk(p[0],p[1]+.2,9,.7,.5,Yb,PLKC,false);IFEL.zones.pavilion={x:p[0],z:p[1]}}
+  {const p=L(-2,35.5);[[-1.1,0],[1.1,0],[0,-1.1],[0,1.1]].forEach(([a,b])=>blk(p[0]+a,p[1]+b,1,1,.9,Yb-.2,STONEC,false));blk(p[0],p[1],2.4,2.4,.9,Yb-.2,STONEC,true);blk(p[0],p[1],1.2,1.2,.1,Yb+.7,0x3a74a8,false);IFEL.zones.marketWell={x:p[0],z:p[1]}}
+  IFEL.zones.market={south:[-26,30,26,48],east:[31,52,15,27],plaza:[-8,3,24,48]}}
+ /* ---------- Phase 4 kit: sheds, kilns, vats, racks, stacks, sacred trees ---------- */
+ const terrace=(cx,cz,w,d,c)=>{let lo=99,hi=-99;for(let i=0;i<=4;i++)for(let j=0;j<=4;j++){const g=gy(cx-w/2+w*i/4,cz-d/2+d*j/4);lo=Math.min(lo,g);hi=Math.max(hi,g)}const H=Math.max(hi,Yb)+.1;PL.push([cx-w/2,cx+w/2,cz-d/2,cz+d/2,H]);blk(cx,cz,w,d,H-lo+.6,lo-.6,c,false);return H};/* levelled platform for sites on gentle slopes: walkable top via PL */
+ const GREEN=0x2f6b3a,INDIG=0x3a74a8,REDC=0xb83a2a,OCHRE=0xb5832a,POI=[];IFEL.poi=POI;const poi=(id,u,v)=>{const p=L(u,v);POI.push({id,x:p[0],z:p[1]})};
+ const shed=(x,z,w,d,h,rc)=>{[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>blk(x+a*(w/2-.3),z+b*(d/2-.3),.5,.5,h,Yb-.3,TIMC,true));roof(x,z,w+1.2,d+1.2,Yb+h-.3,1.4,rc||THAC)};
+ const kiln=(x,z)=>{blk(x,z,2.6,2.6,3.2,Yb-.3,TERRA,true);blk(x,z,2,2,1,Yb+2.9,BASEC,false);blk(x,z,1,1,1.6,Yb+3.7,COPEC,false)};
+ const vat=(x,z,c)=>{blk(x,z,2.3,2.3,.8,Yb-.3,STONEC,true);blk(x,z,1.7,1.7,.12,Yb+.45,c,false)};
+ const rack=(x,z,len,horiz,n,cols)=>{const e=horiz?[len/2,0]:[0,len/2];[-1,1].forEach(s=>blk(x+e[0]*s,z+e[1]*s,.4,.4,2.4,Yb-.3,TIMC,true));blk(x,z,horiz?len:.2,horiz?.2:len,.2,Yb+2.1,TIMC,false);
+  for(let i=0;i<n;i++){const t=-len/2+(i+.5)*len/n,c=cols[i%cols.length];blk(x+(horiz?t:0),z+(horiz?0:t),horiz?len/n*.7:.1,horiz?.1:len/n*.7,1.4,Yb+.7,c,false)}};
+ const stack=(x,z,n,c)=>{for(let i=0;i<n;i++)blk(x+(i%3)*.95,z+Math.floor(i/3)*.95,.8,.8,.7+hash(i,x*3)*.5,Yb-.3,c,true)};
+ const tree=(x,z,h,r)=>{const y=gy(x,z)-.3;blk(x,z,1.1,1.1,h,y,TIMC,true);blk(x,z,r*2,r*2,1.2,y+h-.4,GREEN,false);blk(x,z,r*1.4,r*1.4,1.1,y+h+.6,GREEN,false);blk(x,z,r*.8,r*.8,1,y+h+1.5,GREEN,false)};
+ const stone=(x,z,w,d,h,c)=>blk(x,z,w,d,h,gy(x,z)-.3,c||STONEC,true);
+ const fenceRun=(ax,az,bx,bz,gs,wc,hh,t)=>{const h2=az===bz,a0=h2?ax:az,a1=h2?bx:bz,cuts=(gs||[]).map(g=>[g-1.8,g+1.8]).sort((p,q)=>p[0]-q[0]);let cur=a0;const run=(p,q)=>{if(q-p<.3)return;const m=(p+q)/2;if(h2)blk(m,az,q-p,t,hh,Yb-.3,wc,true);else blk(ax,m,t,q-p,hh,Yb-.3,wc,true)};cuts.forEach(c=>{run(cur,c[0]);cur=c[1]});run(cur,a1)};
+ /* ---------- craft districts: fenced yards with working buildings ---------- */
+ const yard=(id,u0,u1,v0,v1,gates,tex,wc)=>{const x0=X0+u0,x1=X0+u1,z0=Z0+v0,z1=Z0+v1,cx=(x0+x1)/2,cz=(z0+z1)/2;rblk(cx,cz,u1-u0,v1-v0,.1,Yb-.01,tex,0,false);
+  fenceRun(x0,z0,x1,z0,gates.N,wc,2.1,.7);fenceRun(x0,z1,x1,z1,gates.S,wc,2.1,.7);fenceRun(x0,z0,x0,z1,gates.W,wc,2.1,.7);fenceRun(x1,z0,x1,z1,gates.E,wc,2.1,.7);
+  [[x0,z0],[x1,z0],[x0,z1],[x1,z1]].forEach(([a,b])=>{blk(a,b,1.1,1.1,2.8,Yb-.3,BASEC,true);blk(a,b,1.4,1.4,.25,Yb+2.5,BRASSC,false)});
+  IFEL.zones[id]={x0,x1,z0,z1}};
+ const B=(id,u,v,w,d,h,face,o)=>{const p=L(u,v);reg(id,bld(p[0],p[1],w,d,h,face,o))};
+ /* brass and copper-alloy quarter */
+ yard('brass',28,42,-32,-6,{S:[X0+35],W:[Z0-19]},0xbf9566,WALLC);
+ B('Foundry hall',38.3,-24,7,4.4,3.8,'W',{door:2.4,vd:1.6,rh:2.2,t:.8,cols:2});B('Metal store',38.8,-13,4.2,4,3.4,'W',{door:2,rh:1.8,t:.7});
+ kiln(...L(31,-28));kiln(...L(34.2,-29.6));
+ {const p=L(31.4,-23.2);blk(p[0],p[1],3.6,2.4,.1,Yb-.02,DITCHC,false);[[-2,0],[2,0],[0,-1.4],[0,1.4]].forEach(([a,b])=>blk(p[0]+a,p[1]+b,.7,.7,.5,Yb-.3,STONEC,true))}/* casting pit */
+ shed(...L(31,-12.5),4.4,3.4,2.8);{const p=L(31,-12.5);stone(p[0]-.8,p[1],.9,.9,.8);blk(p[0]+1,p[1],1.8,.7,.9,Yb-.3,PLKC,true)}
+ stack(...L(29.8,-16.2),3,BRASSC);stack(...L(40,-18.4),2,BRASSC);
+ poi('brass yard centre',35,-17);poi('brass yard south gate',35,-8);poi('brass yard west gate',29.6,-19);
+ /* textile and dye quarter */
+ yard('textile',33,49,31,45,{N:[X0+41]},0xd7bf96,PALE);
+ shed(...L(44,40.4),9,3.6,2.8);[[40.8,0],[44,0],[47,0]].forEach(([u])=>{const p=L(u,40.4);blk(p[0],p[1],.6,2.2,1.9,Yb-.3,TIMC,true);blk(p[0],p[1]+.1,.1,.1,.1,Yb+1.2,OCHRE,false)});
+ [[35.2,34,INDIG],[35.2,37.2,REDC],[38,34,OCHRE],[38,37.2,PALE]].forEach(([u,v,c])=>vat(...L(u,v),c));
+ rack(...L(45.6,34),4.8,true,6,[INDIG,REDC,OCHRE,PALE]);B('Dye store',35.6,42.4,4.2,3,3.2,'N',{door:1.9,rh:1.6,t:.7});
+ poi('textile yard centre',41,36);poi('textile north gate',41,33);poi('weaving shed front',44,37.6);
+ /* pottery, terracotta and glass-bead quarter */
+ yard('pottery',20,32,51.8,66,{W:[Z0+58]},0xbf9566,TERRA);
+ kiln(...L(29,53.6));kiln(...L(29,56.4));B('Bead workshop',28.2,63.2,4.6,3.6,3.4,'W',{door:2,vd:1.2,rh:1.8,t:.7});
+ {const p=L(23.2,63.2);blk(p[0],p[1],3.4,2.6,.1,Yb-.02,DITCHC,false);[[-1.9,0],[1.9,0],[0,-1.5],[0,1.5]].forEach(([a,b])=>blk(p[0]+a,p[1]+b,.6,.6,.4,Yb-.3,STONEC,true))}/* clay pit */
+ stack(...L(22.4,53.6),6,TERRA);stack(...L(25.2,53.6),3,BASEC);shed(...L(24.4,60.6),3.4,2.6,2.6);
+ poi('pottery yard centre',25,58);poi('pottery west gate',21.4,58);
+ /* wood and stone carving yards */
+ yard('carving',-22,2,52,66,{E:[Z0+59]},0xb89a78,STONEC);
+ shed(...L(-13.5,54.6),9,3.2,2.8);[[-16,54.6],[-12,54.6]].forEach(([u,v])=>{const p=L(u,v);blk(p[0],p[1],2.2,.8,.9,Yb-.3,PLKC,true)});
+ B('Carvers workshop',-9.5,63.4,8,3.4,3.4,'N',{door:2.2,rh:1.8,t:.7});
+ stack(...L(-20.8,57.2),5,TIMC);stone(...L(-5.2,55.2),2.2,2,1.6);stone(...L(-2.2,56.6),1.6,1.6,1.1,0x8a857c);{const p=L(-3.4,60.6);stone(p[0],p[1],1.4,1.4,1.5);blk(p[0],p[1],1,1,.8,Yb+1.2,BRASSC,false)}
+ poi('carving yard centre',-8,59);poi('carving east gate',0,59);
+ /* ---------- compound plots: seeded packing beside the streets, built as walled compounds ---------- */
+ const rects=[];const zr=(u0,u1,v0,v1)=>rects.push([X0+u0,X0+u1,Z0+v0,Z0+v1]);
+ zr(-35,20,-60,-10);zr(-20,30,-6,22);zr(-28,54,22,50);zr(26,44,-34,-4);zr(30,51,28,47);zr(18,34,48,68);zr(-24,4,50,68);zr(-30,-14,-52,-44);
+ const ovl=(a,b,g)=>a[0]<b[1]+g&&a[1]>b[0]-g&&a[2]<b[3]+g&&a[3]>b[2]-g;
+ const STY={W1:{wc:WALLC,rc:THAC,vd:1.4,band:TERRA,hh:2.6,name:'Terracotta ward'},W2:{wc:PALE,rc:THAC,vd:0,band:STONEC,hh:2.9,name:'Plaster ward'},W3:{wc:BASEC,rc:COPEC,vd:1.4,band:PALE,hh:2.4,name:'Red-earth ward'}};
+ const FR={N:{A:[1,0],B:[0,1]},S:{A:[-1,0],B:[0,-1]},W:{A:[0,-1],B:[1,0]},E:{A:[0,1],B:[-1,0]}},faceOf=v=>v[0]>.5?'E':v[0]<-.5?'W':v[1]>.5?'S':'N';
+ let cn=0;
+ function compound(R,door,wid,k){const st=STY[wid],cx=(R[0]+R[1])/2,cz=(R[2]+R[3])/2,w=R[1]-R[0],d=R[3]-R[2],f=FR[door],ns=door==='N'||door==='S',Wd=ns?w:d,Dd=ns?d:w,O=door==='N'?[cx,R[2]]:door==='S'?[cx,R[3]]:door==='W'?[R[0],cz]:[R[1],cz];
+  const P=(a,b)=>[O[0]+f.A[0]*a+f.B[0]*b,O[1]+f.A[1]*a+f.B[1]*b],dg=1.4,hh=st.hh;
+  const wall=(ax,az,bx,bz,gap)=>{const h2=az===bz,a0=h2?ax:az,a1=h2?bx:bz,seg=(p,q)=>{if(q-p<.3)return;const m=(p+q)/2;if(h2){blk(m,az,q-p,1,hh,Yb-.3,st.wc,true);blk(m,az,q-p,1.2,.28,Yb+hh-.6,st.band,false)}else{blk(ax,m,1,q-p,hh,Yb-.3,st.wc,true);blk(ax,m,1.2,q-p,.28,Yb+hh-.6,st.band,false)}};if(gap===undefined)seg(a0,a1);else{seg(a0,gap-dg);seg(gap+dg,a1)}};
+  wall(R[0],R[2],R[1],R[2],door==='N'?cx:undefined);wall(R[0],R[3],R[1],R[3],door==='S'?cx:undefined);wall(R[0],R[2],R[0],R[3],door==='W'?cz:undefined);wall(R[1],R[2],R[1],R[3],door==='E'?cz:undefined);
+  const g0=P(0,0);blk(g0[0],g0[1],ns?2*dg+.4:1,ns?1:2*dg+.4,.9,Yb+1.9,st.wc,false);[-1,1].forEach(s=>{const q=P(s*(dg+.3),0);blk(q[0],q[1],.55,.55,3.1,Yb-.3,TIMC,false)});const pr=P(0,-.9);roof(pr[0],pr[1],ns?5:3.2,ns?3.2:5,Yb+2.9,1.1,st.rc);
+  const hd=3.2,hw=Math.max(3.6,Wd-3.4),hb=Dd-1.1-hd/2,hp=P(0,hb),ff=faceOf([-f.B[0],-f.B[1]]);
+  reg(wid+' house '+(++cn),bld(hp[0],hp[1],hw,hd,3.2+hash(k,9)*.6,ff,{door:2,vd:st.vd,cols:st.vd?2:0,rh:1.9+hash(k,10)*.5,t:.7,wc:st.wc,rc:st.rc,ov:1.4}));
+  [-1,1].forEach(s=>{const q=P(s*(Wd/2-1.5),1.6);blk(q[0],q[1],1.1,1.1,.7,Yb-.3,STONEC,true);blk(q[0],q[1],.7,.7,.5,Yb+.4,TERRA,false)});
+  if(Wd>=9.5){const q=P((hash(k,12)>.5?1:-1)*(Wd/2-1.9),2.2);granary(q[0],q[1])}
+  const cp=P(0,Math.max(1.4,hb-hd/2-st.vd-1.4));if(Dd>=7.4)courtR(cp[0],cp[1],3.6,2.2,k);
+  return P}
+ const sectors=[['W1',205,262,7],['W2',152,205,7],['W3',105,152,7]];
+ IFEL.dbg={};sectors.forEach(([wid,t0,t1,want])=>{let got=0;const D=IFEL.dbg[wid]={in:0,ov:0,st:0,sd:0};const cands=[];for(let u=-68;u<=68;u+=2)for(let v=-80;v<=80;v+=2){const th=((Math.atan2(v,u)*57.29578)+360)%360;if(th>=t0&&th<t1)cands.push([u,v,Math.floor(th/2.2)*1000-Math.hypot(u,v)+hash(u*13+99,v*7+wid.charCodeAt(1))*2])}cands.sort((p,q)=>p[2]-q[2]);
+  for(let k=0;k<cands.length&&got<want;k++){const cx=X0+cands[k][0],cz=Z0+cands[k][1],w=7+Math.floor(hash(k,5)*4),d=6+Math.floor(hash(k,6)*3),R=[cx-w/2,cx+w/2,cz-d/2,cz+d/2];
+   if(![[R[0],R[2]],[R[1],R[2]],[R[0],R[3]],[R[1],R[3]]].every(p=>inIfe(p[0],p[1],-6))){D.in++;continue}
+   if(rects.some(q=>ovl(R,q,2))){D.ov++;continue}
+   let ok=true;for(let u=0;u<=1.001&&ok;u+=.25)for(const[px,pz]of[[R[0]+u*w,R[2]],[R[0]+u*w,R[3]],[R[0],R[2]+u*d],[R[1],R[2]+u*d]])if(sdist(px,pz)<1.2)ok=false;if(!ok){D.st++;continue}
+   const sides=[[cx,R[2]-.3,'N'],[cx,R[3]+.3,'S'],[R[0]-.3,cz,'W'],[R[1]+.3,cz,'E']].map(s=>({s,d:sdist(s[0],s[1])})).sort((p,q)=>p.d-q.d)[0];if(sides.d>9){D.sd++;continue}
+   const door=sides.s[2],doorPt=[sides.s[0],sides.s[1]];rects.push(R);got++;
+   compound(R,door,wid,k);
+   const tp=door==='N'?[cx,R[2]-3.2]:door==='S'?[cx,R[3]+3.2]:door==='W'?[R[0]-3.2,cz]:[R[1]+3.2,cz];strip([doorPt,tp],2.4,LANEC,.03,{});
+   IFEL.compounds.push({ward:wid,style:STY[wid].name,x:cx,z:cz,w,d,door,doorX:doorPt[0],doorZ:doorPt[1]})}});
+ /* ward courts with a sacred tree and boundary stones */
+ [['W1',233,46],['W2',178,48],['W3',130,48],['W4',65,50]].forEach(([wid,th,r],i)=>{for(let q=0;q<200;q++){const a=th+(hash(q,70+i)-.5)*40,rr=r+(hash(q,80+i)-.5)*22,cx=X0+Math.cos(a/57.29578)*rr,cz=Z0+Math.sin(a/57.29578)*rr,R=[cx-3.9,cx+3.9,cz-3.9,cz+3.9];
+   if(!inIfe(cx,cz,-8)||rects.some(p=>ovl(R,p,1.2))||sdist(cx,cz)<2.4)continue;rects.push(R);court(cx,cz,3.4,3.4,11+i);IFEL.courts.push({id:'Ward court '+wid,x:cx,z:cz,a:3.4,b:3.4});tree(cx,cz,3.8,1.5);[[-3.6,-3.6],[3.6,-3.6],[-3.6,3.6],[3.6,3.6]].forEach(([a,b])=>stone(cx+a,cz+b,.9,.9,.9));break}});
+ /* ---------- north gate yard: paved apron ---------- */
+ {const p=L(-8.4,-74);courtR(p[0],p[1],14,6,31)}
+  /* ---------- stables: levelled yard, stall barn, hay store, tack room, handling pen, troughs ---------- */
+ {const x0=X0+IFEST.x0,x1=X0+IFEST.x1,z0=Z0+IFEST.z0,z1=Z0+IFEST.z1,cx=(x0+x1)/2,cz=(z0+z1)/2;const sy=terrace(cx,cz,x1-x0,z1-z0,0xbf9566),Y0=sy-.3;
+  const fence=(ax,az,bx,bz,gs)=>{const h2=az===bz,a0=h2?ax:az,a1=h2?bx:bz,cuts=(gs||[]).map(g=>[g-2.4,g+2.4]);let cur=a0;const run=(p,q)=>{if(q-p<.3)return;const m=(p+q)/2;if(h2)blk(m,az,q-p,.5,1.8,Y0,TIMC,true);else blk(ax,m,.5,q-p,1.8,Y0,TIMC,true)};cuts.forEach(c=>{run(cur,c[0]);cur=c[1]});run(cur,a1)};
+  fence(x0,z0,x1,z0,[x1-5]);fence(x0,z1,x1,z1);fence(x0,z0,x0,z1);fence(x1,z0,x1,z1);
+  blk(cx-2.2,z1-1.2,14.4,.7,2.8,Y0,WALLC,true);for(let i=0;i<=4;i++)blk(cx-2.2-7.2+i*3.6,z1-3.1,.35,3.4,1.7,Y0,TIMC,true);roof(cx-2.2,z1-2.8,15.6,4.6,sy+2.5,1.7,THAC);[0,1,2,3].forEach(i=>blk(cx-2.2-5.4+i*3.6,z1-4.9,2.6,.55,.6,Y0,PLKC,true));
+  reg('Hay store',bld(x1-3,z1-5.6,4.8,4.4,3.2,'N',{door:2.2,rh:1.7,t:.7,y0:Y0}));[[0,0],[1.1,0],[0,1],[1.1,1]].forEach(([a,b])=>blk(x1-3.4+a,z0+4+b,1,.9,.9+(a+b)*.2,Y0,OCHRE,true));
+  reg('Tack room',bld(x0+3.6,z0+4.6,4.2,3.6,3,'E',{door:1.9,rh:1.5,t:.7,y0:Y0}));
+  {const px=cx+1.5,pz=cz-1.2,n=14;for(let i=0;i<n;i++){const a=i/n*6.2832;if(Math.abs(Math.cos(a-4.712))>.97)continue;blk(px+Math.cos(a)*4.2,pz+Math.sin(a)*4.2,.55,.55,1.7,Y0,TIMC,true)}}/* round handling pen, open to the north */
+  blk(x0+3.2,z0+10.8,2.8,.8,.7,Y0,PLKC,true);blk(x0+3.2,z0+10.8,2.4,.5,.1,sy+.35,INDIG,false);
+  IFEL.stables={x0,x1,z0,z1,gate:[x1-5,z0],floor:sy};POI.push({id:'stables yard',x:x1-8,z:z0+2.6},{id:'stable pen',x:cx+1.5,z:cz-1.2},{id:'barn front',x:cx-2.2,z:z1-6.4})}
+  /* ---------- sacred grove: levelled clearing, shrine house, sacred trees and standing stones; random forest cleared inside ---------- */
+ {const c=L(30,-98),n=12,st=[];for(let i=0;i<n;i++){const a=i/n*6.2832+.2;if(Math.abs(Math.sin(a-1.5708))<.01||(a>1.2&&a<1.95))continue;const x=c[0]+Math.cos(a)*16.5,z=c[1]+Math.sin(a)*16.5;blk(x,z,1.2,1.2,1+hash(i,91)*.8,gy(x,z)-.4,STONEC,true);st.push([x,z])}
+  const H=terrace(c[0],c[1]-.5,13.4,14.4,EARTHC),Y0=H-.3;court(c[0],c[1]+1,5.2,5.2,41,H);courtR(c[0],c[1]+13,3.4,9,43);
+  reg('Grove shrine',bld(c[0],c[1]-1.6,4.6,3.6,3.2,'S',{door:1.9,vd:1.2,cols:2,rh:1.8,t:.7,wc:BASEC,y0:Y0}));
+  [[-9,-3],[9,-4],[-11,6],[11,5],[-5,-10],[6,-10],[0,-13]].forEach(([a,b])=>tree(c[0]+a,c[1]+b,5.2+hash(a,b)*1.6,2.3));
+  [[-5.8,2.6],[5.8,2.6],[-3,5.6],[3,5.6]].forEach(([a,b])=>blk(c[0]+a,c[1]+b,1,1,1.6+hash(a,b)*.8,Y0,STONEC,true));
+  IFEL.grove={x:c[0],z:c[1],r:16,stones:st,floor:H};POI.push({id:'grove clearing',x:c[0]+.5,z:c[1]+4.2},{id:'grove path',x:c[0],z:c[1]+14})}
+ /* ---------- stream bridge on the trade road ---------- */
+ {const zb=roadZ(X0+80),xa=346,xb=394,yb=1.1,cx=(xa+xb)/2,len=xb-xa;PL.push([xa,xb,zb-3.6,zb+3.6,yb]);
+  box(cx,zb,len,7.2,.35,yb-.35,PLKC,false);for(let x=xa+2;x<=xb;x+=6){[-1,1].forEach(s=>box(x,zb+s*3.3,.9,.9,yb+3.2,-3.2,TIMC,false));box(x,zb,.5,7.4,.3,yb-.6,TIMC,false)}
+  [-1,1].forEach(s=>{box(cx,zb+s*3.65,len,.3,.9,yb,TIMC,true);for(let x=xa;x<=xb;x+=8)box(x,zb+s*3.65,.5,.5,1.5,yb,TIMC,true)});
+  IFEL.bridge={x0:xa,x1:xb,z:zb,top:yb}}
+}
+/*AYE-I2:END*/
 
 // ---------- DAHOMEY: palms, reeds, farmland, royal compound ----------
 const dl=(x,z,y)=>DW(x,z)>.3&&!onRoad(x,z)&&Math.hypot(x-DT.x,z-DT.z)>26;
@@ -1237,7 +1496,7 @@ const tex=(()=>{
  g2.putImageData(im,0,0);
  const T=new THREE.CanvasTexture(cvs);T.wrapT=THREE.RepeatWrapping;T.anisotropy=Math.min(4,ren.capabilities.getMaxAnisotropy());return T})();
 const mat=new THREE.MeshLambertMaterial({map:tex,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
-const inTown=(x,z)=>inOval2(x,z,1.5)||Math.hypot(x-IT.x,z-IT.z)<17||inDah(x,z,1.5)||Math.hypot(x-ST.x,z-ST.z)<21||Math.hypot(x-KT.x,z-KT.z)<21||Math.hypot(x-BT.x,z-BT.z)<23;
+const inTown=(x,z)=>inOval2(x,z,1.5)||Math.hypot(x-IT.x,z-IT.z)<17||inDah(x,z,1.5)||inIfe(x,z,1.5)||Math.hypot(x-ST.x,z-ST.z)<21||Math.hypot(x-KT.x,z-KT.z)<21||Math.hypot(x-BT.x,z-BT.z)<23;
 const pb=[],tf=[],CU=[-1,-.5,0,.5,1];
 const road=(f,a,b,seed)=>{
  const runs=[];let run=null;const flush=()=>{if(run&&run.p.length>=3)runs.push(run);run=null};
@@ -1350,6 +1609,7 @@ function spawn(t,n,f=sav){let lead=null;scatter(n,f).forEach((s,k)=>{const b=bea
  b.g.position.set(...s);b.t=t;b.sp=TY[t].sp;b.tx=s[0];b.tz=s[2];b.wait=rnd()*4;scene.add(b.g);B.push(b)})}
 spawn('ant',16);spawn('ele',4);spawn('lion',3);spawn('duik',12,fo);spawn('mon',18,fo);spawn('horse',8,dw);spawn('croc',8,cr);spawn('ele',3,bf);spawn('mon',16,bf);spawn('duik',10,bf);spawn('croc',6,crb);spawn('camel',8,sg);spawn('hippo',4,hp);spawn('croc',4,hp);spawn('camel',6,kg);spawn('croc',5,kh);spawn('hippo',3,kh);
 /*AYE-D2*/B.forEach(b=>{const p=b.g.position;if(!inDah(p.x,p.z,4))return;let dx=p.x-DT.x,dz=p.z-DT.z;const L=Math.hypot(dx,dz)||1;dx/=L;dz/=L;let r=L;while(inDah(DT.x+dx*r,DT.z+dz*r,12)&&r<400)r+=1;const x=DT.x+dx*r,z=DT.z+dz*r;p.set(x,gh(x,z),z);b.tx=x;b.tz=z});/* animals that spawned inside the walls are moved just outside (no rnd) */
+/*AYE-I2*/B.forEach(b=>{const p=b.g.position;if(!inIfe(p.x,p.z,4)&&!ifeStab(p.x,p.z,2))return;let dx=p.x-IT.x,dz=p.z-IT.z;const L=Math.hypot(dx,dz)||1;dx/=L;dz/=L;let r=L;while((inIfe(IT.x+dx*r,IT.z+dz*r,12)||ifeStab(IT.x+dx*r,IT.z+dz*r,4))&&r<400)r+=1;const x=IT.x+dx*r,z=IT.z+dz*r;p.set(x,gh(x,z),z);b.tx=x;b.tz=z});/* animals inside the walls or stables are moved just outside (no rnd) */
 /*AYE-FIRE lanterns: round post and bowl, flame is an animated billboard shader (no cubes)*/
 {const n=FLM.length;if(n){const o=new THREE.Object3D(),post=new THREE.InstancedMesh(new THREE.CylinderGeometry(.06,.09,1,8),new THREE.MeshLambertMaterial({color:0x5a3a22}),n),bowl=new THREE.InstancedMesh(new THREE.CylinderGeometry(.21,.1,.17,12),new THREE.MeshLambertMaterial({color:0x2a1a10}),n),fl=new THREE.InstancedMesh(new THREE.PlaneGeometry(1,1),new THREE.ShaderMaterial({uniforms:{t:{value:0},uOn:{value:0}},transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false,
  vertexShader:`uniform float t;varying vec2 vU;varying float vS;
@@ -1953,7 +2213,7 @@ document.getElementById('bs').onclick=()=>{AU.mute=!AU.mute;if(AU.l)AU.l.setMast
 document.getElementById('bq').onclick=()=>setQL((QL+1)%3);setQL((/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||navigator.maxTouchPoints>1)?1:2);
 /*AYE-S0:BRIDGE-BEGIN Stage 0 networking bridge. Inert offline: nothing in the game calls it except the single AYE.onFrame hook in tick(). Revert: delete this block and the other AYE-S0 lines (see stage0.diff).*/
 window.AYE=(()=>{
-const WORLD_VER='aye-world-10',PROTO=1,DAY_LEN=420/* must match tick(): _tod+dt/420 */,TOD0=_tod;
+const WORLD_VER='aye-world-13',PROTO=1,DAY_LEN=420/* must match tick(): _tod+dt/420 */,TOD0=_tod;
 const KINDS={acacia:trees,rock:rk,ifeTree:ft,ifeBush:bsh,ifeFlower:fl,palm:pm,reed:rd,dahCrop:cr2,benTree:bt2,benBush:bsh2,yam:yam,baobab:bao,millet:mil,kushRock:kr,kushCrop:kc};
 const ANCH={oyo:SET,ife:IT,dahomey:DT,benin:BT,songhai:ST,kush:KT};
 const ANI=B.map(b=>[b.t,b.g.position.x,b.g.position.z,b.ld?B.indexOf(b.ld):-1]);/* spawn snapshot, taken before the first frame */
