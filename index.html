@@ -202,8 +202,12 @@ const dahClear=(x,z)=>inDah(x,z,6)||dahOut(x,z)||DAHG.some(g=>{const u=(x-DT.x-g
 const BENP=[[182,284],[210,252],[246,238],[302,238],[346,252],[376,282],[392,318],[386,348],[352,358],[318,370],[296,382],[232,390],[186,382],[160,368],[142,342],[142,306]];
 const BENG=[{id:'N',name:'Ife Gate (Ife road)',x:271,z:238,pw:10,major:1},{id:'S',name:'River Gate (south road)',x:275,z:385,pw:10,major:1},{id:'W',name:'Dahomey Gate (west road)',x:142,z:324,pw:9,major:1},{id:'E',name:'East Gate (eastern road)',x:389,z:333,pw:9,major:1},{id:'NE',name:'Stream Gate (on foot)',x:361,z:267,pw:5},{id:'SW',name:'Animal Gate (stables)',x:173,z:375,pw:6}];
 const BENA=[[271,238,271,222,6],[275,385,277,398,6],[142,324,114,322,5],[389,333,414,330,5],[361,267,380,258,3],[173,375,158,386,4]];
+/*AYE-B5 PURE outskirts: outer routes (BENR) and cleared zones for hamlets, fields and landing (BENX). Pure data, no rnd.*/
+const BENR=[{id:'West road (to Dahomey)',w:7,pts:[[114,322],[104,336],[100,354],[102,372],[112,388]]},{id:'East road (to the eastern lands)',w:7,pts:[[414,330],[430,328],[446,322],[462,312]]},{id:'River landing road',w:8,pts:[[277,397],[272,402]]},{id:'North footpath west',w:3.6,pts:[[271,222],[252,212],[232,206],[214,204]]},{id:'North footpath east',w:3.6,pts:[[273,226],[296,214],[318,210],[336,208]]},{id:'Stream footpath',w:3.6,pts:[[372,255.5],[404,255.5],[414,266],[428,276],[434,298],[432,318]]},{id:'South-west footpath',w:3.4,pts:[[158,386],[148,396],[136,396]]}];
+BENR.forEach(r=>{for(let i=0;i<r.pts.length-1;i++)BENA.push([r.pts[i][0],r.pts[i][1],r.pts[i+1][0],r.pts[i+1][1],r.w/2+3])});
+const BENX=[[432,318,32,'hamlet'],[232,206,26,'hamlet'],[330,209,26,'hamlet'],[132,392,24,'hamlet'],[108,352,14,'hamlet'],[402,334,16,'field'],[404,300,14,'field'],[444,352,16,'field'],[456,296,14,'field'],[420,268,14,'field'],[360,204,14,'field'],[190,196,14,'field'],[150,404,18,'field'],[212,408,16,'field'],[120,420,14,'field'],[290,196,14,'field']];
 const benDist=(x,z)=>{let d=1e9,c=false;const n=BENP.length;for(let i=0,j=n-1;i<n;j=i++){const a=BENP[i],b=BENP[j];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])c=!c;const dx=b[0]-a[0],dz=b[1]-a[1],t=cl(((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1),0,1);d=Math.min(d,Math.hypot(x-a[0]-dx*t,z-a[1]-dz*t))}return c?-d:d};
-const benNear=(x,z,m)=>benDist(x,z)<m||BENA.some(s=>{const dx=s[2]-s[0],dz=s[3]-s[1],t=cl(((x-s[0])*dx+(z-s[1])*dz)/(dx*dx+dz*dz||1),0,1);return Math.hypot(x-s[0]-dx*t,z-s[1]-dz*t)<s[4]+m*.4});
+const benNear=(x,z,m)=>benDist(x,z)<m||BENX.some(c=>Math.hypot(x-c[0],z-c[1])<c[2])||BENA.some(s=>{const dx=s[2]-s[0],dz=s[3]-s[1],t=cl(((x-s[0])*dx+(z-s[1])*dz)/(dx*dx+dz*dz||1),0,1);return Math.hypot(x-s[0]-dx*t,z-s[1]-dz*t)<s[4]+m*.4});
 /*AYE-I2:PURE-BEGIN Ile-Ife (Phase 2) footprint maths: wall radius table, outer earthwork, stables and clearing tests. Pure functions of the terrain, no rnd(), shared by terrain colouring, vegetation clearing and the settlement build.*/
 const IFER=[[0,60],[22.5,64],[45,66],[67.5,76],[90,80],[112.5,71],[135,70],[157.5,70],[180,67],[202.5,72],[225,78],[247.5,80],[270,80],[292.5,70],[315,64],[337.5,57]];
 const ifeRw=th=>{th=((th%360)+360)%360;for(let k=0;k<16;k++){const a=IFER[k][0],b=k===15?360:IFER[k+1][0];if(th>=a&&th<b){let t=(th-a)/(b-a);t=t*t*(3-2*t);return IFER[k][1]*(1-t)+IFER[(k+1)%16][1]*t}}return 60};
@@ -1632,8 +1636,9 @@ INS.forEach(e=>{if(!e.g)return;const A=e.m.instanceMatrix.array;let ch=0;for(let
 
 /*AYE-B3:BEGIN Benin City Phase 3: royal palace complex and central marketplace. Greybox-quality massing is replaced by detailed block architecture. Uses no rnd(): all variation comes from hash().*/
 BENL.palace={walls:[],gates:[],courts:[],halls:[],tower:null};BENL.market={stalls:[],structures:[],gathering:null};BENL.npc=[];BENL.interiors=[];
+let YC=gh(316,290);/*mutable ground base for the building kit (Phase 5 sets it per site)*/
 {
-const Y3=gh(316,290),K={RED:0xa5553a,RED2:0x93462f,PLN:0x6e3a28,WHT:0xe6dcc3,BLK:0x2a1c14,BRZ:0xc58a3a,BRZ2:0x8a5a2a,ROOF:0x4f3a26,ROOF2:0x6a4c30,TIM:0x5a3a22,TIM2:0x7a4a2a,PAV:0xd8c29a,PAV2:0xb9764f,DOOR:0x2a1a10,IVO:0xf1e8d0,DAIS:0x7a4a36};
+const K={RED:0xa5553a,RED2:0x93462f,PLN:0x6e3a28,WHT:0xe6dcc3,BLK:0x2a1c14,BRZ:0xc58a3a,BRZ2:0x8a5a2a,ROOF:0x4f3a26,ROOF2:0x6a4c30,TIM:0x5a3a22,TIM2:0x7a4a2a,PAV:0xd8c29a,PAV2:0xb9764f,DOOR:0x2a1a10,IVO:0xf1e8d0,DAIS:0x7a4a36};
 const mkG=(tris)=>{const P=[];tris.forEach(t=>{const a=t[0],b=t[1],c=t[2],n=[(b[1]-a[1])*(c[2]-a[2])-(b[2]-a[2])*(c[1]-a[1]),(b[2]-a[2])*(c[0]-a[0])-(b[0]-a[0])*(c[2]-a[2]),(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0])],m=[(a[0]+b[0]+c[0])/3,(a[1]+b[1]+c[1])/3-.3,(a[2]+b[2]+c[2])/3],o=n[0]*m[0]+n[1]*m[1]+n[2]*m[2];(o<0?[a,c,b]:[a,b,c]).forEach(v=>P.push(v[0],v[1],v[2]))});const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.computeVertexNormals();return g};
 const q4=(a,b,c,d)=>[[a,b,c],[a,c,d]];
 const HIP=(()=>{const r=.55/2,A=[-.5,0,.5],B=[.5,0,.5],C=[.5,0,-.5],D=[-.5,0,-.5],E=[r,1,0],F=[-r,1,0];return mkG([...q4(A,B,E,F),...q4(C,D,F,E),[B,C,E],[D,A,F]])})();
@@ -1642,11 +1647,11 @@ const OV=[[0,1],[-1,0],[0,-1],[1,0]];
 function stairC(cx,cz,len,wid,h,y,ry){const dx=Math.sin(ry),dz=Math.cos(ry),top=y+h;if(Math.abs(Math.sin(2*ry))<.12){abox(cx,cz,Math.abs(dx)*len+Math.abs(dz)*wid,Math.abs(dz)*len+Math.abs(dx)*wid,top);return}
  const s=Math.min(wid*.98/(Math.abs(dx)+Math.abs(dz)),len);if(len<=s*1.05||len<wid){abox(cx,cz,Math.abs(dx)*len+Math.abs(dz)*wid,Math.abs(dz)*len+Math.abs(dx)*wid,top);return}
  const q=s*(Math.abs(dx)+Math.abs(dz))/2,n=Math.max(2,Math.ceil((len-2*q)/(s*.7))+1);for(let i=0;i<n;i++){const t=-len/2+q+i*(len-2*q)/(n-1);abox(cx+dx*t,cz+dz*t,s,s,top)}}
-const pad3=(x0,x1,z0,z1,c,dy)=>{const cx=(x0+x1)/2,cz=(z0+z1)/2;rbox(cx,cz,x1-x0,z1-z0,.1,Y3-.02+dy,c,0)};
+const pad3=(x0,x1,z0,z1,c,dy)=>{const cx=(x0+x1)/2,cz=(z0+z1)/2;rbox(cx,cz,x1-x0,z1-z0,.1,YC-.02+dy,c,0)};
 const roofAt=(g,c,x,y,z,sx,sy,sz,ry)=>bqE(g,c,x,y,z,sx,sy,sz,ry||0);
 const post=(x,z,wd,hh,yy,c,coll)=>{bqE(POST,c,x,yy+hh/2,z,wd,hh,wd,0);if(coll)abox(x,z,wd*.9,wd*.9,yy+hh)};
 /* walled room with door, windows, plinth, bands, bronze plaques, steep dark roof and optional pillared veranda. Local frame: u along the front, v outward from the front face. f: 0 faces south, 1 west, 2 north, 3 east. */
-function hall(id,cx,cz,w,d,f,o){o=o||{};const h=o.h||4.2,t=.9,ox=OV[f][0],oz=OV[f][1],lx=-oz,lz=ox,y=Y3,sw=ox!==0,vd=o.ver||0,c=o.c||K.RED,du=o.du||0,dw=o.dw||2.6;
+function hall(id,cx,cz,w,d,f,o){o=o||{};const h=o.h||4.2,t=.9,ox=OV[f][0],oz=OV[f][1],lx=-oz,lz=ox,y=YC,sw=ox!==0,vd=o.ver||0,c=o.c||K.RED,du=o.du||0,dw=o.dw||2.6;
  const W=(u,v)=>[cx+lx*u+ox*v,cz+lz*u+oz*v];
  const lb=(u,v,a,b,hh,yy,col,coll)=>{const p=W(u,v);box(p[0],p[1],sw?b:a,sw?a:b,hh,yy,col,coll)};
  const pl=(u,v,wd,hh,yy,col,coll)=>{const p=W(u,v);post(p[0],p[1],wd,hh,yy,col,coll)};
@@ -1669,55 +1674,55 @@ function hall(id,cx,cz,w,d,f,o){o=o||{};const h=o.h||4.2,t=.9,ox=OV[f][0],oz=OV[
 function wallRun(x0,z0,x1,z1,gaps,o){o=o||{};const hz=z0===z1,a0=Math.min(hz?x0:z0,hz?x1:z1),a1=Math.max(hz?x0:z0,hz?x1:z1),fx=hz?z0:x0,H=o.h||3.8,t=o.t||1.4,out=o.out||1,gs=(gaps||[]).slice().sort((p,q)=>p[0]-q[0]);
  const segs=[];let cur=a0;gs.forEach(g=>{if(g[0]>cur)segs.push([cur,g[0]]);cur=g[1]});if(cur<a1)segs.push([cur,a1]);
  const B=(m,len,tt,hh,yy,c,col)=>hz?box(m,fx,len,tt,hh,yy,c,col):box(fx,m,tt,len,hh,yy,c,col);
- segs.forEach(([a,b])=>{const len=b-a,m=(a+b)/2;B(m,len+.2,t+.5,.8,Y3-.1,K.PLN,false);B(m,len,t,H,Y3,o.c||K.RED,true);B(m,len,t+.12,.26,Y3+H-.75,K.WHT,false);B(m,len+.1,t+.5,.5,Y3+H,K.ROOF,false);
-  for(let p=a+1.2;p<b-.8;p+=7){const nearG=gs.some(g=>Math.abs(p-g[0])<2.6||Math.abs(p-g[1])<2.6);if(nearG)continue;B(p,1.3,t+.5,H+.35,Y3,K.RED2,false);
-   if(hz)box(p,fx+out*(t/2+.3),.9,.1,.9,Y3+1.4,K.BRZ,false);else box(fx+out*(t/2+.3),p,.1,.9,.9,Y3+1.4,K.BRZ,false)}});
+ segs.forEach(([a,b])=>{const len=b-a,m=(a+b)/2;B(m,len+.2,t+.5,.8,YC-.1,K.PLN,false);B(m,len,t,H,YC,o.c||K.RED,true);B(m,len,t+.12,.26,YC+H-.75,K.WHT,false);B(m,len+.1,t+.5,.5,YC+H,K.ROOF,false);
+  for(let p=a+1.2;p<b-.8;p+=7){const nearG=gs.some(g=>Math.abs(p-g[0])<2.6||Math.abs(p-g[1])<2.6);if(nearG)continue;B(p,1.3,t+.5,H+.35,YC,K.RED2,false);
+   if(hz)box(p,fx+out*(t/2+.3),.9,.1,.9,YC+1.4,K.BRZ,false);else box(fx+out*(t/2+.3),p,.1,.9,.9,YC+1.4,K.BRZ,false)}});
  BENL.palace.walls.push([x0,z0,x1,z1])}
 /* tapered gate pylon: three tiers with bronze bands and plaques */
-function pylon(x,z,s){const h1=3.6,h2=2.6,h3=1.6;box(x,z,s,s,h1,Y3,K.RED2,true);box(x,z,s-.8,s-.8,h2,Y3+h1,K.RED,false);box(x,z,s-1.6,s-1.6,h3,Y3+h1+h2,K.RED2,false);
- box(x,z,s+.2,s+.2,.35,Y3+h1-.2,K.BRZ,false);box(x,z,s-.6,s-.6,.3,Y3+h1+h2-.15,K.BRZ,false);roofAt(HIP,K.ROOF,x,Y3+h1+h2+h3-.1,z,s+.6,1.3,s+.6,0);
- for(const[dx,dz]of[[0,1],[0,-1],[1,0],[-1,0]])box(x+dx*(s/2+.06),z+dz*(s/2+.06),dx?.1:1,dz?.1:1,1,Y3+1.2,K.BRZ,false)}
+function pylon(x,z,s){const h1=3.6,h2=2.6,h3=1.6;box(x,z,s,s,h1,YC,K.RED2,true);box(x,z,s-.8,s-.8,h2,YC+h1,K.RED,false);box(x,z,s-1.6,s-1.6,h3,YC+h1+h2,K.RED2,false);
+ box(x,z,s+.2,s+.2,.35,YC+h1-.2,K.BRZ,false);box(x,z,s-.6,s-.6,.3,YC+h1+h2-.15,K.BRZ,false);roofAt(HIP,K.ROOF,x,YC+h1+h2+h3-.1,z,s+.6,1.3,s+.6,0);
+ for(const[dx,dz]of[[0,1],[0,-1],[1,0],[-1,0]])box(x+dx*(s/2+.06),z+dz*(s/2+.06),dx?.1:1,dz?.1:1,1,YC+1.2,K.BRZ,false)}
 /* ---------- palace precinct ---------- */
 const PX0=281,PX1=351,PZ0=263,PZ1=315.5,gS=[312,320],gW=[285,291],gE=[297,301];
 wallRun(PX0,PZ1,PX1,PZ1,[gS],{out:1});wallRun(PX0,PZ0,333,PZ0,[],{out:-1});wallRun(PX0,PZ0,PX0,PZ1,[gW],{out:-1});wallRun(PX1,277,PX1,PZ1,[gE],{out:1});
-{const ax=333,az=PZ0,bx=PX1,bz=277,dx=bx-ax,dz=bz-az,Ln=Math.hypot(dx,dz),ry=Math.atan2(dx,dz),mx=(ax+bx)/2,mz=(az+bz)/2;rbox(mx,mz,1.9,Ln+.4,.8,Y3-.1,K.PLN,ry);rbox(mx,mz,1.4,Ln+.2,3.8,Y3,K.RED,ry);rbox(mx,mz,1.55,Ln+.2,.26,Y3+3.05,K.WHT,ry);rbox(mx,mz,1.9,Ln+.2,.5,Y3+3.8,K.ROOF,ry);stairC(mx,mz,Ln+.2,1.4,3.8,Y3,ry);BENL.palace.walls.push([ax,az,bx,bz])}
+{const ax=333,az=PZ0,bx=PX1,bz=277,dx=bx-ax,dz=bz-az,Ln=Math.hypot(dx,dz),ry=Math.atan2(dx,dz),mx=(ax+bx)/2,mz=(az+bz)/2;rbox(mx,mz,1.9,Ln+.4,.8,YC-.1,K.PLN,ry);rbox(mx,mz,1.4,Ln+.2,3.8,YC,K.RED,ry);rbox(mx,mz,1.55,Ln+.2,.26,YC+3.05,K.WHT,ry);rbox(mx,mz,1.9,Ln+.2,.5,YC+3.8,K.ROOF,ry);stairC(mx,mz,Ln+.2,1.4,3.8,YC,ry);BENL.palace.walls.push([ax,az,bx,bz])}
 /* main gate (south): pylons, carved header beam, steep gate roof, two gate lodges */
-pylon(309.4,314.6,4.4);pylon(322.6,314.6,4.4);box(316,314.6,8.6,1.1,.6,Y3+5.3,K.TIM2,false);box(316,314.6,8.2,.3,.7,Y3+5.9,K.BRZ,false);roofAt(GAB,K.ROOF,316,Y3+6.5,314.6,19.5,2.6,5.4,0);
-for(const x of[312.6,319.4])post(x,314.6,.7,5.4,Y3,K.TIM2,false);
+pylon(309.4,314.6,4.4);pylon(322.6,314.6,4.4);box(316,314.6,8.6,1.1,.6,YC+5.3,K.TIM2,false);box(316,314.6,8.2,.3,.7,YC+5.9,K.BRZ,false);roofAt(GAB,K.ROOF,316,YC+6.5,314.6,19.5,2.6,5.4,0);
+for(const x of[312.6,319.4])post(x,314.6,.7,5.4,YC,K.TIM2,false);
 hall('lodgeW',305.5,311.2,6,6,3,{h:3.4,win:1,du:0,dw:1.8,rh:2.8,ver:0});hall('lodgeE',326.5,311.2,6,6,1,{h:3.4,win:1,du:0,dw:1.8,rh:2.8,ver:0});
 BENL.palace.gates.push({id:'main',x:316,z:PZ1,w:8},{id:'west',x:PX0,z:288,w:6},{id:'service',x:PX1,z:299,w:4});
 /* west and service gates: timber posts, lintel, small gable */
-for(const g of[[PX0,288,6,0],[PX1,299,4,1]]){const[x,z,w,s]=g;for(const sg of[-1,1])post(x,z+sg*(w/2+.35),.7,4.6,Y3,K.TIM2,false);box(x,z,1.2,w+1.8,.5,Y3+4.4,K.TIM2,false);box(x,z,.9,w+1.2,.5,Y3+4.9,K.BRZ,false);roofAt(GAB,K.ROOF,x,Y3+5.3,z,2.6,1.7,w+3,Math.PI/2)}
+for(const g of[[PX0,288,6,0],[PX1,299,4,1]]){const[x,z,w,s]=g;for(const sg of[-1,1])post(x,z+sg*(w/2+.35),.7,4.6,YC,K.TIM2,false);box(x,z,1.2,w+1.8,.5,YC+4.4,K.TIM2,false);box(x,z,.9,w+1.2,.5,YC+4.9,K.BRZ,false);roofAt(GAB,K.ROOF,x,YC+5.3,z,2.6,1.7,w+3,Math.PI/2)}
 /* courts */
 pad3(288,344,291,313,K.PAV,.06);{const x0=288,x1=344,z0=291,z1=313;for(const r of[[x0,x1,z0,z0+1.6],[x0,x1,z1-1.6,z1],[x0,x0+1.6,z0,z1],[x1-1.6,x1,z0,z1]])pad3(r[0],r[1],r[2],r[3],K.PAV2,.08);pad3(312,320,z0,z1,K.PAV2,.08)}
-box(316,300,12,7,.3,Y3,K.DAIS,false);box(316,300,9,5,.3,Y3+.3,K.PAV,false);box(316,300,9.4,.3,.12,Y3+.58,K.BRZ,false);
+box(316,300,12,7,.3,YC,K.DAIS,false);box(316,300,9,5,.3,YC+.3,K.PAV,false);box(316,300,9.4,.3,.12,YC+.58,K.BRZ,false);
 BENL.palace.courts.push({id:'outer',rect:[288,344,291,313]},{id:'inner',rect:[298,334,264,275]},{id:'altar',rect:[282,294,264,279]},{id:'residence',rect:[338,350,282,291]});
 /* audience hall (open front, pillared, raised throne dais) */
-{const H=hall('audience',316,283,32,14,0,{open:1,h:5.6,rh:5,c:K.RED,ver:0});H.lb(0,-3.2,10,5,.7,Y3,K.DAIS,false);H.lb(0,-3.2,8,3.6,.4,Y3+.7,K.BRZ2,false);H.lb(0,-4.6,2.4,1,2.6,Y3+1.1,K.TIM2,false);H.lb(0,-4.6,3.6,.5,.4,Y3+3.7,K.BRZ,false);
- for(const s of[-1,1])H.lb(s*11,-5.2,1.2,1.2,1.2,Y3,K.BRZ2,false);pad3(299.5,332.5,281,290,K.PAV2,.07);BENL.npc.push({id:'oba-throne',kind:'royal',x:316,z:278.6},{id:'audience-1',kind:'courtier',x:308,z:284},{id:'audience-2',kind:'courtier',x:324,z:284})}
+{const H=hall('audience',316,283,32,14,0,{open:1,h:5.6,rh:5,c:K.RED,ver:0});H.lb(0,-3.2,10,5,.7,YC,K.DAIS,false);H.lb(0,-3.2,8,3.6,.4,YC+.7,K.BRZ2,false);H.lb(0,-4.6,2.4,1,2.6,YC+1.1,K.TIM2,false);H.lb(0,-4.6,3.6,.5,.4,YC+3.7,K.BRZ,false);
+ for(const s of[-1,1])H.lb(s*11,-5.2,1.2,1.2,1.2,YC,K.BRZ2,false);pad3(299.5,332.5,281,290,K.PAV2,.07);BENL.npc.push({id:'oba-throne',kind:'royal',x:316,z:278.6},{id:'audience-1',kind:'courtier',x:308,z:284},{id:'audience-2',kind:'courtier',x:324,z:284})}
 /* administrative range (west), scribes house, treasury and stores (east), arcade */
 hall('council',288,304,20,10,3,{h:4.4,ver:3.2,win:3,plq:3,du:5,dw:2.6,c:K.RED});BENL.npc.push({id:'council-clerk',kind:'clerk',x:293.6,z:304},{id:'council-elder',kind:'elder',x:296,z:296});
 hall('scribes',304,270.4,8,6,0,{h:3.6,win:1,du:2,dw:2.4,rh:3,c:K.RED2});BENL.npc.push({id:'scribe',kind:'clerk',x:306,z:275});
 hall('treasury',345,308,12,10,1,{h:4.2,ver:3,win:2,plq:2,du:-2,dw:2.4,c:K.RED});BENL.npc.push({id:'treasurer',kind:'clerk',x:343,z:307});
-for(let z=281.5;z<=293;z+=3.7)post(295.6,z,.6,3.4,Y3,K.TIM2,true);box(295.6,287,.5,12.6,.35,Y3+3.1,K.TIM2,false);roofAt(GAB,K.ROOF2,296.6,Y3+3.3,287,3.6,.9,12.8,Math.PI/2);
+for(let z=281.5;z<=293;z+=3.7)post(295.6,z,.6,3.4,YC,K.TIM2,true);box(295.6,287,.5,12.6,.35,YC+3.1,K.TIM2,false);roofAt(GAB,K.ROOF2,296.6,YC+3.3,287,3.6,.9,12.8,Math.PI/2);
 /* residence compound (north-east): two ranges around a court with an impluvium */
 hall('res-north',344,279.5,12,5,0,{h:3.8,win:2,du:3,dw:2.2,rh:3.4,ver:0,c:K.RED2});hall('res-south',344,293.5,12,5,2,{h:3.8,win:2,du:-3,dw:2.2,rh:3.4,ver:0,c:K.RED2});
 wallRun(338,277,338,296,[[283,288]],{h:2.6,t:1.0,out:-1,c:K.RED2});pad3(339,349.5,282,291,K.PAV,.06);
-{const cx=344,cz=286.5;box(cx,cz,6.4,4.4,.45,Y3,K.PLN,false);box(cx,cz,5.2,3.2,.5,Y3,K.DOOR,false);for(const[dx,dz]of[[-3.4,0],[3.4,0]])post(cx+dx,cz+dz,.5,3.2,Y3,K.BRZ2,false);BENL.npc.push({id:'resident-1',kind:'royal-household',x:341,z:286.5},{id:'resident-2',kind:'royal-household',x:347,z:286.5})}
+{const cx=344,cz=286.5;box(cx,cz,6.4,4.4,.45,YC,K.PLN,false);box(cx,cz,5.2,3.2,.5,YC,K.DOOR,false);for(const[dx,dz]of[[-3.4,0],[3.4,0]])post(cx+dx,cz+dz,.5,3.2,YC,K.BRZ2,false);BENL.npc.push({id:'resident-1',kind:'royal-household',x:341,z:286.5},{id:'resident-2',kind:'royal-household',x:347,z:286.5})}
 /* ancestral altar court (north-west): walled yard with stepped earth altars and bronze head references */
 wallRun(PX0,279.5,294,279.5,[[288,291]],{h:3,t:1.0,out:1,c:K.RED2});wallRun(294,PZ0,294,279.5,[],{h:3,t:1.0,out:1,c:K.RED2});pad3(283,293.5,264.5,279,K.PAV2,.06);
-for(let i=0;i<4;i++){const x=285.2+i*2.3,zz=266.6;box(x,zz,1.9,1.9,.8,Y3,K.PLN,true);box(x,zz,1.4,1.4,.7,Y3+.8,K.RED2,false);box(x,zz,.9,.9,.55,Y3+1.5,K.BRZ,false);box(x,zz,.5,.5,.5,Y3+2.05,K.BRZ2,false)}
+for(let i=0;i<4;i++){const x=285.2+i*2.3,zz=266.6;box(x,zz,1.9,1.9,.8,YC,K.PLN,true);box(x,zz,1.4,1.4,.7,YC+.8,K.RED2,false);box(x,zz,.9,.9,.55,YC+1.5,K.BRZ,false);box(x,zz,.5,.5,.5,YC+2.05,K.BRZ2,false)}
 BENL.npc.push({id:'altar-keeper',kind:'priest',x:288,z:272});
 /* inner court and palace tower: tiered laterite tower, bronze bands, python finial (design reference to early accounts of a tall palace tower; not a verified plan) */
 pad3(298,334,264.5,275.5,K.PAV,.06);pad3(312,320,264.5,275.5,K.PAV2,.08);
-{const x=316,z=269.5;box(x,z,6.6,6.6,5.5,Y3,K.RED2,true);box(x,z,6.9,6.9,.35,Y3+5.3,K.BRZ,false);box(x,z,5,5,4.5,Y3+5.5,K.RED,false);box(x,z,5.3,5.3,.3,Y3+9.8,K.BRZ,false);box(x,z,3.6,3.6,3.6,Y3+10,K.RED2,false);box(x,z,3.9,3.9,.3,Y3+13.4,K.BRZ,false);
- roofAt(HIP,K.ROOF,x,Y3+13.6,z,4.8,3.2,4.8,0);for(const[dx,dz]of[[0,1],[0,-1],[1,0],[-1,0]]){box(x+dx*3.4,z+dz*3.4,dx?.1:1.1,dz?.1:1.1,1.3,Y3+2,K.BRZ,false);box(x+dx*2.6,z+dz*2.6,dx?.1:.9,dz?.1:.9,.9,Y3+6.6,K.BRZ,false)}
- const sn=[[0,0],[.5,.2],[.9,.5],[.5,.8],[-.2,1.0],[-.7,1.3],[-.2,1.6],[.3,1.9]];sn.forEach((p,i)=>box(x+p[0]*.5,z+p[1]*.15,.55-i*.03,.55-i*.03,.5,Y3+16.7+i*.4,i===7?K.BRZ:K.BRZ2,false));box(x+.15*1.5,z,.9,.5,.45,Y3+19.9,K.BRZ,false);BENL.palace.tower={x,z,top:Y3+20.3}}
+{const x=316,z=269.5;box(x,z,6.6,6.6,5.5,YC,K.RED2,true);box(x,z,6.9,6.9,.35,YC+5.3,K.BRZ,false);box(x,z,5,5,4.5,YC+5.5,K.RED,false);box(x,z,5.3,5.3,.3,YC+9.8,K.BRZ,false);box(x,z,3.6,3.6,3.6,YC+10,K.RED2,false);box(x,z,3.9,3.9,.3,YC+13.4,K.BRZ,false);
+ roofAt(HIP,K.ROOF,x,YC+13.6,z,4.8,3.2,4.8,0);for(const[dx,dz]of[[0,1],[0,-1],[1,0],[-1,0]]){box(x+dx*3.4,z+dz*3.4,dx?.1:1.1,dz?.1:1.1,1.3,YC+2,K.BRZ,false);box(x+dx*2.6,z+dz*2.6,dx?.1:.9,dz?.1:.9,.9,YC+6.6,K.BRZ,false)}
+ const sn=[[0,0],[.5,.2],[.9,.5],[.5,.8],[-.2,1.0],[-.7,1.3],[-.2,1.6],[.3,1.9]];sn.forEach((p,i)=>box(x+p[0]*.5,z+p[1]*.15,.55-i*.03,.55-i*.03,.5,YC+16.7+i*.4,i===7?K.BRZ:K.BRZ2,false));box(x+.15*1.5,z,.9,.5,.45,YC+19.9,K.BRZ,false);BENL.palace.tower={x,z,top:YC+20.3}}
 BENL.npc.push({id:'gate-guard-1',kind:'guard',x:312.6,z:317.8},{id:'gate-guard-2',kind:'guard',x:319.4,z:317.8},{id:'court-herald',kind:'herald',x:316,z:300});
 /* ---------- central marketplace ---------- */
 const MK=[[214,254,334,378]];pad3(214,254,334,378,0xcc9f63,.04);
 const AW={food:0xc9a227,cloth:0x2b4a8a,pottery:0xa5522f,beads:0xb23a2e,metal:0x5a3a22,carved:0xcdb98c,vacant:0xe6dcc3};
-function stall(id,x,z,f,type,vac){const ox=OV[f][0],oz=OV[f][1],lx=-oz,lz=ox,sw=ox!==0,w=4.2,d=3.4,y=Y3,W=(u,v)=>[x+lx*u+ox*v,z+lz*u+oz*v];
+function stall(id,x,z,f,type,vac){const ox=OV[f][0],oz=OV[f][1],lx=-oz,lz=ox,sw=ox!==0,w=4.2,d=3.4,y=YC,W=(u,v)=>[x+lx*u+ox*v,z+lz*u+oz*v];
  const lb=(u,v,a,b,hh,yy,col,coll)=>{const p=W(u,v);box(p[0],p[1],sw?b:a,sw?a:b,hh,yy,col,coll)};
  for(const s of[-1,1]){const p=W(s*1.9,-1.5);post(p[0],p[1],.38,2.6,y,K.TIM,false);const q=W(s*1.9,1.5);post(q[0],q[1],.38,2.2,y,K.TIM,false)}
  const ac=vac?AW.vacant:AW[type],pr=W(0,0);roofAt(GAB,ac,pr[0],y+2.35,pr[1],w+.7,.85,d+.9,sw?Math.PI/2:0);
@@ -1736,15 +1741,15 @@ const ROWS=[['A',336.8,0,['food','food','food','food','food','food','food','food
 ROWS.forEach(([r,z,f,ty])=>XW.forEach((x,i)=>stall(r+i,x,z,f,ty[i],V.has(r+i))));
 [[359.6,2,'D',[216.2,220.7,247.1,251.6],['carved','food','pottery','cloth']],[363.2,0,'E',[216.2,220.7,247.1,251.6],['beads','metal','cloth','food']]].forEach(([z,f,r,xs,ty])=>xs.forEach((x,i)=>stall(r+i,x,z,f,ty[i],V.has(r+i))));
 /* open gathering square with a shade tree and benches */
-box(234,361,1.3,1.3,5.5,Y3,0x5a3a22,true);for(const[dx,dz,s]of[[0,0,7],[-3,1,5.2],[3,-1,5.2],[0,-3,4.6]])ell(234+dx,361+dz,s,s,3.4,Y3+5,0x3d6b30);for(const[dx,dz,r]of[[4.6,0,0],[-4.6,0,0],[0,4.6,1],[0,-4.6,1]])box(234+dx,361+dz,r?2.6:.7,r?.7:2.6,.5,Y3,0x6b4423,false);
+box(234,361,1.3,1.3,5.5,YC,0x5a3a22,true);for(const[dx,dz,s]of[[0,0,7],[-3,1,5.2],[3,-1,5.2],[0,-3,4.6]])ell(234+dx,361+dz,s,s,3.4,YC+5,0x3d6b30);for(const[dx,dz,r]of[[4.6,0,0],[-4.6,0,0],[0,4.6,1],[0,-4.6,1]])box(234+dx,361+dz,r?2.6:.7,r?.7:2.6,.5,YC,0x6b4423,false);
 pad3(226,242,352,371,0xe0b878,.05);BENL.market.gathering={x:234,z:361,rect:[226,242,352,371]};
 /* entrance gateposts with bronze finials at the avenue and road sides */
-for(const[x,z]of[[256.5,340],[256.5,368],[231.2,333.6],[236.6,333.6],[212.5,340],[212.5,368]]){box(x,z,.9,.9,3.2,Y3,K.TIM2,true);box(x,z,.5,.5,.5,Y3+3.2,K.BRZ,false)}
+for(const[x,z]of[[256.5,340],[256.5,368],[231.2,333.6],[236.6,333.6],[212.5,340],[212.5,368]]){box(x,z,.9,.9,3.2,YC,K.TIM2,true);box(x,z,.5,.5,.5,YC+3.2,K.BRZ,false)}
 /* storage and river-trade yard (east of the avenue, south of the forecourt) */
 pad3(282,306,356,368,0xcc9f63,.04);hall('store-A',286.5,362,9,6,3,{h:3.6,win:1,du:2,dw:2.2,rh:3,ver:2,c:K.RED2});hall('store-B',301.5,362,9,6,1,{h:3.6,win:1,du:-2,dw:2.2,rh:3,ver:2,c:K.RED2});
-for(let i=0;i<5;i++){ell(292+i*1.5,358.5,1,1,.9,Y3,0x8a6a3a);box(292.5+i*1.4,365.6,1.1,.8,.7,Y3,0xd8c29a,false)}ell(295,362,1.3,1.3,1.1,Y3,0xa5522f);
+for(let i=0;i<5;i++){ell(292+i*1.5,358.5,1,1,.9,YC,0x8a6a3a);box(292.5+i*1.4,365.6,1.1,.8,.7,YC,0xd8c29a,false)}ell(295,362,1.3,1.3,1.1,YC,0xa5522f);
 BENL.market.structures.push({id:'market-west',rect:MK[0]},{id:'trade-yard',rect:[282,306,356,368]});BENL.npc.push({id:'market-crier',kind:'herald',x:234,z:356},{id:'yard-porter',kind:'porter',x:296,z:360});
-BENL.kit={hall,wallRun,post,pad3,roofAt,HIP,GAB,K,Y3,stairC,OV};/*shared with Phase 4*/
+BENL.kit={hall,wallRun,post,pad3,roofAt,HIP,GAB,K,stairC,OV};/*shared with Phase 4*/
 BENL.stats3={interiors:BENL.interiors.length,stalls:BENL.market.stalls.length,vacant:BENL.market.stalls.filter(s=>s.vacant).length,npcSlots:BENL.npc.length};
 }
 /*AYE-B3:END*/
@@ -1754,7 +1759,7 @@ BENL.stats3={interiors:BENL.interiors.length,stalls:BENL.market.stalls.length,va
 /*AYE-B4:BEGIN Benin City Phase 4: residential wards (procedural compounds), royal guild districts (bronze, ivory and wood, weaving, pottery and dyeing), sacred and ceremonial spaces, stables. Own seeded generator (mulberry32); never touches rnd() or the global stream.*/
 BENL.wards=[];BENL.guilds=[];BENL.sacred=[];BENL.stables={};BENL.stations=[];
 {
-const {hall,wallRun,post,pad3,roofAt,HIP,GAB,K,Y3,OV}=BENL.kit;
+const {hall,wallRun,post,pad3,roofAt,HIP,GAB,K,OV}=BENL.kit;
 const mk=s=>{let a=s>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
 const fidx=(vx,vz)=>OV.findIndex(o=>o[0]===vx&&o[1]===vz);
 const fr=(cx,cz,f)=>{const ox=OV[f][0],oz=OV[f][1],lx=-oz,lz=ox,sw=ox!==0;const W=(u,v)=>[cx+lx*u+ox*v,cz+lz*u+oz*v];const lb=(u,v,a,b,h,y,c,col)=>{const p=W(u,v);box(p[0],p[1],sw?b:a,sw?a:b,h,y,c,col)};return{W,lb,sw,ox,oz,lx,lz}};
@@ -1763,33 +1768,33 @@ const strip=(pts,w,c,dy)=>{const o=[pts[0]];for(let i=0;i<pts.length-1;i++){cons
 const lane=(id,pts,w)=>{strip(pts,w,0xc08a5c,.09);BENL.streets.push({id,w,pts})};
 /* small house: four walls with door, window, bands, plinth, steep roof */
 function house(cx,cz,w,d,f,o){o=o||{};const F=fr(cx,cz,f),lb=F.lb,h=o.h||3.2,t=.8,du=o.du||0,dw=2.2,c=o.c||K.RED;
- lb(0,-d/2+t/2,w,t,h,Y3,c,true);for(const s of[-1,1])lb(s*(w/2-t/2),t/2,t,d-t,h,Y3,c,true);
- [[-w/2,du-dw/2],[du+dw/2,w/2]].forEach(([a,b])=>{if(b-a>.2)lb((a+b)/2,d/2-t/2,b-a,t,h,Y3,c,true)});lb(du,d/2-t/2,dw,t,h-2.5,Y3+2.5,c,false);
- lb(du-dw/2+.1,d/2+.05,.25,.25,2.6,Y3,K.TIM,false);lb(du+dw/2-.1,d/2+.05,.25,.25,2.6,Y3,K.TIM,false);lb(du,d/2+.05,dw+.5,.3,.3,Y3+2.5,K.TIM2,false);
- lb(0,0,w+.14,d+.14,.24,Y3+h-.8,K.WHT,false);lb(0,0,w+.2,d+.2,.55,Y3-.05,K.PLN,false);
- if(o.win&&w>5){const u=du>0?-w/4:w/4;lb(u,d/2+.03,.9,.1,1,Y3+1.7,K.DOOR,false)}
- const p=F.W(0,0);roofAt(o.gable?GAB:HIP,o.rc||K.ROOF,p[0],Y3+h-.2,p[1],w+2,o.rh||h*.85,d+2,F.sw?Math.PI/2:0);return F}
+ lb(0,-d/2+t/2,w,t,h,YC,c,true);for(const s of[-1,1])lb(s*(w/2-t/2),t/2,t,d-t,h,YC,c,true);
+ [[-w/2,du-dw/2],[du+dw/2,w/2]].forEach(([a,b])=>{if(b-a>.2)lb((a+b)/2,d/2-t/2,b-a,t,h,YC,c,true)});lb(du,d/2-t/2,dw,t,h-2.5,YC+2.5,c,false);
+ lb(du-dw/2+.1,d/2+.05,.25,.25,2.6,YC,K.TIM,false);lb(du+dw/2-.1,d/2+.05,.25,.25,2.6,YC,K.TIM,false);lb(du,d/2+.05,dw+.5,.3,.3,YC+2.5,K.TIM2,false);
+ lb(0,0,w+.14,d+.14,.24,YC+h-.8,K.WHT,false);lb(0,0,w+.2,d+.2,.55,YC-.05,K.PLN,false);
+ if(o.win&&w>5){const u=du>0?-w/4:w/4;lb(u,d/2+.03,.9,.1,1,YC+1.7,K.DOOR,false)}
+ const p=F.W(0,0);roofAt(o.gable?GAB:HIP,o.rc||K.ROOF,p[0],YC+h-.2,p[1],w+2,o.rh||h*.85,d+2,F.sw?Math.PI/2:0);return F}
 /* ---------- wards: compounds placed by rejection sampling along lanes ---------- */
 const placed=[],GEN=BENL.streets.slice();
 const dseg=(x,z,pts)=>{let m=1e9;for(let i=0;i<pts.length-1;i++){const a=pts[i],b=pts[i+1],dx=b[0]-a[0],dz=b[1]-a[1],t=cl(((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1),0,1);m=Math.min(m,Math.hypot(x-a[0]-dx*t,z-a[1]-dz*t))}return m};
 const RECTS=BENL.districts.filter(d=>d.kind!=='ward').map(d=>d.rect).concat([[280,352,262,316],[200,215,272,293],[306,340,352,362]],BENL.gates.filter(g=>g.major).map(g=>{const e=g.pw/2+7,x=g.x+g.ex*e-g.nx*12,z=g.z+g.ez*e-g.nz*12;return[x-3,x+3,z-3,z+3]}));
 const RJ={ring:0,terr:0,street:0,rect:0,placed:0,ab:0,ok:0};
 function okRect(x0,x1,z0,z1,own){const pts=[];for(let x=x0;x<=x1;x+=3)for(const z of[z0,z1])pts.push([x,z]);for(let z=z0;z<=z1;z+=3)for(const x of[x0,x1])pts.push([x,z]);pts.push([x1,z1],[x0,z1],[(x0+x1)/2,(z0+z1)/2]);
- for(const p of pts){if(benDist(p[0],p[1])>-9){RJ.ring++;return 0}if(Math.abs(gh(p[0],p[1])-Y3)>.2){RJ.terr++;return 0}for(const s of GEN){if(own&&s.id===own)continue;if(dseg(p[0],p[1],s.pts)<s.w/2+1){RJ.street++;return 0}}if(own){const s=GEN.find(q=>q.id===own);if(dseg(p[0],p[1],s.pts)<s.w/2+.7){RJ.street++;return 0}}}
+ for(const p of pts){if(benDist(p[0],p[1])>-9){RJ.ring++;return 0}if(Math.abs(gh(p[0],p[1])-YC)>.2){RJ.terr++;return 0}for(const s of GEN){if(own&&s.id===own)continue;if(dseg(p[0],p[1],s.pts)<s.w/2+1){RJ.street++;return 0}}if(own){const s=GEN.find(q=>q.id===own);if(dseg(p[0],p[1],s.pts)<s.w/2+.7){RJ.street++;return 0}}}
  for(const r of RECTS)if(x1>r[0]-1.5&&x0<r[1]+1.5&&z1>r[2]-1.5&&z0<r[3]+1.5)return 0;
  for(const q of placed)if(x1>q[0]-1.3&&x0<q[1]+1.3&&z1>q[2]-1.3&&z0<q[3]+1.3)return 0;
- for(const a of AB)if(a[4]>Y3+.4&&a[1]>x0-.6&&a[0]<x1+.6&&a[3]>z0-.6&&a[2]<z1+.6)return 0;return 1}
+ for(const a of AB)if(a[4]>YC+.4&&a[1]>x0-.6&&a[0]<x1+.6&&a[3]>z0-.6&&a[2]<z1+.6)return 0;return 1}
 function compound(cx,cz,w,d,f,pal,R,wid){const F=fr(cx,cz,f),W=F.W,gu=(R()-.5)*w*.4,rec=BENL.wards.find(q=>q.id===wid),hc=()=>pal.houses[(R()*pal.houses.length)|0];
  if(d<10.5){house(cx,cz,w-.6,d-.6,f,{c:hc(),du:(R()-.5)*2,h:3.2,gable:pal.gable,rc:pal.roof,win:1});rec.compounds.push({x:+cx.toFixed(1),z:+cz.toFixed(1),w:+w.toFixed(1),d:+d.toFixed(1),f,kind:'barracks'});BENL.npc.push({id:wid+'-warden-'+rec.compounds.length,kind:'guard',x:+W(0,d/2+1.4)[0].toFixed(1),z:+W(0,d/2+1.4)[1].toFixed(1)});return}
  const wl=(u0,v0,u1,v1,g)=>{const a=W(u0,v0),b=W(u1,v1);let gaps=[];if(g!==undefined){const p=W(g-1.3,v0),q=W(g+1.3,v0);gaps=a[1]===b[1]?[[Math.min(p[0],q[0]),Math.max(p[0],q[0])]]:[[Math.min(p[1],q[1]),Math.max(p[1],q[1])]]}wallRun(a[0],a[1],b[0],b[1],gaps,{h:pal.wh,t:.9,c:pal.wall,out:1})};
  wl(-w/2,d/2,w/2,d/2,gu);wl(-w/2,-d/2,w/2,-d/2);wl(-w/2,-d/2,-w/2,d/2);wl(w/2,-d/2,w/2,d/2);
- const g=W(gu,d/2);for(const s of[-1,1]){const p=W(gu+s*1.55,d/2);post(p[0],p[1],.5,3.6,Y3,K.TIM2,false)}roofAt(GAB,pal.roof,g[0],Y3+3.5,g[1],3.8,1.3,2.4,F.sw?Math.PI/2:0);
+ const g=W(gu,d/2);for(const s of[-1,1]){const p=W(gu+s*1.55,d/2);post(p[0],p[1],.5,3.6,YC,K.TIM2,false)}roofAt(GAB,pal.roof,g[0],YC+3.5,g[1],3.8,1.3,2.4,F.sw?Math.PI/2:0);
  const rd=Math.min(4+R()*1.3,d-6.2);
  house(...W(0,-d/2+.5+rd/2),w-2.4,rd,f,{c:hc(),du:(R()-.5)*3,h:3+R()*.9,gable:pal.gable,rc:pal.roof,win:1});
  const v0=-d/2+.5+rd+.3,v1=d/2-4.4;
  if(w>=12){const rd2=3.4+R()*.9,ll=v1-v0;if(ll>=4)for(const s of[-1,1]){const u=s*(w/2-.5-rd2/2),p=W(u,(v0+v1)/2);if(s<0||R()<.75)house(p[0],p[1],ll,rd2,s<0?fidx(F.lx,F.lz):fidx(-F.lx,-F.lz),{c:hc(),du:(R()-.5)*2,h:2.8+R()*.7,gable:pal.gable,rc:pal.roof})}}
  const cv=(v0+d/2-2.2)/2,ci=Math.floor(R()*3),cp=W((R()-.5)*w*.15,cv);
- if(d-rd>=7.5){if(ci===0){box(cp[0],cp[1],2.8,2,.45,Y3,K.PLN,false);box(cp[0],cp[1],2.1,1.4,.5,Y3,K.DOOR,false)}else if(ci===1){post(cp[0],cp[1],1.5,1.7,Y3,0x8a6a3a,true);roof(cp[0],cp[1],2.2,2.2,Y3+1.6,1.1,K.ROOF2)}else{post(cp[0],cp[1],.8,4.2,Y3,0x5a3a22,true);ell(cp[0],cp[1],4.2,4.2,2.5,Y3+3.8,0x3d6b30)}}
+ if(d-rd>=7.5){if(ci===0){box(cp[0],cp[1],2.8,2,.45,YC,K.PLN,false);box(cp[0],cp[1],2.1,1.4,.5,YC,K.DOOR,false)}else if(ci===1){post(cp[0],cp[1],1.5,1.7,YC,0x8a6a3a,true);roof(cp[0],cp[1],2.2,2.2,YC+1.6,1.1,K.ROOF2)}else{post(cp[0],cp[1],.8,4.2,YC,0x5a3a22,true);ell(cp[0],cp[1],4.2,4.2,2.5,YC+3.8,0x3d6b30)}}
  rec.compounds.push({x:+cx.toFixed(1),z:+cz.toFixed(1),w:+w.toFixed(1),d:+d.toFixed(1),f,gate:[+g[0].toFixed(1),+g[1].toFixed(1)]});const np=W(gu*.5,cv+(ci===2?1.8:1.4));BENL.npc.push({id:wid+'-resident-'+rec.compounds.length,kind:'household',x:+np[0].toFixed(1),z:+np[1].toFixed(1)})}
 const WARDS=[
  {id:'north',name:'North ward',seed:4101,pal:{wall:K.RED,wh:2.7,houses:[K.RED,K.RED2],roof:K.ROOF,gable:false},lanes:[['North ward lane',1,[8,12,7,9]],['North ward lane',-1,[8,13,9,13]],['Avenue frontage',1,[8,12,9,12]],['Ward lane C',1,[8,11,8,11]],['Ward lane C',-1,[8,11,8,11]]]},
@@ -1813,63 +1818,156 @@ WARDS.forEach(Wd=>{const R=mk(Wd.seed),win=WIN[Wd.id];BENL.wards.push({id:Wd.id,
   /* the lane must really be in front of the gate: snapped front edge touches the lane edge */
   const lid2=L.lid==='Avenue frontage'?'Royal Avenue':L.lid;
   if(okRect(cx-hw,cx+hw,cz-hd,cz+hd,lid2)){compound(cx,cz,lw,dd,f,Wd.pal,R,Wd.id);placed.push([cx-hw,cx+hw,cz-hd,cz+hd])}}});
-BENL.kit4={fr,house,stn,strip,lane,mk,fidx,placed};BENL.stats4={rj:RJ,compounds:BENL.wards.map(w=>w.id+':'+w.compounds.length).join(' ')};
+BENL.kit4={fr,house,stn,strip,lane,mk,fidx,placed,compound};BENL.stats4={rj:RJ,compounds:BENL.wards.map(w=>w.id+':'+w.compounds.length).join(' ')};
 }
 /*AYE-B4:PART1-END*/
 {
-const {hall,wallRun,post,pad3,roofAt,HIP,GAB,K,Y3,OV}=BENL.kit,{fr,house,stn,strip,lane,fidx}=BENL.kit4;
-const bench=(x,z,w,d,c)=>box(x,z,w,d,.9,Y3,c||0x6b4423,true),tre=(x,z,s)=>{post(x,z,.9,4.4,Y3,0x5a3a22,true);ell(x,z,s,s,s*.62,Y3+3.7,0x3d6b30);ell(x+s*.25,z-s*.1,s*.7,s*.7,s*.45,Y3+4.4,0x4a7a38)};
-const pit=(x,z,w,d,c)=>{box(x,z,w,d,.08,Y3-.01,c,false);box(x,z-d/2,w+.8,.4,.35,Y3,K.PLN,false);box(x,z+d/2,w+.8,.4,.35,Y3,K.PLN,false);box(x-w/2,z,.4,d,.35,Y3,K.PLN,false);box(x+w/2,z,.4,d,.35,Y3,K.PLN,false)};
+const {hall,wallRun,post,pad3,roofAt,HIP,GAB,K,OV}=BENL.kit,{fr,house,stn,strip,lane,fidx}=BENL.kit4;
+const bench=(x,z,w,d,c)=>box(x,z,w,d,.9,YC,c||0x6b4423,true),tre=(x,z,s)=>{post(x,z,.9,4.4,YC,0x5a3a22,true);ell(x,z,s,s,s*.62,YC+3.7,0x3d6b30);ell(x+s*.25,z-s*.1,s*.7,s*.7,s*.45,YC+4.4,0x4a7a38)};
+const pit=(x,z,w,d,c)=>{box(x,z,w,d,.08,YC-.01,c,false);box(x,z-d/2,w+.8,.4,.35,YC,K.PLN,false);box(x,z+d/2,w+.8,.4,.35,YC,K.PLN,false);box(x-w/2,z,.4,d,.35,YC,K.PLN,false);box(x+w/2,z,.4,d,.35,YC,K.PLN,false)};
 const fence=(x0,z0,x1,z1,gaps)=>{const hz=z0===z1,a0=hz?x0:z0,a1=hz?x1:z1,fx=hz?z0:x0,gs=(gaps||[]).slice().sort((p,q)=>p[0]-q[0]),segs=[];let cur=a0;gs.forEach(g=>{if(g[0]>cur)segs.push([cur,g[0]]);cur=g[1]});if(cur<a1)segs.push([cur,a1]);
- segs.forEach(([a,b])=>{const m=(a+b)/2,L=b-a,B=(len,tt,hh,yy,c,col)=>hz?box(m,fx,len,tt,hh,yy,c,col):box(fx,m,tt,len,hh,yy,c,col);B(L,.3,1.5,Y3,K.TIM2,true);B(L,.36,.16,Y3+1.3,K.TIM,false);B(L,.36,.16,Y3+.7,K.TIM,false);for(let p=a;p<=b+.01;p+=2.6)hz?post(p,fx,.4,1.9,Y3,K.TIM,false):post(fx,p,.4,1.9,Y3,K.TIM,false)})};
-const furnace=(x,z)=>{post(x,z,2,1.9,Y3,0x8a5a3a,true);post(x,z,2.4,.35,Y3+1.9,0x6a3a28,false);post(x,z,1.3,.2,Y3+2.25,0xe0702a,false);stn('furnace','bronze-furnace',x,z)};
+ segs.forEach(([a,b])=>{const m=(a+b)/2,L=b-a,B=(len,tt,hh,yy,c,col)=>hz?box(m,fx,len,tt,hh,yy,c,col):box(fx,m,tt,len,hh,yy,c,col);B(L,.3,1.5,YC,K.TIM2,true);B(L,.36,.16,YC+1.3,K.TIM,false);B(L,.36,.16,YC+.7,K.TIM,false);for(let p=a;p<=b+.01;p+=2.6)hz?post(p,fx,.4,1.9,YC,K.TIM,false):post(fx,p,.4,1.9,YC,K.TIM,false)})};
+const furnace=(x,z)=>{post(x,z,2,1.9,YC,0x8a5a3a,true);post(x,z,2.4,.35,YC+1.9,0x6a3a28,false);post(x,z,1.3,.2,YC+2.25,0xe0702a,false);stn('furnace','bronze-furnace',x,z)};
 const G=(id,name,rect)=>{const g={id,name,rect,stations:[]};BENL.guilds.push(g);return g};
 /* ---------- Igun bronze-casting quarter (design reference to the Igun Eronmwon guild tradition; layout is invented) ---------- */
 {G('bronze','Igun bronze-casting quarter',[214,254,288,322]);const x0=214.5,x1=253.5,z0=288.5,z1=321.5,o={h:2.8,t:1,c:K.RED2};
  wallRun(x0,z0,x1,z0,[],{...o,out:-1});wallRun(x0,z1,x1,z1,[[231,237]],o);wallRun(x0,z0,x0,z1,[[304,310]],{...o,out:-1});wallRun(x1,z0,x1,z1,[[300,306]],o);
- hall('igun-cast',227,296.2,16,7,0,{open:1,h:3.8,rh:3.2,c:K.RED2});[222.5,226,229.5].forEach(x=>furnace(x,294.2));box(224.2,296.4,.6,1.4,.5,Y3,K.TIM,false);box(227.7,296.4,.6,1.4,.5,Y3,K.TIM,false);box(233,295.6,.9,.6,.8,Y3,K.BLK,true);stn('anvil','anvil',233,295.6);
- [[221,297.6],[223.6,298.2],[230.5,298],[232.5,298.4]].forEach(p=>box(p[0],p[1],1.1,.7,.35,Y3,0xb07a4a,false));
- hall('igun-finish',245.5,296,12,7,0,{h:3.6,win:2,plq:3,du:-2,dw:2.4,c:K.RED});for(let i=0;i<3;i++)box(240.5+i*3.4,299.9,1.6,.12,.6,Y3+.3,K.BRZ,false);stn('wax','wax-modelling',245.5,296);
+ hall('igun-cast',227,296.2,16,7,0,{open:1,h:3.8,rh:3.2,c:K.RED2});[222.5,226,229.5].forEach(x=>furnace(x,294.2));box(224.2,296.4,.6,1.4,.5,YC,K.TIM,false);box(227.7,296.4,.6,1.4,.5,YC,K.TIM,false);box(233,295.6,.9,.6,.8,YC,K.BLK,true);stn('anvil','anvil',233,295.6);
+ [[221,297.6],[223.6,298.2],[230.5,298],[232.5,298.4]].forEach(p=>box(p[0],p[1],1.1,.7,.35,YC,0xb07a4a,false));
+ hall('igun-finish',245.5,296,12,7,0,{h:3.6,win:2,plq:3,du:-2,dw:2.4,c:K.RED});for(let i=0;i<3;i++)box(240.5+i*3.4,299.9,1.6,.12,.6,YC+.3,K.BRZ,false);stn('wax','wax-modelling',245.5,296);
  hall('igun-guild',246,314.5,14,8,2,{h:4.2,ver:2.6,win:3,plq:3,du:3,c:K.RED});BENL.npc.push({id:'igun-master',kind:'craftsman',x:243,z:306.4});
  house(221,316,8,6,3,{c:K.RED2,gable:true,h:3.3});
- [[218,301.2,2.2],[220.8,302.4,1.8]].forEach(p=>ell(p[0],p[1],p[2],p[2],.9,Y3,0x2a1c14));pit(232,308.5,5,5,0x2a1c14);ell(232,308.5,1.4,1.4,.5,Y3+.1,0xe0702a);stn('casting-pit','casting-pit',232,308.5);
- bench(224,312.6,5,1.2);bench(241,304.6,4,1.2);for(let i=0;i<4;i++)box(243.5+i*.9,304.6,.8,.35,.12,Y3+.9,K.BRZ,false);ell(222,312,.7,.7,.6,Y3+.9,K.BRZ2);
- box(229.5,319.4,3.4,.9,.8,Y3,0x4a6a7a,true);for(let i=0;i<3;i++)box(250.5,291.6+i*1.1,.9,.5,.4,Y3+(i%2)*.4,K.BRZ,false);
+ [[218,301.2,2.2],[220.8,302.4,1.8]].forEach(p=>ell(p[0],p[1],p[2],p[2],.9,YC,0x2a1c14));pit(232,308.5,5,5,0x2a1c14);ell(232,308.5,1.4,1.4,.5,YC+.1,0xe0702a);stn('casting-pit','casting-pit',232,308.5);
+ bench(224,312.6,5,1.2);bench(241,304.6,4,1.2);for(let i=0;i<4;i++)box(243.5+i*.9,304.6,.8,.35,.12,YC+.9,K.BRZ,false);ell(222,312,.7,.7,.6,YC+.9,K.BRZ2);
+ box(229.5,319.4,3.4,.9,.8,YC,0x4a6a7a,true);for(let i=0;i<3;i++)box(250.5,291.6+i*1.1,.9,.5,.4,YC+(i%2)*.4,K.BRZ,false);
  BENL.npc.push({id:'caster-1',kind:'craftsman',x:225,z:298.6},{id:'caster-2',kind:'craftsman',x:229,z:298.6},{id:'finisher',kind:'craftsman',x:243,z:301.6});BENL.guilds[0].stations=BENL.stations.filter(s=>s.x>=214&&s.x<=254&&s.z>=288&&s.z<=322).length}
 /* ---------- ivory and wood carvers ---------- */
 {G('carvers','Ivory and wood carvers',[180,210,296,322]);const x0=180.5,x1=209.5,z0=296.5,z1=321.5,o={h:2.8,t:1,c:K.RED2};
  wallRun(x0,z0,x1,z0,[],{...o,out:-1});wallRun(x0,z1,x1,z1,[[193,198]],o);wallRun(x0,z0,x0,z1,[[306,310]],{...o,out:-1});wallRun(x1,z0,x1,z1,[[307,311]],o);
- hall('wood-shed',192,303,16,6.5,0,{open:1,h:3.8,rh:3.2,c:K.RED});bench(188,303.2,3.6,1.1);bench(196,303.2,3.6,1.1);stn('bench','wood-carving',188,303.2);stn('bench','wood-carving',196,303.2);for(let i=0;i<3;i++)box(187+i*.8,303.2,.4,.4,.4,Y3+.9,0x6b4423,false);
+ hall('wood-shed',192,303,16,6.5,0,{open:1,h:3.8,rh:3.2,c:K.RED});bench(188,303.2,3.6,1.1);bench(196,303.2,3.6,1.1);stn('bench','wood-carving',188,303.2);stn('bench','wood-carving',196,303.2);for(let i=0;i<3;i++)box(187+i*.8,303.2,.4,.4,.4,YC+.9,0x6b4423,false);
  hall('ivory-room',204.5,303,8,6.5,0,{h:3.6,win:1,plq:2,du:1.5,dw:2.2,c:K.RED2});stn('bench','ivory-carving',204.5,303);
- house(205,316,6,5,1,{c:K.RED,h:3.2});for(let k=0;k<3;k++){box(186.2,316.4-k*0,4,.8,.8,Y3+k*.8,0x5a3a22,k===0);box(189.5,318,4,.8,.8,Y3+k*.8,0x4a2f1a,k===0)}
- post(184.5,311,.4,2.6,Y3,K.TIM,false);post(188.5,311,.4,2.6,Y3,K.TIM,false);box(186.5,311,4.6,.3,.3,Y3+2.5,K.TIM2,false);for(let i=0;i<3;i++)box(185.4+i*1.2,311,.8,.12,1.6,Y3+.8,[0x6b4423,0x8a5a2f,0x5a3a22][i],false);
- for(const x of[190.5,201.2])for(let i=0;i<2;i++)box(x+i*1.1,319.6,.9,.2,1.8,Y3,[K.TIM2,0x6b4423][i],false);bench(198,314.6,3.6,1.2);for(let i=0;i<2;i++){box(197+i*1.1,314.6,.2,.2,.9,Y3+.9,K.IVO,false)}box(199.4,314.6,.5,.5,.4,Y3+.9,0x6b4423,false);
- box(185,300,.9,.9,.5,Y3,0xc9a07a,false);BENL.npc.push({id:'carver-1',kind:'craftsman',x:190,z:305.4},{id:'carver-2',kind:'craftsman',x:197,z:305.4},{id:'ivory-master',kind:'craftsman',x:204.5,z:306.8});BENL.guilds[1].stations=BENL.stations.filter(s=>s.x>=180&&s.x<=210&&s.z>=296&&s.z<=322).length}
+ house(205,316,6,5,1,{c:K.RED,h:3.2});for(let k=0;k<3;k++){box(186.2,316.4-k*0,4,.8,.8,YC+k*.8,0x5a3a22,k===0);box(189.5,318,4,.8,.8,YC+k*.8,0x4a2f1a,k===0)}
+ post(184.5,311,.4,2.6,YC,K.TIM,false);post(188.5,311,.4,2.6,YC,K.TIM,false);box(186.5,311,4.6,.3,.3,YC+2.5,K.TIM2,false);for(let i=0;i<3;i++)box(185.4+i*1.2,311,.8,.12,1.6,YC+.8,[0x6b4423,0x8a5a2f,0x5a3a22][i],false);
+ for(const x of[190.5,201.2])for(let i=0;i<2;i++)box(x+i*1.1,319.6,.9,.2,1.8,YC,[K.TIM2,0x6b4423][i],false);bench(198,314.6,3.6,1.2);for(let i=0;i<2;i++){box(197+i*1.1,314.6,.2,.2,.9,YC+.9,K.IVO,false)}box(199.4,314.6,.5,.5,.4,YC+.9,0x6b4423,false);
+ box(185,300,.9,.9,.5,YC,0xc9a07a,false);BENL.npc.push({id:'carver-1',kind:'craftsman',x:190,z:305.4},{id:'carver-2',kind:'craftsman',x:197,z:305.4},{id:'ivory-master',kind:'craftsman',x:204.5,z:306.8});BENL.guilds[1].stations=BENL.stations.filter(s=>s.x>=180&&s.x<=210&&s.z>=296&&s.z<=322).length}
 /* ---------- weavers ---------- */
-{G('weavers','Weavers',[158,170,308,322]);hall('weave-shed',163,315,12,6,3,{open:1,h:3.2,rh:2.6,c:K.RED2});for(const z of[311.6,317.4]){post(161.4,z-1,.3,2.2,Y3,K.TIM,false);post(161.4,z+1,.3,2.2,Y3,K.TIM,false);box(161.4,z,.3,2.4,.2,Y3+2,K.TIM,false);box(161.6,z,.1,1.8,1.5,Y3+.4,z<314?0x2b4a8a:0xb23a2e,false);stn('loom','weaving',163.6,z)}
- post(168.6,310,.3,2.4,Y3,K.TIM,false);post(168.6,320.6,.3,2.4,Y3,K.TIM,false);for(let i=0;i<4;i++)box(168.6,311.6+i*2.2,.1,1.7,1.4,Y3+.8,[0x2b4a8a,0xe8e0cc,0xd8a43a,0xb23a2e][i],false);ell(166.6,309.6,.9,.9,.7,Y3,0x24407a);BENL.npc.push({id:'weaver',kind:'craftsman',x:164.2,z:314.4});BENL.guilds[2].stations=2}
+{G('weavers','Weavers',[158,170,308,322]);hall('weave-shed',163,315,12,6,3,{open:1,h:3.2,rh:2.6,c:K.RED2});for(const z of[311.6,317.4]){post(161.4,z-1,.3,2.2,YC,K.TIM,false);post(161.4,z+1,.3,2.2,YC,K.TIM,false);box(161.4,z,.3,2.4,.2,YC+2,K.TIM,false);box(161.6,z,.1,1.8,1.5,YC+.4,z<314?0x2b4a8a:0xb23a2e,false);stn('loom','weaving',163.6,z)}
+ post(168.6,310,.3,2.4,YC,K.TIM,false);post(168.6,320.6,.3,2.4,YC,K.TIM,false);for(let i=0;i<4;i++)box(168.6,311.6+i*2.2,.1,1.7,1.4,YC+.8,[0x2b4a8a,0xe8e0cc,0xd8a43a,0xb23a2e][i],false);ell(166.6,309.6,.9,.9,.7,YC,0x24407a);BENL.npc.push({id:'weaver',kind:'craftsman',x:164.2,z:314.4});BENL.guilds[2].stations=2}
 /* ---------- potters and dyers (north-west wedge) ---------- */
-{G('potters','Potters and dyers',[200,215,272,293]);hall('pottery-shed',209,285.5,10,5,0,{open:1,h:3.2,rh:2.6,c:K.RED2});ell(206,279.6,4,4,3.2,Y3,0x9a5a3a);box(206,281.6,1.2,.3,1,Y3,K.DOOR,false);stn('kiln','pottery-kiln',206,279.6);
- for(let i=0;i<6;i++)ell(204.4+i*1.5,288.4,.9,.9,.85,Y3,[0xa5522f,0x8a4a2a,0xb5703f][i%3]);ell(203.6,283.8,3,2.2,1.1,Y3,0x8a5a3a);pit(211,279,3,2.2,0x24407a);pit(211,282.6,3,2.2,0x3a3a7a);stn('dye-pit','dyeing',211,279);stn('dye-pit','dyeing',211,282.6);
- post(213,276.6,.3,2.4,Y3,K.TIM,false);post(207,276.6,.3,2.4,Y3,K.TIM,false);for(let i=0;i<3;i++)box(208+i*1.7,276.6,1.4,.1,1.5,Y3+.8,[0x24407a,0xe8e0cc,0x3a7a4a][i],false);BENL.npc.push({id:'potter',kind:'craftsman',x:209,z:288.6},{id:'dyer',kind:'craftsman',x:209,z:281});BENL.guilds[3].stations=4}
+{G('potters','Potters and dyers',[200,215,272,293]);hall('pottery-shed',209,285.5,10,5,0,{open:1,h:3.2,rh:2.6,c:K.RED2});ell(206,279.6,4,4,3.2,YC,0x9a5a3a);box(206,281.6,1.2,.3,1,YC,K.DOOR,false);stn('kiln','pottery-kiln',206,279.6);
+ for(let i=0;i<6;i++)ell(204.4+i*1.5,288.4,.9,.9,.85,YC,[0xa5522f,0x8a4a2a,0xb5703f][i%3]);ell(203.6,283.8,3,2.2,1.1,YC,0x8a5a3a);pit(211,279,3,2.2,0x24407a);pit(211,282.6,3,2.2,0x3a3a7a);stn('dye-pit','dyeing',211,279);stn('dye-pit','dyeing',211,282.6);
+ post(213,276.6,.3,2.4,YC,K.TIM,false);post(207,276.6,.3,2.4,YC,K.TIM,false);for(let i=0;i<3;i++)box(208+i*1.7,276.6,1.4,.1,1.5,YC+.8,[0x24407a,0xe8e0cc,0x3a7a4a][i],false);BENL.npc.push({id:'potter',kind:'craftsman',x:209,z:288.6},{id:'dyer',kind:'craftsman',x:209,z:281});BENL.guilds[3].stations=4}
 /* ---------- stables ---------- */
 {const x0=176.5,x1=200.5,z0=351.5,z1=365.5;fence(x0,z0,x1,z0,[]);fence(x0,z1,x1,z1,[[186,190]]);fence(x0,z0,x0,z1,[]);fence(x1,z0,x1,z1,[[356,360]]);
- hall('stable-shed',188.5,355.9,22,5,0,{open:1,h:3.2,rh:2.8,c:K.RED2});for(let i=1;i<5;i++)box(177.6+i*4.4,356,.25,4,1.5,Y3,K.TIM2,true);for(let i=0;i<5;i++)box(179.8+i*4.4,353.9,2.4,.6,.8,Y3,K.TIM,true);
- house(180.2,361.8,6,5,3,{c:0xb5703f,gable:true,h:3.2});for(let i=0;i<3;i++)box(184.6,360.4+i*1.1,1.4,.9,.6,Y3,0xd8c27a,false);
- box(196.2,362,1.6,1.2,.9,Y3,K.BLK,true);box(194.4,362,.7,.5,.8,Y3,0x6a6a6a,true);stn('forge','farrier',195.4,362);
- box(192,362.6,3.2,.9,.8,Y3,0x4a6a7a,true);post(198.8,354.6,.4,1.4,Y3,K.TIM,false);post(198.8,362,.4,1.4,Y3,K.TIM,false);
+ hall('stable-shed',188.5,355.9,22,5,0,{open:1,h:3.2,rh:2.8,c:K.RED2});for(let i=1;i<5;i++)box(177.6+i*4.4,356,.25,4,1.5,YC,K.TIM2,true);for(let i=0;i<5;i++)box(179.8+i*4.4,353.9,2.4,.6,.8,YC,K.TIM,true);
+ house(180.2,361.8,6,5,3,{c:0xb5703f,gable:true,h:3.2});for(let i=0;i<3;i++)box(184.6,360.4+i*1.1,1.4,.9,.6,YC,0xd8c27a,false);
+ box(196.2,362,1.6,1.2,.9,YC,K.BLK,true);box(194.4,362,.7,.5,.8,YC,0x6a6a6a,true);stn('forge','farrier',195.4,362);
+ box(192,362.6,3.2,.9,.8,YC,0x4a6a7a,true);post(198.8,354.6,.4,1.4,YC,K.TIM,false);post(198.8,362,.4,1.4,YC,K.TIM,false);
  BENL.stables={yard:[x0,x1,z0,z1],gates:[[188,z1],[x1,358]],routes:['Animal yard track','Stable lane'],stalls:5};BENL.npc.push({id:'stable-master',kind:'groom',x:190,z:357.8},{id:'groom',kind:'groom',x:193,z:360.5},{id:'farrier',kind:'craftsman',x:193.4,z:359.2})}
 /* ---------- sacred and ceremonial spaces ---------- */
-const stree=(x,z,s)=>{tre(x,z,s);box(x,z,1.5,1.5,.22,Y3+1.6,K.WHT,false);for(let a=0;a<8;a++)box(x+Math.cos(a*.785)*(s*.34+1),z+Math.sin(a*.785)*(s*.34+1),.9,.9,.3,Y3,0x8a6a4a,false)};
+const stree=(x,z,s)=>{tre(x,z,s);box(x,z,1.5,1.5,.22,YC+1.6,K.WHT,false);for(let a=0;a<8;a++)box(x+Math.cos(a*.785)*(s*.34+1),z+Math.sin(a*.785)*(s*.34+1),.9,.9,.3,YC,0x8a6a4a,false)};
 const shrineHut=(x,z,f)=>{house(x,z,5,3.6,f,{c:K.RED2,h:2.8,gable:true})};
 {const x0=344.5,x1=359.5,z0=334.5,z1=347.5,o={h:2.6,t:.9,c:K.RED2};wallRun(x0,z0,x1,z0,[],{...o,out:-1});wallRun(x0,z1,x1,z1,[],o);wallRun(x0,z0,x0,z1,[[338.8,341.6]],{...o,out:-1});wallRun(x1,z0,x1,z1,[],o);
- pad3(345,359,335,347,0xd8c29a,.06);box(352,340.4,4.2,4.2,.5,Y3,K.PLN,true);box(352,340.4,3.2,3.2,.5,Y3+.5,K.RED2,false);box(352,340.4,2.2,2.2,.5,Y3+1,K.BRZ2,false);box(352,340.4,4.3,.12,.18,Y3+.2,K.WHT,false);post(350.6,339,.35,2.2,Y3,K.BRZ,false);post(353.4,339,.35,2.2,Y3,K.BRZ,false);[[349.6,342.6],[354.4,342.8],[352,338]].forEach(p=>ell(p[0],p[1],.8,.8,.7,Y3,0xa5522f));
+ pad3(345,359,335,347,0xd8c29a,.06);box(352,340.4,4.2,4.2,.5,YC,K.PLN,true);box(352,340.4,3.2,3.2,.5,YC+.5,K.RED2,false);box(352,340.4,2.2,2.2,.5,YC+1,K.BRZ2,false);box(352,340.4,4.3,.12,.18,YC+.2,K.WHT,false);post(350.6,339,.35,2.2,YC,K.BRZ,false);post(353.4,339,.35,2.2,YC,K.BRZ,false);[[349.6,342.6],[354.4,342.8],[352,338]].forEach(p=>ell(p[0],p[1],.8,.8,.7,YC,0xa5522f));
  stree(356.6,337.6,5);shrineHut(356.6,344.2,1);BENL.sacred.push({id:'shrine-court',kind:'sacred-courtyard',rect:[x0,x1,z0,z1],gate:[344.5,340.2]});BENL.npc.push({id:'shrine-priest',kind:'priest',x:350,z:343.4})}
-{lane('Grove path',[[318,352],[322,356]],2.6);[[314,358],[324.6,357],[333,356]].forEach((p,i)=>{stree(p[0],p[1],4.6+i*.5);ell(p[0]+2.4,p[1]+1.2,.8,.8,.7,Y3,0xa5522f)});BENL.sacred.push({id:'sacred-grove',kind:'protected-grove',rect:[308,338,354,361]});BENL.npc.push({id:'grove-keeper',kind:'priest',x:320,z:354.2})}
-{const x=324,z=340.6;box(x,z,3.4,3.4,.8,Y3,K.PLN,true);box(x,z,1.3,1.3,4.6,Y3+.8,K.RED2,true);for(let i=0;i<4;i++)box(x,z,1.45,1.45,.3,Y3+1.4+i*1.2,K.BRZ,false);for(const[dx,dz]of[[0,1],[0,-1],[1,0],[-1,0]])box(x+dx*.7,z+dz*.7,dx?.1:.9,dz?.1:.9,.9,Y3+2.4,K.BRZ,false);ell(x,z,1.5,1.5,1.4,Y3+5.4,K.BRZ);for(const dx of[-4.2,4.2]){box(x+dx,z,2,2,.5,Y3,K.PLN,true);box(x+dx,z,.9,.9,2.6,Y3+.5,K.RED2,true);box(x+dx,z,1,1,.25,Y3+1.6,K.BRZ,false);ell(x+dx,z,.8,.8,.7,Y3+3.1,K.BRZ2)}BENL.sacred.push({id:'ceremonial-pillar',kind:'sculptural-landmark',x,z})}
-BENL.gates.forEach(g=>{if(!g.major)return;const e=g.pw/2+7,n=-12,x=g.x+g.ex*e+g.nx*n,z=g.z+g.ez*e+g.nz*n;box(x,z,1.8,1.8,.5,Y3,K.PLN,true);box(x,z,1.1,1.1,.8,Y3+.5,K.RED2,false);box(x,z,1.2,.1,.3,Y3+.9,K.WHT,false);ell(x+1.2,z,.6,.6,.5,Y3,0xa5522f);roofAt(GAB,K.ROOF,x,Y3+2.7,z,2.2,1,1.8,0);post(x-.85,z-.85,.2,1.8,Y3+.5,K.TIM,false);post(x+.85,z-.85,.2,1.8,Y3+.5,K.TIM,false);BENL.sacred.push({id:'gate-shrine-'+g.id,kind:'wayside-shrine',x:+x.toFixed(1),z:+z.toFixed(1)})});
+{lane('Grove path',[[318,352],[322,356]],2.6);[[314,358],[324.6,357],[333,356]].forEach((p,i)=>{stree(p[0],p[1],4.6+i*.5);ell(p[0]+2.4,p[1]+1.2,.8,.8,.7,YC,0xa5522f)});BENL.sacred.push({id:'sacred-grove',kind:'protected-grove',rect:[308,338,354,361]});BENL.npc.push({id:'grove-keeper',kind:'priest',x:320,z:354.2})}
+{const x=324,z=340.6;box(x,z,3.4,3.4,.8,YC,K.PLN,true);box(x,z,1.3,1.3,4.6,YC+.8,K.RED2,true);for(let i=0;i<4;i++)box(x,z,1.45,1.45,.3,YC+1.4+i*1.2,K.BRZ,false);for(const[dx,dz]of[[0,1],[0,-1],[1,0],[-1,0]])box(x+dx*.7,z+dz*.7,dx?.1:.9,dz?.1:.9,.9,YC+2.4,K.BRZ,false);ell(x,z,1.5,1.5,1.4,YC+5.4,K.BRZ);for(const dx of[-4.2,4.2]){box(x+dx,z,2,2,.5,YC,K.PLN,true);box(x+dx,z,.9,.9,2.6,YC+.5,K.RED2,true);box(x+dx,z,1,1,.25,YC+1.6,K.BRZ,false);ell(x+dx,z,.8,.8,.7,YC+3.1,K.BRZ2)}BENL.sacred.push({id:'ceremonial-pillar',kind:'sculptural-landmark',x,z})}
+BENL.gates.forEach(g=>{if(!g.major)return;const e=g.pw/2+7,n=-12,x=g.x+g.ex*e+g.nx*n,z=g.z+g.ez*e+g.nz*n;box(x,z,1.8,1.8,.5,YC,K.PLN,true);box(x,z,1.1,1.1,.8,YC+.5,K.RED2,false);box(x,z,1.2,.1,.3,YC+.9,K.WHT,false);ell(x+1.2,z,.6,.6,.5,YC,0xa5522f);roofAt(GAB,K.ROOF,x,YC+2.7,z,2.2,1,1.8,0);post(x-.85,z-.85,.2,1.8,YC+.5,K.TIM,false);post(x+.85,z-.85,.2,1.8,YC+.5,K.TIM,false);BENL.sacred.push({id:'gate-shrine-'+g.id,kind:'wayside-shrine',x:+x.toFixed(1),z:+z.toFixed(1)})});
 BENL.stats4.guilds=BENL.guilds.map(g=>g.id+':'+g.stations).join(' ');BENL.stats4.sacred=BENL.sacred.length;BENL.stats4.stations=BENL.stations.length}
 /*AYE-B4:END*/
+</script>
+<script type="text/plain" data-aye-chunk="10e" data-m="Loading the environment." data-d="Benin outskirts, environment, night lighting and ambient life" data-k="3">
+
+/*AYE-B5:BEGIN Benin City Phase 5: outskirts (hamlets, farms, groves, palms, stream footbridge, river landing, routes and waystones), night lighting data, smoke, banners, ambient people and animals, positional sounds. Own seeded generator; no rnd().*/
+BENL.outskirts={compounds:[],fields:[],groves:[],palms:[],hamlets:[],waystones:[],bridge:null,landing:null};BENL.lights=[];BENL.glow=[];BENL.smoke=[];BENL.banners=[];BENL.horses=[];BENL.goats=[];BENL.sounds=[];BENL.palmData=[];
+BENL.wards.push({id:'rural',name:'Rural family compounds',compounds:[]});
+{
+const {hall,wallRun,post,pad3,roofAt,HIP,GAB,K,OV}=BENL.kit,{fr,house,stn,strip,lane,mk,fidx,compound}=BENL.kit4;
+const solid=(x,z)=>AB.some(a=>a[4]>1.2&&x>a[0]-.3&&x<a[1]+.3&&z>a[2]-.3&&z<a[3]+.3);
+const LT=(x,z,h,y)=>{if(solid(x,z))return;h=h||2.6;BENL.lights.push([+x.toFixed(1),+z.toFixed(1),h,y]);lan(x,z,h,y===undefined?gh(x,z):y)};
+const GL=(x,y,z,sx,sy,sz)=>{BENL.glow.push([x,y,z,sx,sy,sz]);gl(x,y,z,sx,sy,sz)};
+const SM=(x,y,z)=>{BENL.smoke.push([x,y,z]);SMK.push([x,y,z])};
+const BN=(x,y,z,c,s)=>{BENL.banners.push([x,y,z,c,s]);BAN.push([x,y,z,c,s])};
+const NP=(k,x,z,tx,tz,c)=>{NPCS.push([k,x,z,tx,tz,Object.assign({b:1},c||{})])};/* b:1 marks Benin people: they are hidden when the player is far away */
+const RD=0xb83a2a,WHT=0xe8e0cc,IND=0x2b4a8a,OCH=0xd8a43a,GRN=0x3a7a4a,DK=0x5a3a22;
+const dseg=(x,z,pts)=>{let m=1e9;for(let i=0;i<pts.length-1;i++){const a=pts[i],b=pts[i+1],dx=b[0]-a[0],dz=b[1]-a[1],t=cl(((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1),0,1);m=Math.min(m,Math.hypot(x-a[0]-dx*t,z-a[1]-dz*t))}return m};
+/* ---------- routes (outer roads and footpaths) ---------- */
+BENR.forEach(r=>{const earth=r.w>=6;strip(r.pts,r.w,earth?0xb4693f:0xc08a5c,earth?.075:.09);BENL.streets.push({id:r.id,w:r.w,pts:r.pts})});
+const ROUTES=BENL.streets.filter(s=>/outer|road|path|footpath|Stream|landing/.test(s.id)&&s.pts.some(p=>benDist(p[0],p[1])>-2));
+const okOut=(x0,x1,z0,z1,keepRoad)=>{let mn=9,mx=-9;for(let x=x0;x<=x1;x+=3)for(let z=z0;z<=z1;z+=3){const h=gh(x,z),sl=Math.max(Math.abs(gh(x+3,z)-h),Math.abs(gh(x,z+3)-h));if(h<-.1||h>2.8||sl>.55)return 0;mn=Math.min(mn,h);mx=Math.max(mx,h);if(benDist(x,z)<16)return 0;for(const s of BENL.streets){if(dseg(x,z,s.pts)<s.w/2+(keepRoad||1.4))return 0}}
+ if(mx-mn>.9)return 0;for(const q of OCC)if(x1>q[0]-1.2&&x0<q[1]+1.2&&z1>q[2]-1.2&&z0<q[3]+1.2)return 0;for(const a of AB)if(a[4]>1&&a[1]>x0-1&&a[0]<x1+1&&a[3]>z0-1&&a[2]<z1+1)return 0;for(const q of TR)if(q[0]>x0-q[2]-1.2&&q[0]<x1+q[2]+1.2&&q[1]>z0-q[2]-1.2&&q[1]<z1+q[2]+1.2)return 0;return mn};
+const OCC=[];
+/* ---------- stream footbridge (NE gate path crosses the stream east of the city) ---------- */
+{const zc=255.5,xa=369,xb=403,yb=1.15;PL.push([xa,xb,zc-1.7,zc+1.7,yb]);const len=xb-xa,cx=(xa+xb)/2;rbox(cx,zc,3.4,len,.22,yb-.22,0x7a4a2a,Math.PI/2);for(let x=xa+1;x<=xb;x+=3.4){post(x,zc-1.5,.34,1.1,yb,K.TIM,false);post(x,zc+1.5,.34,1.1,yb,K.TIM,false)}
+ for(const s of[-1,1]){box(cx,zc+s*1.55,len,.14,1.0,yb,K.TIM2,true)}for(let x=xa+3;x<xb-2;x+=6){for(const s of[-1,1])post(x,zc+s*1.1,.5,yb+3.4,-2.4,K.TIM,false)}BENL.outskirts.bridge={rect:[xa,xb,zc-1.7,zc+1.7],y:yb};
+ for(let i=0;i<22;i++){const side=i%2?1:-1,x=(side<0?369:402)+((i*5)%7)*.6,z=243+((i*7)%23);if(gh(x,z)>-.4&&gh(x,z)<1.2){box(x,z,.1,.1,1.5+(i%3)*.3,gh(x,z),0x4a6a2a,false);box(x,z,.2,.2,.28,gh(x,z)+1.5+(i%3)*.3,0x6b4423,false)}}
+ [[368,246,1.6],[367,250,1.2],[404,248,1.3]].forEach(([x,z,s])=>{if(gh(x,z)>-.5)ell(x,z,s,s*.8,.5,gh(x,z),0x8a8a7a)});LT(368.5,252.6,2.4);LT(403.5,258,2.4)}
+/* ---------- river landing (south): jetty, canoes, nets ---------- */
+{const x=273,z0=398,z1=410,yb=.95;PL.push([x-1.5,x+1.5,z0,z1,yb]);rbox(x,(z0+z1)/2,3,z1-z0,.2,yb-.2,0x7a4a2a,0);for(let z=z0+1;z<=z1;z+=3.5)for(const s of[-1,1])post(x+s*1.4,z,.4,yb+3,-2.8,K.TIM,false);BENL.outskirts.landing={x,z:z0,rect:[x-1.5,x+1.5,z0,z1]};
+ for(const[cx,cz,r]of[[262,398,.35],[284,397,-.3],[290,394.5,.2]]){const ry=r;rbox(cx,cz,.9,4.4,.5,gh(cx,cz)+.1,0x6b4a2b,ry);rbox(cx,cz,.6,3.8,.12,gh(cx,cz)+.55,0x3a2a1a,ry);rbox(cx+.4,cz+.6,.12,2.2,.1,gh(cx,cz)+.2,0x8a6a3a,ry+.5)}
+ post(257,402,.3,2.2,gh(257,402),K.TIM,false);post(262,404.5,.3,2.2,gh(262,404.5),K.TIM,false);box(259.5,403.2,5.4,.12,.12,gh(259.5,403.2)+1.9,K.TIM,false);for(let i=0;i<4;i++)box(258+i*1.2,403.2,1,.08,1.4,gh(258,403.2)+.5,i%2?0x6a8a6a:0x8a8a6a,false);LT(270,396.5,2.4);LT(276,396.5,2.4);SM(266,gh(266,400)+1,400);
+ NP('idle',269,401,273,404,{torso:IND,hat:0xc9b060});NP('idle',280,396,276,399,{torso:OCH,hat:0xc9b060})}
+/* ---------- hamlets: rural compounds along the routes ---------- */
+const PAL=[{wall:0xb5703f,wh:2.3,houses:[0xb5703f,0xc9a07a,K.RED2],roof:0x7a5a2a,gable:true},{wall:0xc2834a,wh:2.2,houses:[0xc2834a,0xb88a63],roof:0x5b4028,gable:true}];
+const near=(x,z)=>{let b=null,bd=1e9;for(const s of BENL.streets){if(/Wall lane|Avenue/.test(s.id))continue;for(let i=0;i<s.pts.length-1;i++){const a=s.pts[i],c=s.pts[i+1],dx=c[0]-a[0],dz=c[1]-a[1],t=cl(((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1),0,1),qx=a[0]+dx*t,qz=a[1]+dz*t,d=Math.hypot(x-qx,z-qz);if(d<bd){bd=d;b={q:[qx,qz],w:s.w}}}}return b?{d:bd,q:b.q,w:b.w}:null};
+let hi=0;for(const z of BENX.filter(c=>c[3]==='hamlet')){hi++;const R=mk(5100+hi),H={id:'hamlet-'+hi,x:z[0],z:z[1],compounds:0};const maxc=z[2]>=26?5:2;
+ for(let at=0;at<2200&&H.compounds<maxc;at++){const a=R()*6.283,r=R()*(z[2]-8),px=z[0]+Math.cos(a)*r,pz=z[1]+Math.sin(a)*r,n=near(px,pz);if(!n||n.d>30)continue;
+  const vx=n.q[0]-px,vz=n.q[1]-pz,vert=Math.abs(vx)>Math.abs(vz),sx=vert?Math.sign(vx):0,sz=vert?0:Math.sign(vz);if(!sx&&!sz)continue;
+  const lw=9+R()*5,dd=10+R()*3.5,L=Math.hypot(vx,vz)||1,cphi=Math.max(.4,Math.abs(vert?vx/L:vz/L)),sphi=Math.sqrt(1-cphi*cphi),off=(n.w/2+1.4+lw/2*sphi)/cphi+dd/2,cx=vert?n.q[0]-sx*off:px,cz=vert?pz:n.q[1]-sz*off,hw=vert?dd/2:lw/2,hd=vert?lw/2:dd/2,f=fidx(sx,sz);if(f<0)continue;
+  const base=okOut(cx-hw,cx+hw,cz-hd,cz+hd,.5);if(base===0)continue;OCC.push([cx-hw,cx+hw,cz-hd,cz+hd]);
+  YC=base-.02;compound(cx,cz,lw,dd,f,PAL[H.compounds%2],R,'rural');YC=gh(316,290);H.compounds++;BENL.outskirts.compounds.push({x:+cx.toFixed(1),z:+cz.toFixed(1),w:+lw.toFixed(1),d:+dd.toFixed(1),f,hamlet:H.id});
+  const fp=fr(cx,cz,f).W(0,dd/2+2.2);LT(fp[0],fp[1],2.3);SM(cx,base+3.2,cz)}
+ BENL.outskirts.hamlets.push(H)}
+/* ---------- fields: tilled ridges with crops ---------- */
+let fi=0;const CROPS=[['yam',0x4a7a3a],['cassava',0x6a8a4a],['maize',0xa8b04a],['yam',0x4a7a3a]];
+for(const z of BENX.filter(c=>c[3]==='field')){const R=mk(5200+fi);for(let k=0;k<2;k++)for(let at=0;at<500;at++){const a=R()*6.283,r=R()*(z[2]-6),cx=z[0]+Math.cos(a)*r,cz=z[1]+Math.sin(a)*r,w=12+R()*4,d=8+R()*3,base=okOut(cx-w/2,cx+w/2,cz-d/2,cz+d/2,3);if(base===0)continue;OCC.push([cx-w/2,cx+w/2,cz-d/2,cz+d/2]);
+  const[kind,col]=CROPS[(fi+k)%4];fi++;rbox(cx,cz,w,d,.1,base-.02,0x8a4a2a,0);for(let zz=cz-d/2+1.2;zz<cz+d/2-.6;zz+=2.2){rbox(cx,zz,w-1,.8,.42,base-.05,0x7a4426,0);if(kind==='yam')rbox(cx,zz,w-1.4,.55,.22,base+.3,col,0);else if(kind==='cassava'){for(let xx=cx-w/2+1.4;xx<cx+w/2-1;xx+=1.8)box(xx,zz,.14,.14,1.1,base+.3,0x7a5a3a,false)}else{for(let xx=cx-w/2+1.2;xx<cx+w/2-1;xx+=1.5)box(xx,zz,.16,.16,1.8,base+.3,col,false)}}
+  BENL.outskirts.fields.push({kind,x:+cx.toFixed(1),z:+cz.toFixed(1),w:+w.toFixed(1),d:+d.toFixed(1)});if(k===0&&fi%2===0)NP('hammer',cx-w/2-1.4,cz,cx-w/2,cz,{torso:OCH,hat:0xc9b060});break}}
+/* ---------- plantain groves, palms (instanced, swaying) ---------- */
+{const R=mk(5300);let n=0;for(let at=0;at<500&&n<3;at++){const cx=130+R()*320,cz=205+R()*220,base=okOut(cx-5,cx+5,cz-5,cz+5,2);if(base===0)continue;if(!BENX.some(c=>Math.hypot(cx-c[0],cz-c[1])<c[2]+10))continue;OCC.push([cx-5,cx+5,cz-5,cz+5]);n++;
+  for(let i=0;i<9;i++){const x=cx-3.2+(i%3)*3.2+(R()-.5)*1.2,zz=cz-3.2+Math.floor(i/3)*3.2+(R()-.5)*1.2;post(x,zz,.4,2.4,base,0x6a7a3a,false);ell(x,zz,2.8,2.8,.55,base+2.3,0x4a8a3a);ell(x+.5,zz-.4,2.2,2.2,.45,base+2.6,0x5a9a4a)}BENL.outskirts.groves.push({kind:'plantain',x:+cx.toFixed(1),z:+cz.toFixed(1)})}
+ const P=[];const R2=mk(5301);const tryP=(x,z)=>{if(P.length>=44)return;const h=gh(x,z);if(h<-.1||h>2.8||benDist(x,z)<14)return;for(const s of BENL.streets)if(dseg(x,z,s.pts)<s.w/2+1.6)return;for(const q of OCC)if(x>q[0]-1.5&&x<q[1]+1.5&&z>q[2]-1.5&&z<q[3]+1.5)return;if(AB.some(a=>x>a[0]-1&&x<a[1]+1&&z>a[2]-1&&z<a[3]+1)||TR.some(q=>Math.hypot(q[0]-x,q[1]-z)<q[2]+2))return;for(const p of P)if(Math.hypot(p[0]-x,p[1]-z)<5)return;P.push([x,z,h,5+R2()*2.6,R2()*6.283])};
+ for(const c of BENL.outskirts.compounds){for(let k=0;k<3;k++){const a=R2()*6.283;tryP(c.x+Math.cos(a)*(c.w/2+4+R2()*3),c.z+Math.sin(a)*(c.d/2+4+R2()*3))}}
+ for(let at=0;at<600;at++){const c=BENX[(R2()*BENX.length)|0];tryP(c[0]+(R2()-.5)*c[2]*2,c[1]+(R2()-.5)*c[2]*2)}
+ for(const r of BENR.slice(0,2)){const p=r.pts;for(let i=0;i<p.length-1;i++)for(const sd of[-1,1])tryP((p[i][0]+p[i+1][0])/2-(p[i+1][1]-p[i][1])*.12*sd,(p[i][1]+p[i+1][1])/2+(p[i+1][0]-p[i][0])*.12*sd)}
+ P.forEach(p=>{abox(p[0],p[1],.6,.6,p[2]+p[3]);BENL.outskirts.palms.push({x:+p[0].toFixed(1),z:+p[1].toFixed(1),h:+p[3].toFixed(1)})});BENL.palmData=P}
+/* ---------- waystones at the end of each outer route ---------- */
+[['West road (to Dahomey)',112,388,0x2b4a8a],['East road (to the eastern lands)',462,312,0xd8a43a],['North footpath west',214,204,0x3a7a4a],['North footpath east',336,208,0xb83a2a]].forEach(([id,x,z,c])=>{const y=gh(x,z)-.05;box(x,z,2.4,2.4,.6,y,0x8a8a7a,true);box(x,z,1.6,1.6,1.4,y+.6,0x9a9a8a,true);box(x,z,1.7,.1,.5,y+1.2,0xc58a3a,false);box(x+1.4,z,.14,.14,3.6,y,K.TIM,false);BN(x+1.4,y+3.3,z,c,1.5);LT(x-1.8,z+1.6,2.2);BENL.outskirts.waystones.push({id,x,z})});
+/* ---------- horses (stables), goats (hamlets), static animals are visual only ---------- */
+[[181.4,355.6,Math.PI],[186.2,355.6,Math.PI],[194.9,355.6,Math.PI]].forEach(([x,z,r])=>BENL.horses.push([x,z,r,gh(x,z)]));BENL.horses.push([192,359,2.2,gh(192,359)]);
+BENL.outskirts.hamlets.forEach((h,i)=>{if(i<4)BENL.goats.push([h.x+((i%2)?9:-9),h.z+14,i*1.3,gh(h.x+((i%2)?9:-9),h.z+14)])});
+/* ---------- night lighting ---------- */
+for(let z=246,i=0;z<=382;z+=17,i++)LT(roadB(z)+(i%2?7.4:-7.4),z,2.6);
+BENL.gates.forEach(g=>{for(const s of[-1,1]){LT(g.x+g.ex*s*(g.pw/2+1.6)-g.nx*3.2,g.z+g.ez*s*(g.pw/2+1.6)-g.nz*3.2,2.4)}});
+[[294,296],[338,296],[294,310],[338,310],[316,306],[301,289.6],[331,289.6],[316,271],[300,268],[332,268],[344,286.5],[288,268],[284,287],[347,299],[308,318.4],[324,318.4],[312,296],[320,296],[286,305],[346,308]].forEach(p=>LT(p[0],p[1],2.6));
+[[276,329],[298,329],[320,329],[338,329],[276,349],[298,349],[320,349],[338,349],[294,358]].forEach(p=>LT(p[0],p[1],2.6));
+[[224,341.4],[244,341.4],[224,355],[244,355],[234,347.6],[234,371],[224,368.2],[244,368.2],[218,333],[250,333]].forEach(p=>LT(p[0],p[1],2.4));
+[[224,300.6],[231,300.6],[238,303],[226,317.6],[245,306.6],[234,320.6],[191,307.4],[203,311.6],[167,313],[209,283.6],[190,354],[194.6,360.6],[181,357.6],[350,337],[356,345],[319,355.4],[319,338],[329,343],[316,338.6]].forEach(p=>LT(p[0],p[1],2.3));
+BENL.wards.forEach(w=>w.compounds.forEach(c=>{if(c.gate){const F=fr(c.x,c.z,c.f),d=c.f===0||c.f===2?c.d:c.w,q=F.W(1.9,(c.f===1||c.f===3?c.w:c.d)/2+2.2);LT(q[0],q[1],2.3)}else{const F=fr(c.x,c.z,c.f),q=F.W(1.4,(c.f===1||c.f===3?c.w:c.d)/2+1.4);LT(q[0],q[1],2.2)}}));
+BENL.lookouts.forEach(l=>LT(l.x,l.z,.9,gh(l.x,l.z)+7.9));
+/* lit doors, furnaces, kilns and the forge glow at night */
+BENL.interiors.forEach(i=>{if(i.open||!i.door)return;const o=OV[i.f],x=i.door[0]-o[0]*1.6,z=i.door[1]-o[1]*1.6,sw=o[0]!==0;GL(x,gh(x,z)+1.3,z,sw?.3:1.5,2.2,sw?1.5:.3)});
+BENL.stations.forEach(s=>{if(s.type==='bronze-furnace')GL(s.x,gh(s.x,s.z)+2.3,s.z,1,.3,1);else if(s.type==='pottery-kiln')GL(s.x,gh(s.x,s.z)+.6,s.z+2,1.1,.8,.2);else if(s.type==='farrier')GL(s.x,gh(s.x,s.z)+1,s.z,.8,.3,.8);else if(s.type==='casting-pit')GL(s.x,gh(s.x,s.z)+.3,s.z,1.3,.1,1.3)});
+/* ---------- cooking smoke ---------- */
+BENL.stations.forEach(s=>{if(s.type==='bronze-furnace')SM(s.x,gh(s.x,s.z)+4.4,s.z);else if(s.type==='pottery-kiln')SM(s.x,gh(s.x,s.z)+3.6,s.z);else if(s.type==='farrier')SM(s.x,gh(s.x,s.z)+2.2,s.z)});
+BENL.wards.forEach(w=>{if(w.id!=='rural')w.compounds.forEach((c,i)=>{if(i%2===0)SM(c.x,gh(c.x,c.z)+3.6,c.z)})});[[236,338.4],[227,338.4],[346,300]].forEach(p=>SM(p[0],gh(p[0],p[1])+2.8,p[1]));
+/* ---------- banners ---------- */
+[[309.4,314.6,RD],[322.6,314.6,OCH]].forEach(([x,z,c])=>{box(x,z,.2,.2,3.2,gh(x,z)+8.3,K.TIM,false);BN(x,gh(x,z)+11.3,z,c,2.6)});
+BENL.gates.forEach((g,i)=>{if(!g.major)return;const x=g.x+g.ex*(g.pw/2+4.6)+g.nx*.5,z=g.z+g.ez*(g.pw/2+4.6)+g.nz*.5;box(x,z,.2,.2,4.4,gh(x,z)+6,K.TIM,false);BN(x,gh(x,z)+10,z,[RD,IND,OCH,GRN][i%4],2.2)});
+[[213.2,338],[254.8,338],[213.2,372],[254.8,372]].forEach(([x,z],i)=>{box(x,z,.16,.16,4.2,gh(x,z),K.TIM,false);BN(x,gh(x,z)+3.9,z,[IND,RD,OCH,GRN][i],1.5)});[[324,336.6],[324,344.6]].forEach(([x,z],i)=>{box(x,z,.16,.16,5,gh(x,z),K.TIM,false);BN(x,gh(x,z)+4.8,z,i?WHT:RD,1.4)});BN(357,gh(357,346)+3.2,346,WHT,1.2);
+/* ---------- ambient people (placeholders) ---------- */
+const KEEP=new Set(['gate-guard-1','gate-guard-2','court-herald','oba-throne','council-clerk','shrine-priest','altar-keeper','stable-master','market-crier','yard-porter']);BENL.npc.filter(n=>KEEP.has(n.id)).forEach((n,i)=>NP('idle',n.x,n.z,n.x+(i%2?2:-2),n.z+3,{torso:n.kind==='priest'?WHT:n.kind==='guard'?RD:n.kind==='royal'?OCH:IND,hat:n.kind==='guard'?DK:n.kind==='priest'?WHT:0xc9b060}));
+const CR=new Set(['caster-1','caster-2','finisher','carver-1','ivory-master','weaver','potter','dyer']);BENL.npc.filter(n=>CR.has(n.id)).forEach((n,i)=>NP(i%3===0?'hammer':'idle',n.x,n.z,n.x+(i%2?1.2:-1.2),n.z+1.4,{torso:0x3a2a22,hat:DK}));
+BENL.market.stalls.filter(s=>!s.vacant&&(s.id.charCodeAt(1)+s.id.charCodeAt(0))%6===0).forEach((s,i)=>NP('idle',s.x,s.z,s.x,s.z+(s.f===0?3:-3),{torso:[IND,RD,OCH,GRN][i%4],hat:i%2?WHT:0xc9b060}));
+NP('walk',216,341.6,252,341.6,{torso:RD,hat:WHT});NP('walk',252,355,216,355,{torso:IND});NP('walk',284,333,334,333,{torso:WHT,hat:WHT});
+NP('walk',roadB(252)+2.5,252,roadB(372)+2.5,372,{torso:OCH,hat:0xc9b060});NP('walk',150,326,248,327,{torso:RD,hat:0x5a3a22});
+for(const[x,z]of[[322,300],[340,303]])NP('idle',x,z,x+2,z+2,{torso:K.RED,hat:0xc9b060});
+BENL.wards.forEach(w=>w.compounds.slice(0,1).forEach((c,i)=>{const F=fr(c.x,c.z,c.f);if(c.gate){const q=F.W(0,(c.f===1||c.f===3?c.w:c.d)/2-3.2),t=F.W(1.6,(c.f===1||c.f===3?c.w:c.d)/2-2.2);NP('idle',q[0],q[1],t[0],t[1],{torso:[OCH,IND,RD,GRN][i%4],hat:0xc9b060})}}));
+/* ---------- positional sounds (played near the player by benAmb) ---------- */
+[[225,298,'hammer',34,.7],[229,298,'hammer',30,1.1],[190,303,'chop',32,.9],[163,315,'loom',24,1.3],[209,288,'pot',24,1.7],[234,345,'voices',44,1.4],[234,368,'voices',40,1.8],[310,340,'voices',46,2.0],[316,300,'drum',60,5.5],[316,282,'voices',30,3.1],[385,250,'insect',44,.45],[372,296,'bird',44,2.4],[319,357,'bird',44,2.9],[150,392,'bird',50,3.3],[432,318,'bird',50,2.7],[232,206,'bird',50,3.1],[330,209,'bird',50,2.5],[272,401,'insect',40,.5],[195,358,'horse',30,4.5]].forEach(([x,z,k,r,iv],i)=>BENL.sounds.push([x,z,k,r,iv,hash(i,7)*iv]));
+BENL.stats5={lights:BENL.lights.length,glow:BENL.glow.length,smoke:BENL.smoke.length,banners:BENL.banners.length,palms:BENL.palmData.length,compounds:BENL.outskirts.compounds.length,fields:BENL.outskirts.fields.length,sounds:BENL.sounds.length};
+}
+/*AYE-B5:END*/
 </script>
 <script type="text/plain" data-aye-chunk="11" data-m="Loading the environment." data-d="Finalising the landscape">
 /*AYE-P5:END*/
@@ -2079,9 +2177,16 @@ void main(){vec2 p=(vU-.5)*2.;float r=length(p);
  [[38.5,-19.5,.4],[48,-18.5,2.2]].forEach(([x,z,r])=>{const b=beast(TY.horse);b.g.position.set(x,gh(x,z),z);b.g.rotation.y=r;b.t='horse';STATIC.push(b);scene.add(b.g)})}
 /*AYE-D5: Dahomey stable, yard and paddock horses (static, not part of the animal hash)*/DAHL.horses.forEach(([x,z,r],i)=>{const b=beast(TY.horse);b.g.position.set(x,gh(x,z),z);b.g.rotation.y=r;b.g.scale.setScalar(.92+i%3*.05);b.t='horse';STATIC.push(b);scene.add(b.g);OYA.push((dt,t)=>{b.g.rotation.y=r+Math.sin(t*.5+i*2.3)*.12})});
 /*AYE-I5: Ile-Ife stable horses and swaying palm crowns (visual and static, not part of the animal hash)*/IFEL.horses.forEach(([x,z,r,y],i)=>{const b=beast(TY.horse);b.g.position.set(x,y,z);b.g.rotation.y=r;b.g.scale.setScalar(.92+i%3*.05);b.t='horse';STATIC.push(b);scene.add(b.g);OYA.push((dt,t)=>{b.g.rotation.y=r+Math.sin(t*.5+i*2.3)*.12})});
+/*AYE-B5: Benin stable horses, goats and swaying oil palms (instanced; visual and static, not part of any hash)*/
+BENL.horses.forEach(([x,z,r,y],i)=>{const b=beast(TY.horse);b.g.position.set(x,y,z);b.g.rotation.y=r;b.g.scale.setScalar(.9+i%3*.04);b.t='horse';STATIC.push(b);scene.add(b.g);OYA.push((dt,t)=>{b.g.rotation.y=r+Math.sin(t*.5+i*2.3)*.12})});
+BENL.goats.forEach(([x,z,r,y],i)=>{const b=beast(TY.duik);b.g.position.set(x,y,z);b.g.rotation.y=r;b.g.scale.setScalar(.8);b.t='duik';STATIC.push(b);scene.add(b.g);OYA.push((dt,t)=>{b.g.rotation.y=r+Math.sin(t*.7+i*1.9)*.5;b.head.rotation.x=.3+Math.max(0,Math.sin(t*.9+i))*.5})});
+{const P=BENL.palmData,n=P.length,L=7;if(n){const trunk=new THREE.InstancedMesh(new THREE.CylinderGeometry(.2,.34,1,6),new THREE.MeshLambertMaterial({color:0x6b4a2b}),n),lg=new THREE.BoxGeometry(3.6,.07,.8);lg.translate(1.8,0,0);const leaves=new THREE.InstancedMesh(lg,new THREE.MeshLambertMaterial({color:0x3d6b30,side:THREE.DoubleSide}),n*L),o=new THREE.Object3D();
+ P.forEach((p,i)=>{o.rotation.set(0,0,0);o.position.set(p[0],p[2]+p[3]/2,p[1]);o.scale.set(1,p[3],1);o.updateMatrix();trunk.setMatrixAt(i,o.matrix)});
+ const upd=t=>{P.forEach((p,i)=>{const sw=Math.sin(t*.9+p[0]*.37+p[1]*.21)*.06,sw2=Math.cos(t*.7+p[1]*.3)*.05;for(let k=0;k<L;k++){o.position.set(p[0],p[2]+p[3],p[1]);o.rotation.set(sw2*.5,p[4]+k*6.283/L+sw*.4,-.35-.05*Math.sin(t*1.3+k+i)+sw,'YXZ');o.scale.set(1,1,1);o.updateMatrix();leaves.setMatrixAt(i*L+k,o.matrix)}});leaves.instanceMatrix.needsUpdate=true};
+ upd(0);trunk.frustumCulled=leaves.frustumCulled=false;scene.add(trunk,leaves);let fc=0;OYA.push((dt,t)=>{if((fc++&1)===0)upd(t)})}}
 {const NF=IFEL.palms.length*6;if(NF){const lf=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshLambertMaterial({color:0x2f6b3a}),NF),o=new THREE.Object3D();o.rotation.order='YXZ';lf.frustumCulled=false;scene.add(lf);OYA.push((dt,t)=>{let n=0;IFEL.palms.forEach((p,i)=>{for(let k=0;k<6;k++){const a=k/6*6.2832+i*.9,sw=Math.sin(t*1.3+i*1.7+k*.6)*.09;o.position.set(p[0]+Math.cos(a)*1.5,p[2]+.15,p[1]+Math.sin(a)*1.5);o.rotation.set(0,-a,-.55+sw);o.scale.set(3.2,.1,.55);o.updateMatrix();lf.setMatrixAt(n++,o.matrix)}});lf.instanceMatrix.needsUpdate=true})}}
 NPCS.forEach(([k,x,z,tx,tz,c],i)=>{const a=makeAvatar(Object.assign({head:i%2?0x5a3520:0x6b3f26,arm:i%2?0x5a3520:0x6b3f26,leg:0xe8dcc0},c)),g=a.g;g.position.set(x,gh(x,z),z);g.rotation.y=Math.atan2(tx-x,tz-z);scene.add(g);let u=hash(i,40);
- OYA.push((dt,t)=>{if(k==='hammer'){a.arms[0].rotation.x=-1+Math.sin(t*5)*.7;a.arms[1].rotation.x=-.3}else if(k==='walk'){u=(u+dt*.03*(i%2?1:1.2))%2;const f=u<1?u:2-u,px=x+(tx-x)*f,pz=z+(tz-z)*f;g.position.set(px,gh(px,pz),pz);g.rotation.y=Math.atan2(tx-x,tz-z)+(u<1?0:Math.PI);const s=Math.sin(t*5+i)*.6;a.legs[0].rotation.x=s;a.legs[1].rotation.x=-s;a.arms[0].rotation.x=-s;a.arms[1].rotation.x=s}else{a.arms[0].rotation.x=Math.sin(t*1.3+i)*.12;a.arms[1].rotation.x=-Math.sin(t*1.3+i)*.12;g.rotation.z=0}})});
+ OYA.push((dt,t)=>{if(c&&c.b){const vv=Math.abs(P.x-x)<150&&Math.abs(P.z-z)<150;if(g.visible!==vv)g.visible=vv;if(!vv)return}if(k==='hammer'){a.arms[0].rotation.x=-1+Math.sin(t*5)*.7;a.arms[1].rotation.x=-.3}else if(k==='walk'){u=(u+dt*.03*(i%2?1:1.2))%2;const f=u<1?u:2-u,px=x+(tx-x)*f,pz=z+(tz-z)*f;g.position.set(px,gh(px,pz),pz);g.rotation.y=Math.atan2(tx-x,tz-z)+(u<1?0:Math.PI);const s=Math.sin(t*5+i)*.6;a.legs[0].rotation.x=s;a.legs[1].rotation.x=-s;a.arms[0].rotation.x=-s;a.arms[1].rotation.x=s}else{a.arms[0].rotation.x=Math.sin(t*1.3+i)*.12;a.arms[1].rotation.x=-Math.sin(t*1.3+i)*.12;g.rotation.z=0}})});
 
 function ub0(b,dt){const p=b.g.position,dx0=P.x-p.x,dz0=P.z-p.z,dp=Math.hypot(dx0,dz0);let sp=0;
  if(TY[b.t].fl&&dp<14){b.tx=p.x-dx0*2;b.tz=p.z-dz0*2;b.wait=0;sp=b.sp*2.6}
@@ -2607,7 +2712,8 @@ function initAudio(){if(AU.on)return;try{const l=new THREE.AudioListener();cam.a
  const co=c.createOscillator(),cm=c.createGain(),cg=c.createGain(),lf=c.createOscillator(),lg=c.createGain();co.frequency.value=4300;cm.gain.value=.5;cg.gain.value=0;lf.frequency.value=13;lg.gain.value=.5;co.connect(cm);cm.connect(cg);cg.connect(AU.o);lf.connect(lg);lg.connect(cm.gain);co.start();lf.start();AU.cg=cg;
  AU.on=1;AU.ls=0;AU.wt=0;AU.at=3;AU.bt=2;AU.mute=0}catch(e){}}
 /*AYE-I5: Ile-Ife working and market sounds, positional, near the player only*/function ifeAmb(dt){if(!AU.on||AU.mute||!IFEL.sounds.length)return;const px=P.x,pz=P.z;IFEL.sounds.forEach(s=>{if((s[5]-=dt)>0)return;s[5]=s[4]*(.7+Math.random()*.6);const d=Math.hypot(px-s[0],pz-s[1]);if(d>s[3])return;const v=1-d/s[3],k=s[2],y=gh(s[0],s[1])+1.4;if(k==='hammer')tone(s[0],y,s[1],'square',1500,800,.06,.09*v+.02);else if(k==='chop')tone(s[0],y,s[1],'square',700,260,.05,.08*v+.015);else if(k==='pot')tone(s[0],y,s[1],'triangle',520,380,.1,.07*v+.01);else if(k==='loom')tone(s[0],y,s[1],'square',300,240,.04,.05*v+.01);else tone(s[0],y,s[1],'sawtooth',170+Math.random()*90,150,.3,.03*v+.006)})}
-function audioUpdate(dt,rr,mv){if(!AU.on)return;const c=AU.c,t=c.currentTime;ifeAmb(dt);
+/*AYE-B5: Benin working, market, ceremonial and natural sounds, positional, near the player only*/function benAmb(dt){if(!AU.on||AU.mute||!BENL.sounds.length)return;const px=P.x,pz=P.z;if(Math.abs(px-276)>280||Math.abs(pz-320)>260)return;BENL.sounds.forEach(s=>{if((s[5]-=dt)>0)return;s[5]=s[4]*(.7+Math.random()*.6);const d=Math.hypot(px-s[0],pz-s[1]);if(d>s[3])return;const v=1-d/s[3],k=s[2],y=gh(s[0],s[1])+1.4;if(k==='hammer')tone(s[0],y,s[1],'square',1500,800,.06,.09*v+.02);else if(k==='chop')tone(s[0],y,s[1],'square',700,260,.05,.08*v+.015);else if(k==='pot')tone(s[0],y,s[1],'triangle',520,380,.1,.07*v+.01);else if(k==='loom')tone(s[0],y,s[1],'square',300,240,.04,.05*v+.01);else if(k==='drum')tone(s[0],y,s[1],'sine',110,52,.38,.16*v+.03);else if(k==='bird')tone(s[0],y+3,s[1],'sine',2100+Math.random()*900,1700,.09,.04*v+.008);else if(k==='insect')tone(s[0],y,s[1],'square',4300,4100,.03,.018*v+.004);else if(k==='horse')tone(s[0],y,s[1],'sawtooth',210,150,.35,.04*v+.01);else tone(s[0],y,s[1],'sawtooth',170+Math.random()*90,150,.3,.03*v+.006)})}
+function audioUpdate(dt,rr,mv){if(!AU.on)return;const c=AU.c,t=c.currentTime;ifeAmb(dt);benAmb(dt);
  AU.wg.gain.setTargetAtTime([.12,.04,.1,.03,.14,.13][rr],t,1.2);
  AU.cg.gain.setTargetAtTime(rr<4?(1-_dy)*.03:0,t,2);
  const sp=Math.floor(P.ph/Math.PI);if(mv&&sp!==AU.ls)step(gh(P.x,P.z)<-1.2?2:onRoad(P.x,P.z)?3:rr>3?1:0);AU.ls=sp;
