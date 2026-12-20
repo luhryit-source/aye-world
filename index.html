@@ -1744,9 +1744,132 @@ for(const[x,z]of[[256.5,340],[256.5,368],[231.2,333.6],[236.6,333.6],[212.5,340]
 pad3(282,306,356,368,0xcc9f63,.04);hall('store-A',286.5,362,9,6,3,{h:3.6,win:1,du:2,dw:2.2,rh:3,ver:2,c:K.RED2});hall('store-B',301.5,362,9,6,1,{h:3.6,win:1,du:-2,dw:2.2,rh:3,ver:2,c:K.RED2});
 for(let i=0;i<5;i++){ell(292+i*1.5,358.5,1,1,.9,Y3,0x8a6a3a);box(292.5+i*1.4,365.6,1.1,.8,.7,Y3,0xd8c29a,false)}ell(295,362,1.3,1.3,1.1,Y3,0xa5522f);
 BENL.market.structures.push({id:'market-west',rect:MK[0]},{id:'trade-yard',rect:[282,306,356,368]});BENL.npc.push({id:'market-crier',kind:'herald',x:234,z:356},{id:'yard-porter',kind:'porter',x:296,z:360});
+BENL.kit={hall,wallRun,post,pad3,roofAt,HIP,GAB,K,Y3,stairC,OV};/*shared with Phase 4*/
 BENL.stats3={interiors:BENL.interiors.length,stalls:BENL.market.stalls.length,vacant:BENL.market.stalls.filter(s=>s.vacant).length,npcSlots:BENL.npc.length};
 }
 /*AYE-B3:END*/
+</script>
+<script type="text/plain" data-aye-chunk="10d" data-m="Loading the environment." data-d="Benin wards, guild districts, sacred spaces and stables" data-k="3">
+
+/*AYE-B4:BEGIN Benin City Phase 4: residential wards (procedural compounds), royal guild districts (bronze, ivory and wood, weaving, pottery and dyeing), sacred and ceremonial spaces, stables. Own seeded generator (mulberry32); never touches rnd() or the global stream.*/
+BENL.wards=[];BENL.guilds=[];BENL.sacred=[];BENL.stables={};BENL.stations=[];
+{
+const {hall,wallRun,post,pad3,roofAt,HIP,GAB,K,Y3,OV}=BENL.kit;
+const mk=s=>{let a=s>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
+const fidx=(vx,vz)=>OV.findIndex(o=>o[0]===vx&&o[1]===vz);
+const fr=(cx,cz,f)=>{const ox=OV[f][0],oz=OV[f][1],lx=-oz,lz=ox,sw=ox!==0;const W=(u,v)=>[cx+lx*u+ox*v,cz+lz*u+oz*v];const lb=(u,v,a,b,h,y,c,col)=>{const p=W(u,v);box(p[0],p[1],sw?b:a,sw?a:b,h,y,c,col)};return{W,lb,sw,ox,oz,lx,lz}};
+const stn=(id,type,x,z)=>BENL.stations.push({id,type,x:+x.toFixed(1),z:+z.toFixed(1)});
+const strip=(pts,w,c,dy)=>{const o=[pts[0]];for(let i=0;i<pts.length-1;i++){const a=pts[i],b=pts[i+1],L=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.ceil(L/6));for(let k=1;k<=n;k++)o.push([a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n])}for(let i=0;i<o.length-1;i++){const a=o[i],b=o[i+1],dx=b[0]-a[0],dz=b[1]-a[1],Ln=Math.hypot(dx,dz);if(Ln<.05)continue;const mx=(a[0]+b[0])/2,mz=(a[1]+b[1])/2;rbox(mx,mz,w,Ln+w*.35,.1,Math.max(gh(a[0],a[1]),gh(mx,mz),gh(b[0],b[1]))-.02+dy,c,Math.atan2(dx,dz))}};
+const lane=(id,pts,w)=>{strip(pts,w,0xc08a5c,.09);BENL.streets.push({id,w,pts})};
+/* small house: four walls with door, window, bands, plinth, steep roof */
+function house(cx,cz,w,d,f,o){o=o||{};const F=fr(cx,cz,f),lb=F.lb,h=o.h||3.2,t=.8,du=o.du||0,dw=2.2,c=o.c||K.RED;
+ lb(0,-d/2+t/2,w,t,h,Y3,c,true);for(const s of[-1,1])lb(s*(w/2-t/2),t/2,t,d-t,h,Y3,c,true);
+ [[-w/2,du-dw/2],[du+dw/2,w/2]].forEach(([a,b])=>{if(b-a>.2)lb((a+b)/2,d/2-t/2,b-a,t,h,Y3,c,true)});lb(du,d/2-t/2,dw,t,h-2.5,Y3+2.5,c,false);
+ lb(du-dw/2+.1,d/2+.05,.25,.25,2.6,Y3,K.TIM,false);lb(du+dw/2-.1,d/2+.05,.25,.25,2.6,Y3,K.TIM,false);lb(du,d/2+.05,dw+.5,.3,.3,Y3+2.5,K.TIM2,false);
+ lb(0,0,w+.14,d+.14,.24,Y3+h-.8,K.WHT,false);lb(0,0,w+.2,d+.2,.55,Y3-.05,K.PLN,false);
+ if(o.win&&w>5){const u=du>0?-w/4:w/4;lb(u,d/2+.03,.9,.1,1,Y3+1.7,K.DOOR,false)}
+ const p=F.W(0,0);roofAt(o.gable?GAB:HIP,o.rc||K.ROOF,p[0],Y3+h-.2,p[1],w+2,o.rh||h*.85,d+2,F.sw?Math.PI/2:0);return F}
+/* ---------- wards: compounds placed by rejection sampling along lanes ---------- */
+const placed=[],GEN=BENL.streets.slice();
+const dseg=(x,z,pts)=>{let m=1e9;for(let i=0;i<pts.length-1;i++){const a=pts[i],b=pts[i+1],dx=b[0]-a[0],dz=b[1]-a[1],t=cl(((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1),0,1);m=Math.min(m,Math.hypot(x-a[0]-dx*t,z-a[1]-dz*t))}return m};
+const RECTS=BENL.districts.filter(d=>d.kind!=='ward').map(d=>d.rect).concat([[280,352,262,316],[200,215,272,293],[306,340,352,362]],BENL.gates.filter(g=>g.major).map(g=>{const e=g.pw/2+7,x=g.x+g.ex*e-g.nx*12,z=g.z+g.ez*e-g.nz*12;return[x-3,x+3,z-3,z+3]}));
+const RJ={ring:0,terr:0,street:0,rect:0,placed:0,ab:0,ok:0};
+function okRect(x0,x1,z0,z1,own){const pts=[];for(let x=x0;x<=x1;x+=3)for(const z of[z0,z1])pts.push([x,z]);for(let z=z0;z<=z1;z+=3)for(const x of[x0,x1])pts.push([x,z]);pts.push([x1,z1],[x0,z1],[(x0+x1)/2,(z0+z1)/2]);
+ for(const p of pts){if(benDist(p[0],p[1])>-9){RJ.ring++;return 0}if(Math.abs(gh(p[0],p[1])-Y3)>.2){RJ.terr++;return 0}for(const s of GEN){if(own&&s.id===own)continue;if(dseg(p[0],p[1],s.pts)<s.w/2+1){RJ.street++;return 0}}if(own){const s=GEN.find(q=>q.id===own);if(dseg(p[0],p[1],s.pts)<s.w/2+.7){RJ.street++;return 0}}}
+ for(const r of RECTS)if(x1>r[0]-1.5&&x0<r[1]+1.5&&z1>r[2]-1.5&&z0<r[3]+1.5)return 0;
+ for(const q of placed)if(x1>q[0]-1.3&&x0<q[1]+1.3&&z1>q[2]-1.3&&z0<q[3]+1.3)return 0;
+ for(const a of AB)if(a[4]>Y3+.4&&a[1]>x0-.6&&a[0]<x1+.6&&a[3]>z0-.6&&a[2]<z1+.6)return 0;return 1}
+function compound(cx,cz,w,d,f,pal,R,wid){const F=fr(cx,cz,f),W=F.W,gu=(R()-.5)*w*.4,rec=BENL.wards.find(q=>q.id===wid),hc=()=>pal.houses[(R()*pal.houses.length)|0];
+ if(d<10.5){house(cx,cz,w-.6,d-.6,f,{c:hc(),du:(R()-.5)*2,h:3.2,gable:pal.gable,rc:pal.roof,win:1});rec.compounds.push({x:+cx.toFixed(1),z:+cz.toFixed(1),w:+w.toFixed(1),d:+d.toFixed(1),f,kind:'barracks'});BENL.npc.push({id:wid+'-warden-'+rec.compounds.length,kind:'guard',x:+W(0,d/2+1.4)[0].toFixed(1),z:+W(0,d/2+1.4)[1].toFixed(1)});return}
+ const wl=(u0,v0,u1,v1,g)=>{const a=W(u0,v0),b=W(u1,v1);let gaps=[];if(g!==undefined){const p=W(g-1.3,v0),q=W(g+1.3,v0);gaps=a[1]===b[1]?[[Math.min(p[0],q[0]),Math.max(p[0],q[0])]]:[[Math.min(p[1],q[1]),Math.max(p[1],q[1])]]}wallRun(a[0],a[1],b[0],b[1],gaps,{h:pal.wh,t:.9,c:pal.wall,out:1})};
+ wl(-w/2,d/2,w/2,d/2,gu);wl(-w/2,-d/2,w/2,-d/2);wl(-w/2,-d/2,-w/2,d/2);wl(w/2,-d/2,w/2,d/2);
+ const g=W(gu,d/2);for(const s of[-1,1]){const p=W(gu+s*1.55,d/2);post(p[0],p[1],.5,3.6,Y3,K.TIM2,false)}roofAt(GAB,pal.roof,g[0],Y3+3.5,g[1],3.8,1.3,2.4,F.sw?Math.PI/2:0);
+ const rd=Math.min(4+R()*1.3,d-6.2);
+ house(...W(0,-d/2+.5+rd/2),w-2.4,rd,f,{c:hc(),du:(R()-.5)*3,h:3+R()*.9,gable:pal.gable,rc:pal.roof,win:1});
+ const v0=-d/2+.5+rd+.3,v1=d/2-4.4;
+ if(w>=12){const rd2=3.4+R()*.9,ll=v1-v0;if(ll>=4)for(const s of[-1,1]){const u=s*(w/2-.5-rd2/2),p=W(u,(v0+v1)/2);if(s<0||R()<.75)house(p[0],p[1],ll,rd2,s<0?fidx(F.lx,F.lz):fidx(-F.lx,-F.lz),{c:hc(),du:(R()-.5)*2,h:2.8+R()*.7,gable:pal.gable,rc:pal.roof})}}
+ const cv=(v0+d/2-2.2)/2,ci=Math.floor(R()*3),cp=W((R()-.5)*w*.15,cv);
+ if(d-rd>=7.5){if(ci===0){box(cp[0],cp[1],2.8,2,.45,Y3,K.PLN,false);box(cp[0],cp[1],2.1,1.4,.5,Y3,K.DOOR,false)}else if(ci===1){post(cp[0],cp[1],1.5,1.7,Y3,0x8a6a3a,true);roof(cp[0],cp[1],2.2,2.2,Y3+1.6,1.1,K.ROOF2)}else{post(cp[0],cp[1],.8,4.2,Y3,0x5a3a22,true);ell(cp[0],cp[1],4.2,4.2,2.5,Y3+3.8,0x3d6b30)}}
+ rec.compounds.push({x:+cx.toFixed(1),z:+cz.toFixed(1),w:+w.toFixed(1),d:+d.toFixed(1),f,gate:[+g[0].toFixed(1),+g[1].toFixed(1)]});const np=W(gu*.5,cv+(ci===2?1.8:1.4));BENL.npc.push({id:wid+'-resident-'+rec.compounds.length,kind:'household',x:+np[0].toFixed(1),z:+np[1].toFixed(1)})}
+const WARDS=[
+ {id:'north',name:'North ward',seed:4101,pal:{wall:K.RED,wh:2.7,houses:[K.RED,K.RED2],roof:K.ROOF,gable:false},lanes:[['North ward lane',1,[8,12,7,9]],['North ward lane',-1,[8,13,9,13]],['Avenue frontage',1,[8,12,9,12]],['Ward lane C',1,[8,11,8,11]],['Ward lane C',-1,[8,11,8,11]]]},
+ {id:'west',name:'West ward',seed:4102,pal:{wall:0xb5703f,wh:2.5,houses:[0xb5703f,0xc2834a],roof:0x5b4028,gable:true},lanes:[['West Road',1,[8,12,9,12]]]},
+ {id:'east',name:'East ward',seed:4103,pal:{wall:0xc9a07a,wh:2.4,houses:[0xc9a07a,0xb88a63],roof:0x3f3020,gable:false},lanes:[['Palace east lane',-1,[7,11,8,12]],['East ward lane',1,[7,10,8,11]],['East Road',-1,[7,11,8,12]]]},
+ {id:'wardens',name:'Gate wardens quarter',seed:4104,pal:{wall:0x8c5a3c,wh:2.3,houses:[K.RED2],roof:K.ROOF2,gable:true},lanes:[['Wardens lane',-1,[8,10,7,8]],['Royal Avenue',-1,[8,10,8,9]]]}];
+lane('Ward lane C',[[232,266],[232,286]],3.6);lane('Wardens lane',[[276,259],[330,259]],3.2);
+const FRONT={id:'Avenue frontage',w:12,pts:BENL.streets.find(s=>s.id==='Royal Avenue').pts};
+for(const s of BENL.streets)if(!GEN.includes(s))GEN.push(s);
+const WIN={north:[196,258,244,290],west:[146,206,330,352],east:[358,384,280,348],wardens:[272,334,246,262]};
+const nearest=(x,z,pts)=>{let bd=1e9,bq=null;for(let i=0;i<pts.length-1;i++){const a=pts[i],b=pts[i+1],dx=b[0]-a[0],dz=b[1]-a[1],t=cl(((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1),0,1),qx=a[0]+dx*t,qz=a[1]+dz*t,d=Math.hypot(x-qx,z-qz);if(d<bd){bd=d;bq=[qx,qz]}}return{d:bd,q:bq}};
+WARDS.forEach(Wd=>{const R=mk(Wd.seed),win=WIN[Wd.id];BENL.wards.push({id:Wd.id,name:Wd.name,compounds:[]});
+ const LN=Wd.lanes.map(([lid,sd,size])=>({lid,sd,size,ln:lid==='Avenue frontage'?FRONT:GEN.find(s=>s.id===lid)})).filter(o=>o.ln);
+ for(let at=0;at<2500;at++){const px=win[0]+R()*(win[1]-win[0]),pz=win[2]+R()*(win[3]-win[2]);
+  let best=null;for(const L of LN){const n=nearest(px,pz,L.ln.pts);if(!best||n.d<best.n.d)best={L,n}}
+  const L=best.L,q=best.n.q;if(best.n.d>26)continue;
+  let vx=q[0]-px,vz=q[1]-pz;const vert=Math.abs(vx)>Math.abs(vz);const sx=vert?Math.sign(vx):0,sz=vert?0:Math.sign(vz);if(!sx&&!sz)continue;
+  const lw=L.size[0]+R()*(L.size[1]-L.size[0]),dd=L.size[2]+R()*(L.size[3]-L.size[2]),off=L.ln.w/2+1.0+dd/2;
+  const cx=vert?q[0]-sx*off:px,cz=vert?pz:q[1]-sz*off,hw=vert?dd/2:lw/2,hd=vert?lw/2:dd/2,f=fidx(sx,sz);
+  if(f<0||cx-hw<win[0]||cx+hw>win[1]||cz-hd<win[2]||cz+hd>win[3])continue;
+  /* the lane must really be in front of the gate: snapped front edge touches the lane edge */
+  const lid2=L.lid==='Avenue frontage'?'Royal Avenue':L.lid;
+  if(okRect(cx-hw,cx+hw,cz-hd,cz+hd,lid2)){compound(cx,cz,lw,dd,f,Wd.pal,R,Wd.id);placed.push([cx-hw,cx+hw,cz-hd,cz+hd])}}});
+BENL.kit4={fr,house,stn,strip,lane,mk,fidx,placed};BENL.stats4={rj:RJ,compounds:BENL.wards.map(w=>w.id+':'+w.compounds.length).join(' ')};
+}
+/*AYE-B4:PART1-END*/
+{
+const {hall,wallRun,post,pad3,roofAt,HIP,GAB,K,Y3,OV}=BENL.kit,{fr,house,stn,strip,lane,fidx}=BENL.kit4;
+const bench=(x,z,w,d,c)=>box(x,z,w,d,.9,Y3,c||0x6b4423,true),tre=(x,z,s)=>{post(x,z,.9,4.4,Y3,0x5a3a22,true);ell(x,z,s,s,s*.62,Y3+3.7,0x3d6b30);ell(x+s*.25,z-s*.1,s*.7,s*.7,s*.45,Y3+4.4,0x4a7a38)};
+const pit=(x,z,w,d,c)=>{box(x,z,w,d,.08,Y3-.01,c,false);box(x,z-d/2,w+.8,.4,.35,Y3,K.PLN,false);box(x,z+d/2,w+.8,.4,.35,Y3,K.PLN,false);box(x-w/2,z,.4,d,.35,Y3,K.PLN,false);box(x+w/2,z,.4,d,.35,Y3,K.PLN,false)};
+const fence=(x0,z0,x1,z1,gaps)=>{const hz=z0===z1,a0=hz?x0:z0,a1=hz?x1:z1,fx=hz?z0:x0,gs=(gaps||[]).slice().sort((p,q)=>p[0]-q[0]),segs=[];let cur=a0;gs.forEach(g=>{if(g[0]>cur)segs.push([cur,g[0]]);cur=g[1]});if(cur<a1)segs.push([cur,a1]);
+ segs.forEach(([a,b])=>{const m=(a+b)/2,L=b-a,B=(len,tt,hh,yy,c,col)=>hz?box(m,fx,len,tt,hh,yy,c,col):box(fx,m,tt,len,hh,yy,c,col);B(L,.3,1.5,Y3,K.TIM2,true);B(L,.36,.16,Y3+1.3,K.TIM,false);B(L,.36,.16,Y3+.7,K.TIM,false);for(let p=a;p<=b+.01;p+=2.6)hz?post(p,fx,.4,1.9,Y3,K.TIM,false):post(fx,p,.4,1.9,Y3,K.TIM,false)})};
+const furnace=(x,z)=>{post(x,z,2,1.9,Y3,0x8a5a3a,true);post(x,z,2.4,.35,Y3+1.9,0x6a3a28,false);post(x,z,1.3,.2,Y3+2.25,0xe0702a,false);stn('furnace','bronze-furnace',x,z)};
+const G=(id,name,rect)=>{const g={id,name,rect,stations:[]};BENL.guilds.push(g);return g};
+/* ---------- Igun bronze-casting quarter (design reference to the Igun Eronmwon guild tradition; layout is invented) ---------- */
+{G('bronze','Igun bronze-casting quarter',[214,254,288,322]);const x0=214.5,x1=253.5,z0=288.5,z1=321.5,o={h:2.8,t:1,c:K.RED2};
+ wallRun(x0,z0,x1,z0,[],{...o,out:-1});wallRun(x0,z1,x1,z1,[[231,237]],o);wallRun(x0,z0,x0,z1,[[304,310]],{...o,out:-1});wallRun(x1,z0,x1,z1,[[300,306]],o);
+ hall('igun-cast',227,296.2,16,7,0,{open:1,h:3.8,rh:3.2,c:K.RED2});[222.5,226,229.5].forEach(x=>furnace(x,294.2));box(224.2,296.4,.6,1.4,.5,Y3,K.TIM,false);box(227.7,296.4,.6,1.4,.5,Y3,K.TIM,false);box(233,295.6,.9,.6,.8,Y3,K.BLK,true);stn('anvil','anvil',233,295.6);
+ [[221,297.6],[223.6,298.2],[230.5,298],[232.5,298.4]].forEach(p=>box(p[0],p[1],1.1,.7,.35,Y3,0xb07a4a,false));
+ hall('igun-finish',245.5,296,12,7,0,{h:3.6,win:2,plq:3,du:-2,dw:2.4,c:K.RED});for(let i=0;i<3;i++)box(240.5+i*3.4,299.9,1.6,.12,.6,Y3+.3,K.BRZ,false);stn('wax','wax-modelling',245.5,296);
+ hall('igun-guild',246,314.5,14,8,2,{h:4.2,ver:2.6,win:3,plq:3,du:3,c:K.RED});BENL.npc.push({id:'igun-master',kind:'craftsman',x:243,z:306.4});
+ house(221,316,8,6,3,{c:K.RED2,gable:true,h:3.3});
+ [[218,301.2,2.2],[220.8,302.4,1.8]].forEach(p=>ell(p[0],p[1],p[2],p[2],.9,Y3,0x2a1c14));pit(232,308.5,5,5,0x2a1c14);ell(232,308.5,1.4,1.4,.5,Y3+.1,0xe0702a);stn('casting-pit','casting-pit',232,308.5);
+ bench(224,312.6,5,1.2);bench(241,304.6,4,1.2);for(let i=0;i<4;i++)box(243.5+i*.9,304.6,.8,.35,.12,Y3+.9,K.BRZ,false);ell(222,312,.7,.7,.6,Y3+.9,K.BRZ2);
+ box(229.5,319.4,3.4,.9,.8,Y3,0x4a6a7a,true);for(let i=0;i<3;i++)box(250.5,291.6+i*1.1,.9,.5,.4,Y3+(i%2)*.4,K.BRZ,false);
+ BENL.npc.push({id:'caster-1',kind:'craftsman',x:225,z:298.6},{id:'caster-2',kind:'craftsman',x:229,z:298.6},{id:'finisher',kind:'craftsman',x:243,z:301.6});BENL.guilds[0].stations=BENL.stations.filter(s=>s.x>=214&&s.x<=254&&s.z>=288&&s.z<=322).length}
+/* ---------- ivory and wood carvers ---------- */
+{G('carvers','Ivory and wood carvers',[180,210,296,322]);const x0=180.5,x1=209.5,z0=296.5,z1=321.5,o={h:2.8,t:1,c:K.RED2};
+ wallRun(x0,z0,x1,z0,[],{...o,out:-1});wallRun(x0,z1,x1,z1,[[193,198]],o);wallRun(x0,z0,x0,z1,[[306,310]],{...o,out:-1});wallRun(x1,z0,x1,z1,[[307,311]],o);
+ hall('wood-shed',192,303,16,6.5,0,{open:1,h:3.8,rh:3.2,c:K.RED});bench(188,303.2,3.6,1.1);bench(196,303.2,3.6,1.1);stn('bench','wood-carving',188,303.2);stn('bench','wood-carving',196,303.2);for(let i=0;i<3;i++)box(187+i*.8,303.2,.4,.4,.4,Y3+.9,0x6b4423,false);
+ hall('ivory-room',204.5,303,8,6.5,0,{h:3.6,win:1,plq:2,du:1.5,dw:2.2,c:K.RED2});stn('bench','ivory-carving',204.5,303);
+ house(205,316,6,5,1,{c:K.RED,h:3.2});for(let k=0;k<3;k++){box(186.2,316.4-k*0,4,.8,.8,Y3+k*.8,0x5a3a22,k===0);box(189.5,318,4,.8,.8,Y3+k*.8,0x4a2f1a,k===0)}
+ post(184.5,311,.4,2.6,Y3,K.TIM,false);post(188.5,311,.4,2.6,Y3,K.TIM,false);box(186.5,311,4.6,.3,.3,Y3+2.5,K.TIM2,false);for(let i=0;i<3;i++)box(185.4+i*1.2,311,.8,.12,1.6,Y3+.8,[0x6b4423,0x8a5a2f,0x5a3a22][i],false);
+ for(const x of[190.5,201.2])for(let i=0;i<2;i++)box(x+i*1.1,319.6,.9,.2,1.8,Y3,[K.TIM2,0x6b4423][i],false);bench(198,314.6,3.6,1.2);for(let i=0;i<2;i++){box(197+i*1.1,314.6,.2,.2,.9,Y3+.9,K.IVO,false)}box(199.4,314.6,.5,.5,.4,Y3+.9,0x6b4423,false);
+ box(185,300,.9,.9,.5,Y3,0xc9a07a,false);BENL.npc.push({id:'carver-1',kind:'craftsman',x:190,z:305.4},{id:'carver-2',kind:'craftsman',x:197,z:305.4},{id:'ivory-master',kind:'craftsman',x:204.5,z:306.8});BENL.guilds[1].stations=BENL.stations.filter(s=>s.x>=180&&s.x<=210&&s.z>=296&&s.z<=322).length}
+/* ---------- weavers ---------- */
+{G('weavers','Weavers',[158,170,308,322]);hall('weave-shed',163,315,12,6,3,{open:1,h:3.2,rh:2.6,c:K.RED2});for(const z of[311.6,317.4]){post(161.4,z-1,.3,2.2,Y3,K.TIM,false);post(161.4,z+1,.3,2.2,Y3,K.TIM,false);box(161.4,z,.3,2.4,.2,Y3+2,K.TIM,false);box(161.6,z,.1,1.8,1.5,Y3+.4,z<314?0x2b4a8a:0xb23a2e,false);stn('loom','weaving',163.6,z)}
+ post(168.6,310,.3,2.4,Y3,K.TIM,false);post(168.6,320.6,.3,2.4,Y3,K.TIM,false);for(let i=0;i<4;i++)box(168.6,311.6+i*2.2,.1,1.7,1.4,Y3+.8,[0x2b4a8a,0xe8e0cc,0xd8a43a,0xb23a2e][i],false);ell(166.6,309.6,.9,.9,.7,Y3,0x24407a);BENL.npc.push({id:'weaver',kind:'craftsman',x:164.2,z:314.4});BENL.guilds[2].stations=2}
+/* ---------- potters and dyers (north-west wedge) ---------- */
+{G('potters','Potters and dyers',[200,215,272,293]);hall('pottery-shed',209,285.5,10,5,0,{open:1,h:3.2,rh:2.6,c:K.RED2});ell(206,279.6,4,4,3.2,Y3,0x9a5a3a);box(206,281.6,1.2,.3,1,Y3,K.DOOR,false);stn('kiln','pottery-kiln',206,279.6);
+ for(let i=0;i<6;i++)ell(204.4+i*1.5,288.4,.9,.9,.85,Y3,[0xa5522f,0x8a4a2a,0xb5703f][i%3]);ell(203.6,283.8,3,2.2,1.1,Y3,0x8a5a3a);pit(211,279,3,2.2,0x24407a);pit(211,282.6,3,2.2,0x3a3a7a);stn('dye-pit','dyeing',211,279);stn('dye-pit','dyeing',211,282.6);
+ post(213,276.6,.3,2.4,Y3,K.TIM,false);post(207,276.6,.3,2.4,Y3,K.TIM,false);for(let i=0;i<3;i++)box(208+i*1.7,276.6,1.4,.1,1.5,Y3+.8,[0x24407a,0xe8e0cc,0x3a7a4a][i],false);BENL.npc.push({id:'potter',kind:'craftsman',x:209,z:288.6},{id:'dyer',kind:'craftsman',x:209,z:281});BENL.guilds[3].stations=4}
+/* ---------- stables ---------- */
+{const x0=176.5,x1=200.5,z0=351.5,z1=365.5;fence(x0,z0,x1,z0,[]);fence(x0,z1,x1,z1,[[186,190]]);fence(x0,z0,x0,z1,[]);fence(x1,z0,x1,z1,[[356,360]]);
+ hall('stable-shed',188.5,355.9,22,5,0,{open:1,h:3.2,rh:2.8,c:K.RED2});for(let i=1;i<5;i++)box(177.6+i*4.4,356,.25,4,1.5,Y3,K.TIM2,true);for(let i=0;i<5;i++)box(179.8+i*4.4,353.9,2.4,.6,.8,Y3,K.TIM,true);
+ house(180.2,361.8,6,5,3,{c:0xb5703f,gable:true,h:3.2});for(let i=0;i<3;i++)box(184.6,360.4+i*1.1,1.4,.9,.6,Y3,0xd8c27a,false);
+ box(196.2,362,1.6,1.2,.9,Y3,K.BLK,true);box(194.4,362,.7,.5,.8,Y3,0x6a6a6a,true);stn('forge','farrier',195.4,362);
+ box(192,362.6,3.2,.9,.8,Y3,0x4a6a7a,true);post(198.8,354.6,.4,1.4,Y3,K.TIM,false);post(198.8,362,.4,1.4,Y3,K.TIM,false);
+ BENL.stables={yard:[x0,x1,z0,z1],gates:[[188,z1],[x1,358]],routes:['Animal yard track','Stable lane'],stalls:5};BENL.npc.push({id:'stable-master',kind:'groom',x:190,z:357.8},{id:'groom',kind:'groom',x:193,z:360.5},{id:'farrier',kind:'craftsman',x:193.4,z:359.2})}
+/* ---------- sacred and ceremonial spaces ---------- */
+const stree=(x,z,s)=>{tre(x,z,s);box(x,z,1.5,1.5,.22,Y3+1.6,K.WHT,false);for(let a=0;a<8;a++)box(x+Math.cos(a*.785)*(s*.34+1),z+Math.sin(a*.785)*(s*.34+1),.9,.9,.3,Y3,0x8a6a4a,false)};
+const shrineHut=(x,z,f)=>{house(x,z,5,3.6,f,{c:K.RED2,h:2.8,gable:true})};
+{const x0=344.5,x1=359.5,z0=334.5,z1=347.5,o={h:2.6,t:.9,c:K.RED2};wallRun(x0,z0,x1,z0,[],{...o,out:-1});wallRun(x0,z1,x1,z1,[],o);wallRun(x0,z0,x0,z1,[[338.8,341.6]],{...o,out:-1});wallRun(x1,z0,x1,z1,[],o);
+ pad3(345,359,335,347,0xd8c29a,.06);box(352,340.4,4.2,4.2,.5,Y3,K.PLN,true);box(352,340.4,3.2,3.2,.5,Y3+.5,K.RED2,false);box(352,340.4,2.2,2.2,.5,Y3+1,K.BRZ2,false);box(352,340.4,4.3,.12,.18,Y3+.2,K.WHT,false);post(350.6,339,.35,2.2,Y3,K.BRZ,false);post(353.4,339,.35,2.2,Y3,K.BRZ,false);[[349.6,342.6],[354.4,342.8],[352,338]].forEach(p=>ell(p[0],p[1],.8,.8,.7,Y3,0xa5522f));
+ stree(356.6,337.6,5);shrineHut(356.6,344.2,1);BENL.sacred.push({id:'shrine-court',kind:'sacred-courtyard',rect:[x0,x1,z0,z1],gate:[344.5,340.2]});BENL.npc.push({id:'shrine-priest',kind:'priest',x:350,z:343.4})}
+{lane('Grove path',[[318,352],[322,356]],2.6);[[314,358],[324.6,357],[333,356]].forEach((p,i)=>{stree(p[0],p[1],4.6+i*.5);ell(p[0]+2.4,p[1]+1.2,.8,.8,.7,Y3,0xa5522f)});BENL.sacred.push({id:'sacred-grove',kind:'protected-grove',rect:[308,338,354,361]});BENL.npc.push({id:'grove-keeper',kind:'priest',x:320,z:354.2})}
+{const x=324,z=340.6;box(x,z,3.4,3.4,.8,Y3,K.PLN,true);box(x,z,1.3,1.3,4.6,Y3+.8,K.RED2,true);for(let i=0;i<4;i++)box(x,z,1.45,1.45,.3,Y3+1.4+i*1.2,K.BRZ,false);for(const[dx,dz]of[[0,1],[0,-1],[1,0],[-1,0]])box(x+dx*.7,z+dz*.7,dx?.1:.9,dz?.1:.9,.9,Y3+2.4,K.BRZ,false);ell(x,z,1.5,1.5,1.4,Y3+5.4,K.BRZ);for(const dx of[-4.2,4.2]){box(x+dx,z,2,2,.5,Y3,K.PLN,true);box(x+dx,z,.9,.9,2.6,Y3+.5,K.RED2,true);box(x+dx,z,1,1,.25,Y3+1.6,K.BRZ,false);ell(x+dx,z,.8,.8,.7,Y3+3.1,K.BRZ2)}BENL.sacred.push({id:'ceremonial-pillar',kind:'sculptural-landmark',x,z})}
+BENL.gates.forEach(g=>{if(!g.major)return;const e=g.pw/2+7,n=-12,x=g.x+g.ex*e+g.nx*n,z=g.z+g.ez*e+g.nz*n;box(x,z,1.8,1.8,.5,Y3,K.PLN,true);box(x,z,1.1,1.1,.8,Y3+.5,K.RED2,false);box(x,z,1.2,.1,.3,Y3+.9,K.WHT,false);ell(x+1.2,z,.6,.6,.5,Y3,0xa5522f);roofAt(GAB,K.ROOF,x,Y3+2.7,z,2.2,1,1.8,0);post(x-.85,z-.85,.2,1.8,Y3+.5,K.TIM,false);post(x+.85,z-.85,.2,1.8,Y3+.5,K.TIM,false);BENL.sacred.push({id:'gate-shrine-'+g.id,kind:'wayside-shrine',x:+x.toFixed(1),z:+z.toFixed(1)})});
+BENL.stats4.guilds=BENL.guilds.map(g=>g.id+':'+g.stations).join(' ');BENL.stats4.sacred=BENL.sacred.length;BENL.stats4.stations=BENL.stations.length}
+/*AYE-B4:END*/
 </script>
 <script type="text/plain" data-aye-chunk="11" data-m="Loading the environment." data-d="Finalising the landscape">
 /*AYE-P5:END*/
