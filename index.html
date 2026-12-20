@@ -2,7 +2,8 @@
 <html lang="en"><head><meta charset="utf-8">
 <title>AYÉ — Oyo Kingdom Prototype</title>
 <meta name="claude:search" content="A playable low-poly 3D prototype of the Oyo kingdom from the AYÉ game, now with courtyard neighbourhoods, a craft quarter, a shrine, stables, farms, rutted dirt roads with worn verges, a night lantern mode and ambient smoke, banners and villagers. Walk through open savanna with acacia trees, rocky hills, a dirt trade road, a walled Yoruba palace compound and huts, with antelopes, elephants, lions and birds. Switch between first-person and third-person views; works with touch controls. Resembles a low-poly Minecraft-style African open world.">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1c2a1a"><meta name="screen-orientation" content="landscape"><meta name="x5-orientation" content="landscape">
 <style>
 :root{--bg:#cfe3c8;--chip:rgba(28,19,10,.74);--fg:#fff7e6;--gold:#e3b341;--line:rgba(227,179,65,.3);box-sizing:border-box}
 @media(prefers-color-scheme:dark){:root{--bg:#1c2a1a}}
@@ -50,7 +51,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 .mbar button{pointer-events:auto;background:radial-gradient(circle at 50% 28%,rgba(104,72,36,.94),rgba(38,25,12,.92));color:#f1d28a;border:1.5px solid rgba(227,179,65,.6);border-radius:50%;width:42px;height:42px;font-size:15px;font-weight:700}
 #sheet{position:absolute;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);background:var(--chip);border:1px solid rgba(227,179,65,.45);box-shadow:0 6px 18px rgba(0,0,0,.5);border-radius:16px;padding:12px 14px;display:none;line-height:1.35}
 #sheet button{margin-top:8px;width:100%;height:44px;border-radius:12px;border:0;background:#e3b341;color:#2a1a08;font-weight:600;font-size:15px}
-#ring{position:fixed;display:none;width:110px;height:110px;margin:-55px 0 0 -55px;border:2px solid rgba(227,179,65,.55);background:rgba(28,19,10,.18);border-radius:50%;pointer-events:none}
+#ring{will-change:transform;contain:layout paint;position:fixed;display:none;width:110px;height:110px;margin:-55px 0 0 -55px;border:2px solid rgba(227,179,65,.55);background:rgba(28,19,10,.18);border-radius:50%;pointer-events:none}
 #knob{position:absolute;left:35px;top:35px;width:40px;height:40px;border-radius:50%;background:radial-gradient(circle at 50% 30%,rgba(241,210,138,.9),rgba(176,120,36,.85));box-shadow:0 2px 6px rgba(0,0,0,.4)}
 
 /* kingdom notification */
@@ -133,6 +134,20 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 #sheet button{height:46px;background:linear-gradient(180deg,#ecbd52,#c8932a);box-shadow:inset 0 1px 0 rgba(255,248,214,.5)}
 #sheet button:active{transform:scale(.98)}
 @media(prefers-reduced-motion:reduce){.gb,.gb:active,#sheet button:active{transition:none;transform:none}}
+/*AYE-LAND: landscape play, fullscreen lock, no text selection, no browser gestures*/
+html,body{position:fixed;inset:0;width:100%;height:100%;overscroll-behavior:none;touch-action:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+*{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea,[contenteditable=true]{-webkit-user-select:text;user-select:text}
+#rot{position:fixed;inset:0;z-index:300;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;box-sizing:border-box;text-align:center;background:radial-gradient(circle at 50% 40%,#2c3a26,#120d07);color:var(--fg)}
+#rot .ph{width:46px;height:78px;border:3px solid var(--gold);border-radius:10px;position:relative;animation:rotph 2.4s ease-in-out infinite}
+#rot .ph:after{content:"";position:absolute;left:50%;bottom:6px;width:14px;height:3px;margin-left:-7px;border-radius:2px;background:var(--gold)}
+@keyframes rotph{0%,15%{transform:rotate(0)}55%,85%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
+#rot b{font-size:19px;letter-spacing:.02em}#rot span{opacity:.8;font-size:14px;max-width:300px;line-height:1.4}
+#rot button{margin-top:6px;border:1px solid var(--gold);background:rgba(227,179,65,.18);color:var(--fg);font:700 16px system-ui,sans-serif;padding:13px 26px;border-radius:26px;touch-action:manipulation}
+@media(orientation:portrait) and (pointer:coarse){#rot{display:flex}}
+#fsh{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 70px);transform:translateX(-50%);z-index:250;max-width:min(86vw,420px);padding:10px 16px;border-radius:14px;background:var(--chip);border:1px solid var(--line);font-size:13px;line-height:1.35;text-align:center;display:none;pointer-events:none}
+#bf.pulse{animation:bfp 1.2s ease-in-out 3}@keyframes bfp{50%{box-shadow:0 0 0 7px rgba(227,179,65,.35)}}
+@media(prefers-reduced-motion:reduce){#rot .ph,#bf.pulse{animation:none}}
 </style></head><body>
 <div id="ld" role="status" aria-live="polite" aria-busy="true"><svg class="hz" viewBox="0 0 400 100" preserveAspectRatio="none" aria-hidden="true"><circle cx="300" cy="46" r="26" fill="#e3b341" opacity=".07"/><path d="M0 100V70h32V62h40V74h30V58h26V66h44V52h24V64h40V72h30V60h36V68h34V56h28V70h36V100Z" fill="#1a1008" opacity=".9"/><path d="M0 100V84h40V78h34V88h48V80h30V90h60V82h44V76h28V86h46V80h32V90h38V100Z" fill="#110a05"/></svg>
 <div class="bd" aria-hidden="true"><i style="background:#e3b341"></i><i style="background:#6dbb4a"></i><i style="background:#45c3b3"></i><i style="background:#d07a45"></i><i style="background:#e8c27a"></i><i style="background:#d9654a"></i></div>
@@ -147,9 +162,10 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 <div id="kn" role="status" aria-live="polite"><div class="ke"></div><div class="kt"></div><div class="kd"></div><div class="ks"></div></div>
 <div id="nav" data-k="0" data-m="0" aria-label="Compass"><div class="nt"><div class="ns"></div></div><i class="nm"></i><div class="nk"><b id="rg">OYO</b><span id="rs">Savanna kingdom</span></div><div class="nc"></div></div>
 <div class="hud">WASD or left thumb to move · drag to look</div>
+<div id="rot"><div class="ph"></div><b>Turn your phone sideways</b><span>AYÉ is played in landscape so both thumbs have room for moving, looking and fighting.</span><button id="rotb">Play full screen</button></div><div id="fsh"></div>
 <div id="ring"><div id="knob"></div></div>
 <div class="gtl"><button id="bn" class="gb sm" aria-pressed="true" title="Compass / coordinates (N)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg><span class="l">Nav</span></button><button id="bq" class="gb sm" title="Graphics quality"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span class="l">High</span></button><button id="bs" class="gb sm" title="Sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4z"/><path d="M16.5 9a4 4 0 010 6M19 6.5a8 8 0 010 11"/></svg><span class="l">Sound</span></button></div>
-<div class="gtr"><button id="bmap" class="gb" title="World map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg><span class="l">Map</span></button><button id="bt" class="gb" title="Fast travel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0113 0c0 5.400-6.500 11-6.500 11z"/><circle cx="12" cy="10" r="2.400"/></svg><span class="l">Travel</span></button></div>
+<div class="gtr"><button id="bmap" class="gb" title="World map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg><span class="l">Map</span></button><button id="bt" class="gb" title="Fast travel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0113 0c0 5.400-6.500 11-6.500 11z"/><circle cx="12" cy="10" r="2.400"/></svg><span class="l">Travel</span></button><button id="bf" class="gb" title="Full screen and lock landscape"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="bfp" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="l" id="bfl">Full</span></button></div>
 <div class="gz"><button id="bp" aria-label="Zoom in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button id="bm" aria-label="Zoom out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button></div>
 <div class="gbr"><button id="bv" class="gb" title="First / third person"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span class="l">View</span></button><button id="bj" class="gb big" title="Jump"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 13l6-6 6 6M6 19l6-6 6 6"/></svg><span class="l">Jump</span></button></div>
 <div id="map"><canvas id="mc"></canvas><div class="mbar"><b>AYÉ · World Map</b><button id="mn">N↑</button><button id="mclose">✕</button></div><div id="sheet"><b id="sn"></b> <span id="sc" style="opacity:.8"></span><br><span id="sd"></span><button id="stv">Travel here</button></div></div>
@@ -2029,7 +2045,7 @@ if(tf.length){const tg=blade.clone();tg.userData.g=0;/*AYE-NAT roadside tufts: s
 
 const _gc={},bgc=(w,h,d)=>{const k=w+'_'+h+'_'+d;return _gc[k]||(_gc[k]=new THREE.BoxGeometry(w,h,d))};
 const SL=new THREE.Vector3(40,60,25),SR=new THREE.Vector3(0,1,0).cross(SL.clone().normalize()).normalize(),SU=SL.clone().normalize().cross(SR);
-let _pr=Math.min(devicePixelRatio,1.5),_pm=_pr,_fe=16,_lt=performance.now(),_ac=0,_oc=0,_fc=0,_bd=0,QL=2;
+let _pr=Math.min(devicePixelRatio,1.5),_pm=_pr,_fe=16,_lt=performance.now(),_ac=0,_oc=0,_fc=0,_bd=0,QL=2,_pf=.7,PF=0;/*AYE-PERF: _pf = lowest render scale, PF = 1 when even Low quality is too slow (extras are trimmed)*/
 function setQL(v){QL=v;_pm=Math.min(devicePixelRatio,[1,1.25,1.5][v]);_pr=Math.min(_pr,_pm);ren.setPixelRatio(_pr);resize();sun.castShadow=v>0;INS.forEach(e=>{if(e.g)e.m.count=Math.ceil(e.n*[.35,.65,1][v])});document.querySelector('#bq .l').textContent=['Low','Med','High'][v]}</script>
 <script type="text/plain" data-aye-chunk="12" data-m="Preparing wildlife." data-d="Animals and villagers">
 // ---------- characters ----------
@@ -2178,15 +2194,15 @@ void main(){vec2 p=(vU-.5)*2.;float r=length(p);
 /*AYE-D5: Dahomey stable, yard and paddock horses (static, not part of the animal hash)*/DAHL.horses.forEach(([x,z,r],i)=>{const b=beast(TY.horse);b.g.position.set(x,gh(x,z),z);b.g.rotation.y=r;b.g.scale.setScalar(.92+i%3*.05);b.t='horse';STATIC.push(b);scene.add(b.g);OYA.push((dt,t)=>{b.g.rotation.y=r+Math.sin(t*.5+i*2.3)*.12})});
 /*AYE-I5: Ile-Ife stable horses and swaying palm crowns (visual and static, not part of the animal hash)*/IFEL.horses.forEach(([x,z,r,y],i)=>{const b=beast(TY.horse);b.g.position.set(x,y,z);b.g.rotation.y=r;b.g.scale.setScalar(.92+i%3*.05);b.t='horse';STATIC.push(b);scene.add(b.g);OYA.push((dt,t)=>{b.g.rotation.y=r+Math.sin(t*.5+i*2.3)*.12})});
 /*AYE-B5: Benin stable horses, goats and swaying oil palms (instanced; visual and static, not part of any hash)*/
-BENL.horses.forEach(([x,z,r,y],i)=>{const b=beast(TY.horse);b.g.position.set(x,y,z);b.g.rotation.y=r;b.g.scale.setScalar(.9+i%3*.04);b.t='horse';STATIC.push(b);scene.add(b.g);OYA.push((dt,t)=>{b.g.rotation.y=r+Math.sin(t*.5+i*2.3)*.12})});
-BENL.goats.forEach(([x,z,r,y],i)=>{const b=beast(TY.duik);b.g.position.set(x,y,z);b.g.rotation.y=r;b.g.scale.setScalar(.8);b.t='duik';STATIC.push(b);scene.add(b.g);OYA.push((dt,t)=>{b.g.rotation.y=r+Math.sin(t*.7+i*1.9)*.5;b.head.rotation.x=.3+Math.max(0,Math.sin(t*.9+i))*.5})});
+BENL.horses.forEach(([x,z,r,y],i)=>{const b=beast(TY.horse);b.g.position.set(x,y,z);b.g.rotation.y=r;b.g.scale.setScalar(.9+i%3*.04);b.t='horse';STATIC.push(b);scene.add(b.g);OYA.push((dt,t)=>{const nr=Math.abs(P.x-x)<130&&Math.abs(P.z-z)<130&&!PF;if(b.g.visible!==nr)b.g.visible=nr;if(nr)b.g.rotation.y=r+Math.sin(t*.5+i*2.3)*.12})});
+BENL.goats.forEach(([x,z,r,y],i)=>{const b=beast(TY.duik);b.g.position.set(x,y,z);b.g.rotation.y=r;b.g.scale.setScalar(.8);b.t='duik';STATIC.push(b);scene.add(b.g);OYA.push((dt,t)=>{const nr=Math.abs(P.x-x)<110&&Math.abs(P.z-z)<110&&!PF;if(b.g.visible!==nr)b.g.visible=nr;if(nr){b.g.rotation.y=r+Math.sin(t*.7+i*1.9)*.5;b.head.rotation.x=.3+Math.max(0,Math.sin(t*.9+i))*.5}})});
 {const P=BENL.palmData,n=P.length,L=7;if(n){const trunk=new THREE.InstancedMesh(new THREE.CylinderGeometry(.2,.34,1,6),new THREE.MeshLambertMaterial({color:0x6b4a2b}),n),lg=new THREE.BoxGeometry(3.6,.07,.8);lg.translate(1.8,0,0);const leaves=new THREE.InstancedMesh(lg,new THREE.MeshLambertMaterial({color:0x3d6b30,side:THREE.DoubleSide}),n*L),o=new THREE.Object3D();
  P.forEach((p,i)=>{o.rotation.set(0,0,0);o.position.set(p[0],p[2]+p[3]/2,p[1]);o.scale.set(1,p[3],1);o.updateMatrix();trunk.setMatrixAt(i,o.matrix)});
  const upd=t=>{P.forEach((p,i)=>{const sw=Math.sin(t*.9+p[0]*.37+p[1]*.21)*.06,sw2=Math.cos(t*.7+p[1]*.3)*.05;for(let k=0;k<L;k++){o.position.set(p[0],p[2]+p[3],p[1]);o.rotation.set(sw2*.5,p[4]+k*6.283/L+sw*.4,-.35-.05*Math.sin(t*1.3+k+i)+sw,'YXZ');o.scale.set(1,1,1);o.updateMatrix();leaves.setMatrixAt(i*L+k,o.matrix)}});leaves.instanceMatrix.needsUpdate=true};
- upd(0);trunk.frustumCulled=leaves.frustumCulled=false;scene.add(trunk,leaves);let fc=0;OYA.push((dt,t)=>{if((fc++&1)===0)upd(t)})}}
+ upd(0);trunk.frustumCulled=leaves.frustumCulled=false;scene.add(trunk,leaves);let fc=0;OYA.push((dt,t)=>{const far=PF||Math.abs(P.x-276)>270||Math.abs(P.z-320)>240;if(far===trunk.visible){trunk.visible=leaves.visible=!far}if(far)return;if(((fc++)&(QL<2?7:3))===0)upd(t)})}}
 {const NF=IFEL.palms.length*6;if(NF){const lf=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshLambertMaterial({color:0x2f6b3a}),NF),o=new THREE.Object3D();o.rotation.order='YXZ';lf.frustumCulled=false;scene.add(lf);OYA.push((dt,t)=>{let n=0;IFEL.palms.forEach((p,i)=>{for(let k=0;k<6;k++){const a=k/6*6.2832+i*.9,sw=Math.sin(t*1.3+i*1.7+k*.6)*.09;o.position.set(p[0]+Math.cos(a)*1.5,p[2]+.15,p[1]+Math.sin(a)*1.5);o.rotation.set(0,-a,-.55+sw);o.scale.set(3.2,.1,.55);o.updateMatrix();lf.setMatrixAt(n++,o.matrix)}});lf.instanceMatrix.needsUpdate=true})}}
 NPCS.forEach(([k,x,z,tx,tz,c],i)=>{const a=makeAvatar(Object.assign({head:i%2?0x5a3520:0x6b3f26,arm:i%2?0x5a3520:0x6b3f26,leg:0xe8dcc0},c)),g=a.g;g.position.set(x,gh(x,z),z);g.rotation.y=Math.atan2(tx-x,tz-z);scene.add(g);let u=hash(i,40);
- OYA.push((dt,t)=>{if(c&&c.b){const vv=Math.abs(P.x-x)<150&&Math.abs(P.z-z)<150;if(g.visible!==vv)g.visible=vv;if(!vv)return}if(k==='hammer'){a.arms[0].rotation.x=-1+Math.sin(t*5)*.7;a.arms[1].rotation.x=-.3}else if(k==='walk'){u=(u+dt*.03*(i%2?1:1.2))%2;const f=u<1?u:2-u,px=x+(tx-x)*f,pz=z+(tz-z)*f;g.position.set(px,gh(px,pz),pz);g.rotation.y=Math.atan2(tx-x,tz-z)+(u<1?0:Math.PI);const s=Math.sin(t*5+i)*.6;a.legs[0].rotation.x=s;a.legs[1].rotation.x=-s;a.arms[0].rotation.x=-s;a.arms[1].rotation.x=s}else{a.arms[0].rotation.x=Math.sin(t*1.3+i)*.12;a.arms[1].rotation.x=-Math.sin(t*1.3+i)*.12;g.rotation.z=0}})});
+ OYA.push((dt,t)=>{if(c&&c.b){const cr=PF?55:QL===0?80:QL===1?110:150,vv=Math.abs(P.x-x)<cr&&Math.abs(P.z-z)<cr;if(g.visible!==vv)g.visible=vv;if(!vv)return}if(k==='hammer'){a.arms[0].rotation.x=-1+Math.sin(t*5)*.7;a.arms[1].rotation.x=-.3}else if(k==='walk'){u=(u+dt*.03*(i%2?1:1.2))%2;const f=u<1?u:2-u,px=x+(tx-x)*f,pz=z+(tz-z)*f;g.position.set(px,gh(px,pz),pz);g.rotation.y=Math.atan2(tx-x,tz-z)+(u<1?0:Math.PI);const s=Math.sin(t*5+i)*.6;a.legs[0].rotation.x=s;a.legs[1].rotation.x=-s;a.arms[0].rotation.x=-s;a.arms[1].rotation.x=s}else{a.arms[0].rotation.x=Math.sin(t*1.3+i)*.12;a.arms[1].rotation.x=-Math.sin(t*1.3+i)*.12;g.rotation.z=0}})});
 
 function ub0(b,dt){const p=b.g.position,dx0=P.x-p.x,dz0=P.z-p.z,dp=Math.hypot(dx0,dz0);let sp=0;
  if(TY[b.t].fl&&dp<14){b.tx=p.x-dx0*2;b.tz=p.z-dz0*2;b.wait=0;sp=b.sp*2.6}
@@ -2606,9 +2622,10 @@ const NAV=(()=>{const nav=document.getElementById('nav'),st=nav.querySelector('.
   let hd=(-CM.yaw*57.29578)%360;if(hd<0)hd+=360;
   if(Math.abs(hd-lh)>.08){lh=hd;st.style.transform='translate3d('+(-(hd+360)*PPD).toFixed(1)+'px,0,0)'}
   if(mode===1){const d=Math.round(hd)%360,t='X '+mi(Math.round(P.x))+'  \u00b7  Z '+mi(Math.round(P.z))+'  \u00b7  '+N8[Math.round(hd/45)%8]+' '+String(d).padStart(3,'0')+'\u00b0';if(t!==ls){ls=t;nc.textContent=t}}}})();
-function tick(){requestAnimationFrame(tick);if(mapOpen){clock.getDelta();return}const dt=Math.min(.05,clock.getDelta()),t=clock.elapsedTime;
- {const nt=performance.now();_fe+=(Math.min(100,nt-_lt)-_fe)*.05;_lt=nt;_fc++;
-  if(++_ac>=120){_ac=0;if(_fe>24&&_pr>1){_pr=Math.max(1,_pr-.25);_oc=0;ren.setPixelRatio(_pr);resize()}else if(_fe<18&&_pr<_pm&&++_oc>=5){_pr=Math.min(_pm,_pr+.25);_oc=0;ren.setPixelRatio(_pr);resize()}else if(_fe>28&&_pr<=1&&QL>0&&++_bd>=3){_bd=0;setQL(QL-1)}else if(_fe>=18)_oc=0;if(_fe<=28)_bd=0}}
+function tick(){requestAnimationFrame(tick);if(mapOpen){clock.getDelta();return}const dt=Math.min(.066,clock.getDelta()),t=clock.elapsedTime;/*AYE-PERF: full walking speed down to 15 fps*/
+ {const nt=performance.now();_fe+=(Math.min(60,nt-_lt)-_fe)*.1;_lt=nt;_fc++;/*AYE-PERF: reacts within about half a second; render scale can drop to .7 before quality steps down; quality climbs back when the device keeps up*/
+  if(!window._ps){window._ps=1;window._gu=0;window._gd=0;window._lu=-9999;const lo=(navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=3;if(lo){_pr=Math.min(_pr,1);ren.setPixelRatio(_pr);resize();setQL(1)}}
+  if(++_ac>=30&&_fc>90){_ac=0;if(_fe>21&&_pr>_pf){_pr=Math.max(_pf,_pr-.25);_oc=0;_gu=0;ren.setPixelRatio(_pr);resize()}else if(_fe>25&&QL>0&&++_bd>=2){_bd=0;_gu=0;if(_fc-_lu<900)_gd++;setQL(QL-1)}else if(_fe<18.5&&_pr<_pm&&++_oc>=8){_pr=Math.min(_pm,_pr+.25);_oc=0;ren.setPixelRatio(_pr);resize()}else if(_fe<17.5&&_pr>=_pm&&QL<2&&_gd<2&&++_gu>=20){_gu=0;_lu=_fc;setQL(QL+1)}else if(_fe>=19)_oc=0;if(_fe<=25)_bd=0;PF=(QL===0&&_fe>26)?1:(_fe<20?0:PF)}}
  const iw=IW(P.x,P.z);const kf=Math.max(iw,BW(P.x,P.z));const fq=[.7,.85,1][QL];scene.fog.far=(230-110*kf)*fq;scene.fog.near=(70-35*kf)*fq;scene.fog.color.lerpColors(fogA,fogB,kf).lerp(fogC,(SW(P.x,P.z)+KW(P.x,P.z))*.6);
  const rr=iw>.5?1:DW(P.x,P.z)>.5?2:BW(P.x,P.z)>.5?3:SW(P.x,P.z)>.5?4:KW(P.x,P.z)>.5?5:0;if(rr!==rg0){rg0=rr;document.getElementById('rg').textContent=['OYO','IFE','DAHOMEY','BENIN','SONGHAI','KUSH'][rr];document.getElementById('rs').textContent=['Savanna kingdom','Forest kingdom','Coastal wetland kingdom','Rainforest kingdom','Sahel kingdom','Highland desert kingdom'][rr]}
  kingNote(rr,dt);
@@ -2828,4 +2845,31 @@ tick();
   ov.classList.add('out');ov.setAttribute('aria-busy','false');setTimeout(()=>ov.remove(),1000)}
  start();
 })();
-</script></body></html>
+</script><script>
+/*AYE-LAND: fullscreen button, landscape lock, screen wake lock, and gesture / selection guards for touch play*/
+(()=>{const de=document.documentElement,fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement,canFS=!!(de.requestFullscreen||de.webkitRequestFullscreen),coarse=matchMedia('(pointer:coarse)').matches,standalone=matchMedia('(display-mode:fullscreen)').matches||matchMedia('(display-mode:standalone)').matches||navigator.standalone===true;
+const $=id=>document.getElementById(id),btn=$('bf'),lab=$('bfl'),ico=$('bfp'),hint=$('fsh');let ht=0;
+const say=t=>{hint.textContent=t;hint.style.display='block';clearTimeout(ht);ht=setTimeout(()=>hint.style.display='none',5200)};
+const lock=async()=>{try{if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape')}catch(e){}};
+const unlock=()=>{try{screen.orientation&&screen.orientation.unlock&&screen.orientation.unlock()}catch(e){}};
+let wl=null;const wake=async()=>{try{if(navigator.wakeLock&&document.visibilityState==='visible'&&!wl){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}}catch(e){}};
+async function enter(){try{if(de.requestFullscreen)await de.requestFullscreen({navigationUI:'hide'});else if(de.webkitRequestFullscreen)de.webkitRequestFullscreen()}catch(e){}await lock();wake()}
+function leave(){unlock();try{if(document.exitFullscreen)document.exitFullscreen();else if(document.webkitExitFullscreen)document.webkitExitFullscreen()}catch(e){}}
+const sync=()=>{const on=!!fsEl()||standalone;lab.textContent=on?'Exit':'Full';ico.setAttribute('d',on?'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5':'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5');btn.title=on?'Leave full screen':'Full screen and lock landscape';if(!fsEl())unlock();setTimeout(()=>{try{resize()}catch(e){}},120);setTimeout(()=>{try{resize()}catch(e){}},500)};
+const toggle=()=>{if(fsEl()){leave();return}if(canFS)enter();else{lock();wake();say(standalone?'Already full screen.':'This browser cannot go full screen from a button. On iPhone: tap Share, then Add to Home Screen, and open AYÉ from there.')}};
+btn.addEventListener('click',toggle);$('rotb').addEventListener('click',toggle);if(standalone)btn.style.display='none';
+['fullscreenchange','webkitfullscreenchange','orientationchange'].forEach(ev=>document.addEventListener(ev,sync));addEventListener('orientationchange',sync);if(screen.orientation)screen.orientation.addEventListener('change',sync);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')wake();else wl=null});
+/* guards: no text selection or long-press menu, no pinch or double-tap zoom, no pull-to-refresh, no accidental back swipe */
+const okEl=t=>t&&t.closest&&t.closest('input,textarea,[contenteditable=true],.scroll');
+document.addEventListener('contextmenu',e=>{if(!okEl(e.target))e.preventDefault()});document.addEventListener('selectstart',e=>{if(!okEl(e.target))e.preventDefault()});document.addEventListener('dragstart',e=>e.preventDefault());
+['gesturestart','gesturechange','gestureend'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault()));
+document.addEventListener('touchmove',e=>{if(!okEl(e.target))e.preventDefault()},{passive:false});
+document.addEventListener('touchstart',e=>{if(e.touches.length>1&&!okEl(e.target))e.preventDefault()},{passive:false});
+if(coarse){try{history.pushState({aye:1},'',location.href);addEventListener('popstate',()=>{try{history.pushState({aye:1},'',location.href)}catch(e){}})}catch(e){}}
+addEventListener('pointerdown',()=>{wake();if(!window._lk&&coarse){window._lk=1;lock()}},{passive:true,once:false});
+if(coarse&&!fsEl()&&!standalone&&!localStorage.getItem('aye.fsHint')){try{localStorage.setItem('aye.fsHint','1')}catch(e){}btn.classList.add('pulse');setTimeout(()=>say('Tap Full to fill the screen and lock landscape.'),3500)}
+sync();
+})();
+</script>
+</body></html>
