@@ -148,6 +148,19 @@ input,textarea,[contenteditable=true]{-webkit-user-select:text;user-select:text}
 #fsh{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 70px);transform:translateX(-50%);z-index:250;max-width:min(86vw,420px);padding:10px 16px;border-radius:14px;background:var(--chip);border:1px solid var(--line);font-size:13px;line-height:1.35;text-align:center;display:none;pointer-events:none}
 #bf.pulse{animation:bfp 1.2s ease-in-out 3}@keyframes bfp{50%{box-shadow:0 0 0 7px rgba(227,179,65,.35)}}
 @media(prefers-reduced-motion:reduce){#rot .ph,#bf.pulse{animation:none}}
+/*AYE-MAP css*/
+.mbar b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#plist{position:absolute;right:calc(env(safe-area-inset-right,0px) + 12px);top:calc(env(safe-area-inset-top,0px) + 62px);bottom:calc(env(safe-area-inset-bottom,0px) + 12px);width:min(300px,62vw);overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain;display:none;background:var(--chip);border:1px solid rgba(227,179,65,.45);border-radius:16px;padding:8px 10px 12px;box-shadow:0 6px 18px rgba(0,0,0,.5)}
+#plist h4{margin:10px 0 4px;font-size:12px;letter-spacing:.12em;color:#e3b341}
+#plist button{display:block;width:100%;text-align:left;margin:2px 0;padding:9px 10px;border-radius:10px;border:0;background:rgba(255,255,255,.06);color:var(--fg);font-size:14px;touch-action:manipulation}
+#plist button.r1{font-weight:700;background:rgba(227,179,65,.16)}#plist button.r3{opacity:.85;font-size:13px}
+@media(max-height:460px){#sheet{left:12px;right:auto;width:min(420px,52vw);max-height:60vh;overflow:auto;padding:10px 12px}#sheet button{height:38px;margin-top:6px}.mbar button{width:38px;height:38px}}
+/*AYE-MAPWIN: the map is a framed window over the dimmed game, tap outside to close*/
+#map{background:rgba(4,9,7,.58);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+#mwin{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(84vw,900px);height:min(78vh,600px);border:2px solid rgba(227,179,65,.7);border-radius:20px;overflow:hidden;background:#10201a;box-shadow:0 10px 40px rgba(0,0,0,.6)}
+#mwin .mbar{left:8px;right:8px;top:8px}#mwin .mbar b{padding:7px 12px;font-size:12px}#mwin .mbar button{width:36px;height:36px;font-size:14px}
+#mwin #plist{right:8px;top:54px;bottom:8px;width:min(260px,62%)}#mwin #sheet{left:8px;right:8px;bottom:8px;width:auto}
+@media(max-height:460px){#mwin{width:min(84vw,900px);height:78vh}#mwin #sheet{right:auto;width:min(360px,56%);max-height:70%}}
 </style></head><body>
 <div id="ld" role="status" aria-live="polite" aria-busy="true"><svg class="hz" viewBox="0 0 400 100" preserveAspectRatio="none" aria-hidden="true"><circle cx="300" cy="46" r="26" fill="#e3b341" opacity=".07"/><path d="M0 100V70h32V62h40V74h30V58h26V66h44V52h24V64h40V72h30V60h36V68h34V56h28V70h36V100Z" fill="#1a1008" opacity=".9"/><path d="M0 100V84h40V78h34V88h48V80h30V90h60V82h44V76h28V86h46V80h32V90h38V100Z" fill="#110a05"/></svg>
 <div class="bd" aria-hidden="true"><i style="background:#e3b341"></i><i style="background:#6dbb4a"></i><i style="background:#45c3b3"></i><i style="background:#d07a45"></i><i style="background:#e8c27a"></i><i style="background:#d9654a"></i></div>
@@ -168,7 +181,7 @@ input,textarea,[contenteditable=true]{-webkit-user-select:text;user-select:text}
 <div class="gtr"><button id="bmap" class="gb" title="World map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg><span class="l">Map</span></button><button id="bt" class="gb" title="Fast travel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0113 0c0 5.400-6.500 11-6.500 11z"/><circle cx="12" cy="10" r="2.400"/></svg><span class="l">Travel</span></button><button id="bf" class="gb" title="Full screen and lock landscape"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="bfp" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="l" id="bfl">Full</span></button></div>
 <div class="gz"><button id="bp" aria-label="Zoom in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button id="bm" aria-label="Zoom out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button></div>
 <div class="gbr"><button id="bv" class="gb" title="First / third person"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span class="l">View</span></button><button id="bj" class="gb big" title="Jump"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 13l6-6 6 6M6 19l6-6 6 6"/></svg><span class="l">Jump</span></button></div>
-<div id="map"><canvas id="mc"></canvas><div class="mbar"><b>AYÉ · World Map</b><button id="mn">N↑</button><button id="mclose">✕</button></div><div id="sheet"><b id="sn"></b> <span id="sc" style="opacity:.8"></span><br><span id="sd"></span><button id="stv">Travel here</button></div></div>
+<div id="map"><div id="mwin"><canvas id="mc"></canvas><div class="mbar"><b>AYÉ · World Map</b><button id="mls" title="List of places">☰</button><button id="mme" title="Centre on me">◎</button><button id="mfit" title="Whole world">⤢</button><button id="mn">N↑</button><button id="mclose">✕</button></div><div id="plist" class="scroll"></div><div id="sheet"><b id="sn"></b> <span id="sc" style="opacity:.8"></span><br><span id="sd"></span><button id="stv">Travel here</button></div></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <!--AYE-S1: optional multiplayer client; harmless if the file or server is absent-->
 <script type="text/plain" data-aye-chunk="0" data-m="Preparing the world." data-d="Starting the engine">
@@ -2341,48 +2354,80 @@ cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);</sc
 const KG=[['OYO','Oyo-Ile','Open savanna, rolling grassland and rocky hills.',SET,[4,32]],['IFE','Ile-Ife','Dense woodland, fertile valleys and streams.',IT,[IT.x+4,IT.z+26]],['DAHOMEY','Abomey','Coastal lagoons, palms and open farmland.',DT,[DT.x+6,DT.z+70]],['BENIN','Benin City','Dense rainforest, winding rivers and fertile plains.',BT,[BT.x,BT.z+36]],['SONGHAI','Gao','Dry savanna, sandy plains and the broad river.',ST,[ST.x,ST.z+36]],['KUSH','Meroë','Arid highlands, rocky plateaus and the river valley.',KT,[KT.x,KT.z+36]]];
 const FT=[['Songhai River',-100,-70],['Ife Stream',128,15],['Benin River',90,135],['Nile Valley',130,-95],['Dahomey Lagoons',-130,70],['Sahel Dunes',-60,-130],['Highland Plateaus',150,-60],['Border Ranges',-160,-20]];
 FT.forEach(f=>{f[1]*=S;f[2]=WZ(f[2])});const kOf=(x,z)=>{const w=[IW(x,z),DW(x,z),BW(x,z),SW(x,z),KW(x,z)];let b=1-w.reduce((a,c)=>a+c,0),k=0;w.forEach((v,i)=>{if(v>b){b=v;k=i+1}});return k};
-let mapImg=null,mapOpen=false,selK=-1;const V={x:0,z:0,s:1,r:0},mapEl=document.getElementById('map'),mc=document.getElementById('mc'),mctx=mc.getContext('2d'),sheet=document.getElementById('sheet');
-function buildMap(){const R=4,n=W/R,c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d'),im=x.createImageData(n,n),d=im.data;
- const cols=[[200,181,96],[63,125,58],[143,174,74],[31,90,42],[216,184,120],[196,127,74]];
- for(let j=0;j<n;j++)for(let i=0;i<n;i++){const wx=-W/2+i*R,wz=-W/2+j*R,h=gh(wx,wz),o=(j*n+i)*4;let r,g,b;
-  if(h<-1.9){r=60;g=147;b=184}
-  else{r=cols[0][0];g=cols[0][1];b=cols[0][2];[IW(wx,wz),DW(wx,wz),BW(wx,wz),SW(wx,wz),KW(wx,wz)].forEach((w,k)=>{const q=cols[k+1];r+=(q[0]-r)*w;g+=(q[1]-g)*w;b+=(q[2]-b)*w});
-   const f=cl(.85+h*.03,.6,1.2),m=cl((h-8)/6,0,1);r=r*f*(1-m)+138*m;g=g*f*(1-m)+125*m;b=b*f*(1-m)+107*m}
-  d[o]=r;d[o+1]=g;d[o+2]=b;d[o+3]=255}
- x.putImageData(im,0,0);x.strokeStyle='#8a5a2a';x.lineWidth=1.4;x.lineJoin='round';
+/*AYE-MAP: named places in every kingdom, zoom-dependent labels with overlap culling, tap-to-select, place list, Fit and Me buttons, incremental map build, correct sizing after rotation or fullscreen*/
+const PLC=[];(()=>{const A=(k,n,d,x,z,r)=>PLC.push({k,n,d,x:Math.round(x),z:Math.round(z),r});
+ const O=OYO_SLOTS;A(0,"Alaafin's Palace",'Royal palace and throne hall of Oyo.',O.throne.x,O.throne.z,1);A(0,'Oyo Market','Stalls of food, cloth, pots and iron tools.',0,24,1);A(0,'Palace Gate','The gate into the palace precinct.',O.gate.x,O.gate.z,2);A(0,'Ifá Shrine','Shrine of the Ifá diviners.',O.ifa.x,O.ifa.z,2);A(0,'Royal Stables','Horses of the cavalry, the strength of Oyo.',O.stables.yard.x,O.stables.yard.z,2);A(0,'Shrine Court','A walled shrine yard.',O.shrine2.x,O.shrine2.z,3);
+ A(0,'Blacksmiths','The forge yard.',O.forge.x,O.forge.z,3);A(0,'Woodcarvers','Carved doors, stools and drums.',O.wood.x,O.wood.z,3);A(0,'Potters','Kilns and clay pots.',O.pottery.x,O.pottery.z,3);A(0,'Weavers','Looms and woven cloth.',O.weaving.x,O.weaving.z,3);A(0,'Dye Yards','Indigo dye pits.',O.dyeing.x,O.dyeing.z,3);A(0,'Granary','Stored millet and yams.',O.granary.x,O.granary.z,3);A(0,"Traders' Caravanserai",'Rest house for caravans.',O.caravanserai.x,O.caravanserai.z,3);A(0,'Horse Paddock','Open pasture for the royal horses.',O.paddock.x,O.paddock.z,3);
+ [['South Gate',0,62],['North Gate',0,-82],['West Gate',-65,3.5],['East Gate',65,3.5]].forEach(g=>A(0,g[0],'A gate in the walls of Oyo-Ile.',g[1],g[2],3));
+ const M=IFEL.plots.market,mx=M.reduce((a,q)=>a+q.x,0)/M.length,mz=M.reduce((a,q)=>a+q.z,0)/M.length;
+ A(1,"Ooni's Palace",'Great hall, council chambers and courts of the Ooni.',272,-51,1);A(1,'Ife Market',"Market stalls south of the central square.",mx,mz,1);A(1,'Central Square','The open meeting ground of Ile-Ife.',281,-8,2);A(1,'Brass Yard','Casters of Ife brass and copper.',311,-33,2);A(1,'Sacred Grove','A protected grove outside the city.',306,-112,2);A(1,'Textile Yard','Weaving and dyeing sheds.',317,20,3);A(1,'Pottery Yard','Kilns and clay.',301,42,3);A(1,"Carvers' Workshop",'Wood and bead carving.',267,47,3);A(1,'Stables','Horse yard by the Animal Gate.',215,53,3);A(1,'Shrine Court','A walled courtyard of shrines.',251,-62,3);A(1,'Stream Bridge','Wooden bridge over the Ife stream.',370,-8,3);
+ IFEL.gates.forEach(g=>A(1,g.name,'A gate in the walls of Ile-Ife.',g.x,g.z,g.major?2:3));
+ const C=DAHL.centre,L=(u,v)=>[C[0]+u,C[1]+v],cen=r=>[(r[0]+r[1])/2,(r[2]+r[3])/2],ZN=DAHL.zones;
+ let p=L(...cen(DAHL.palace.rect));A(2,'Royal Palace','Palace courts and throne room of the Dahomey kings.',p[0],p[1],1);p=L(...cen(ZN.market));A(2,'Great Market','The busiest market on the coast road.',p[0],p[1],1);p=L(...cen(ZN.plaza));A(2,'Central Plaza','Open ground for gatherings and parades.',p[0],p[1],2);p=L(...cen(ZN.craft));A(2,'Craft Quarter','Potters, weavers, carvers and the smithy.',p[0],p[1],2);p=L(...cen(ZN.sacred));A(2,'Shrine Enclosure','Walled shrines and priests house.',p[0],p[1],2);p=L(...cen(ZN.stables));A(2,'Stables','Barns and horse yard.',p[0],p[1],3);p=L(DAHL.outskirts.fish[0].out[0],DAHL.outskirts.fish[0].out[1]);A(2,"Fishers' Landing",'Lagoon landing and drying racks.',p[0],p[1],3);
+ DAHL.gates.forEach(g=>A(2,g.name,'A gate in the walls of Abomey.',g.x,g.z,g.passage>=7?2:3));
+ const D=id=>{const r=BENL.districts.find(d=>d.id===id).rect;return[(r[0]+r[1])/2,(r[2]+r[3])/2]},B=(n,d,id,r)=>{const q=D(id);A(3,n,d,q[0],q[1],r)};
+ B("Royal Palace of the Oba",'Courts, audience hall, council hall and the palace tower.','palace',1);B('Royal Forecourt','The ceremonial square before the palace.','forecourt',1);B('Central Market','Forty stalls: food, cloth, pottery, beads, bronze and carved ivory.','marketW',1);B('Igun Bronze Quarter','Furnaces, moulds and the guild house of the bronze casters.','bronze',2);B('Ivory and Wood Carvers','Carving sheds and the ivory room.','ivory',2);B('Royal Stables','Horse yard and farrier.','stables',2);B('North Ward','Family compounds near the Ife Gate.','wardN',2);B("Weavers' Yard",'Looms and drying cloth.','weave',3);B('West Ward','Compounds along the Dahomey road.','wardW',3);B('East Ward','Compounds beside the palace lane.','wardE',3);B("Gate Wardens' Quarter",'Barracks by the Ife Gate.','wardowl',3);B('Shrine Court','Walled shrine with a stepped altar and sacred tree.','sacred',2);B('River-Trade Yard','Storehouses for goods from the river.','marketE',3);
+ const pt=BENL.guilds.find(g=>g.id==='potters').rect;A(3,'Potters and Dyers','Kiln, pots and indigo pits.',(pt[0]+pt[1])/2,(pt[2]+pt[3])/2,3);const gr=BENL.sacred.find(s=>s.id==='sacred-grove').rect;A(3,'Sacred Grove','Protected trees with offering pots.',(gr[0]+gr[1])/2,(gr[2]+gr[3])/2,3);const cp=BENL.sacred.find(s=>s.id==='ceremonial-pillar');A(3,'Ceremonial Pillar','Bronze-banded landmark in the forecourt.',cp.x,cp.z,3);
+ BENL.gates.forEach(g=>A(3,g.name,'A gate in the earthwork of Benin City.',g.x,g.z,g.major?2:3));
+ const o=BENL.outskirts;A(3,'River Landing','Jetty and canoes on the river south of the city.',o.landing.x,o.landing.z+8,2);A(3,'Stream Footbridge','Footbridge east of the Stream Gate.',(o.bridge.rect[0]+o.bridge.rect[1])/2,255,3);
+ const hn=['Eastern Hamlet','Ife-road Hamlet (west)','Ife-road Hamlet (east)','South-west Hamlet','Western Marsh Hamlet'];o.hamlets.forEach((h,i)=>{if(h.compounds>0)A(3,hn[i]||'Hamlet','Rural family compounds and farms.',h.x,h.z,3)});o.waystones.forEach(w=>A(3,w.id.indexOf('West road')===0?'Dahomey Waystone':w.id.indexOf('East road')===0?'Eastern Lands Waystone':w.id.indexOf('west')>0?'North Waystone (west)':'North Waystone (east)','Stone marker at the end of the road.',w.x,w.z,3));
+ A(4,'Gao','Capital of the Songhai on the great river.',ST.x,ST.z,1);A(5,'Meroë','City of the Kushite kings on the river valley.',KT.x,KT.z,1)})();
+const RT=[['Great Trade Road',-130,roadZ(-130)],['Great Trade Road',140,roadZ(140)],['Benin Road',roadB(150),150],['Songhai Road',roadN(-70),-70],['Kush Road',roadK(-80),-80]];
+let mapImg=null,mapOpen=false,selK=-1,selP=-1,mapST=null,MHIT=[];const V={x:0,z:0,s:1,r:0,min:.3},mapEl=document.getElementById('map'),mc=document.getElementById('mc'),mctx=mc.getContext('2d'),sheet=document.getElementById('sheet');
+const COLS=[[200,181,96],[63,125,58],[143,174,74],[31,90,42],[216,184,120],[196,127,74]];
+function mapInit(){const R=4,n=W/R,c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d');return{R,n,c,x,im:x.createImageData(n,n),j:0}}
+function mapRows(st,ms){const t0=performance.now(),{R,n,im}=st,d=im.data;while(st.j<n&&performance.now()-t0<ms){const j=st.j++;for(let i=0;i<n;i++){const wx=-W/2+i*R,wz=-W/2+j*R,h=gh(wx,wz),o=(j*n+i)*4;let r,g,b;
+  if(h<-1.9){r=60;g=147;b=184}else{r=COLS[0][0];g=COLS[0][1];b=COLS[0][2];[IW(wx,wz),DW(wx,wz),BW(wx,wz),SW(wx,wz),KW(wx,wz)].forEach((w,k)=>{const q=COLS[k+1];r+=(q[0]-r)*w;g+=(q[1]-g)*w;b+=(q[2]-b)*w});const f=cl(.85+h*.03,.6,1.2),m=cl((h-8)/6,0,1);r=r*f*(1-m)+138*m;g=g*f*(1-m)+125*m;b=b*f*(1-m)+107*m}
+  d[o]=r;d[o+1]=g;d[o+2]=b;d[o+3]=255}}return st.j>=n}
+function mapFinish(st){const x=st.x,R=st.R;x.putImageData(st.im,0,0);x.strokeStyle='#8a5a2a';x.lineWidth=1.4;x.lineJoin='round';
  const pl=(f,a,b,sw)=>{x.beginPath();for(let t=a;t<=b;t+=4){const p=sw?[f(t),t]:[t,f(t)],px=(p[0]+W/2)/R,py=(p[1]+W/2)/R;t===a?x.moveTo(px,py):x.lineTo(px,py)}x.stroke()};
- pl(roadZ,-W/2,W/2,0);pl(roadB,WZ(-10),WZ(125),1);pl(roadN,WZ(-130),WZ(-10),1);pl(roadK,WZ(-128),WZ(-10),1);return c}
-function fitMap(){V.x=V.z=0;V.s=Math.min(innerWidth,innerHeight)/W*.95;V.r=0}
-function drawMap(){const dpr=Math.min(devicePixelRatio,2),w=innerWidth,h=innerHeight,cw=Math.round(w*dpr);
- if(mc.width!==cw){mc.width=cw;mc.height=Math.round(h*dpr)}
- const c=mctx;c.setTransform(dpr,0,0,dpr,0,0);c.fillStyle='#10201a';c.fillRect(0,0,w,h);
- c.save();c.translate(w/2,h/2);c.rotate(V.r);c.scale(V.s,V.s);c.translate(-V.x,-V.z);
- c.imageSmoothingEnabled=false;c.drawImage(mapImg,-W/2,-W/2,W,W);c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=1/V.s;c.strokeRect(-W/2,-W/2,W,W);
- const lab=(x,z,t,f,col,dy)=>{c.save();c.translate(x,z);c.rotate(-V.r);c.scale(1/V.s,1/V.s);c.font=f;c.textAlign='center';c.lineWidth=3;c.strokeStyle='rgba(0,0,0,.65)';c.strokeText(t,0,dy);c.fillStyle=col;c.fillText(t,0,dy);c.restore()};
- FT.forEach(f=>lab(f[1],f[2],f[0],'italic 11px system-ui','#cfeaf5',0));
- KG.forEach((k,i)=>{const p=k[3];c.fillStyle=i===selK?'#fff':'#e3b341';c.fillRect(p.x-1.5,p.z-1.5,3,3);lab(p.x,p.z,k[0],'bold 15px system-ui','#fff7e6',-12);lab(p.x,p.z,k[1],'10px system-ui','#f0e2c0',16)});
- if(selK>=0){const p=KG[selK][3];c.beginPath();c.arc(p.x,p.z,14/V.s,0,6.283);c.strokeStyle='#fff';c.lineWidth=2/V.s;c.stroke()}
- c.save();c.translate(P.x,P.z);c.rotate(-P.yaw);c.scale(1/V.s,1/V.s);c.fillStyle='#ff4d4d';c.strokeStyle='#fff';c.lineWidth=1.5;c.beginPath();c.moveTo(0,-9);c.lineTo(6,7);c.lineTo(0,4);c.lineTo(-6,7);c.closePath();c.fill();c.stroke();c.restore();
- c.restore()}
-const openMap=()=>{if(!mapImg){mapImg=buildMap();fitMap()}mapOpen=true;mapEl.style.display='block';drawMap()};
-const closeMap=()=>{mapOpen=false;mapEl.style.display='none';sheet.style.display='none';selK=-1};
-function selectK(k){selK=k;const g=KG[k];document.getElementById('sn').textContent=g[0];document.getElementById('sc').textContent='· '+g[1];document.getElementById('sd').textContent=g[2];sheet.style.display='block';drawMap()}
+ pl(roadZ,-W/2,W/2,0);pl(roadB,WZ(-10),WZ(125),1);pl(roadN,WZ(-130),WZ(-10),1);pl(roadK,WZ(-128),WZ(-10),1);return st.c}
+function mapPre(){if(mapImg)return;if(!mapST)mapST=mapInit();if(mapRows(mapST,4)){mapImg=mapFinish(mapST);fitMap();return}requestAnimationFrame(mapPre)}
+setTimeout(()=>requestAnimationFrame(mapPre),2500);
+const MW=()=>mc.clientWidth||innerWidth,MH=()=>mc.clientHeight||innerHeight,VS0=()=>Math.min(MW(),MH())/W*.95;
+function fitMap(){V.x=V.z=0;V.s=VS0();V.r=0;V.min=V.s*.85}
+const mapSpot=(x,z)=>{for(let r=0;r<=16;r+=1.5)for(let a=0;a<(r?8:1);a++){const q=a*.785+r*.3,px=x+Math.cos(q)*r,pz=z+Math.sin(q)*r;if(gh(px,pz)>-1.2&&!blocked(px,pz,.6,gh(px,pz)+.1))return[px,pz]}return[x,z]};
+function drawMap(){const dpr=Math.min(devicePixelRatio,2),w=MW(),h=MH(),cw=Math.round(w*dpr),ch=Math.round(h*dpr);
+ if(mc.width!==cw||mc.height!==ch){mc.width=cw;mc.height=ch}V.min=VS0()*.85;if(V.s<V.min)V.s=V.min;
+ const c=mctx;c.setTransform(dpr,0,0,dpr,0,0);c.fillStyle='#10201a';c.fillRect(0,0,w,h);if(!mapImg)return;
+ const cs=Math.cos(V.r),sn=Math.sin(V.r),S=(x,z)=>{const dx=x-V.x,dz=z-V.z;return[w/2+(dx*cs-dz*sn)*V.s,h/2+(dx*sn+dz*cs)*V.s]},z0=V.s/VS0();
+ c.save();c.translate(w/2,h/2);c.rotate(V.r);c.scale(V.s,V.s);c.translate(-V.x,-V.z);c.imageSmoothingEnabled=false;c.drawImage(mapImg,-W/2,-W/2,W,W);c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=1/V.s;c.strokeRect(-W/2,-W/2,W,W);
+ if(z0>=3){/* city walls and streets of Benin City, drawn from the real build data */c.lineJoin='round';c.strokeStyle='rgba(110,50,25,.9)';c.lineWidth=2.4/V.s;c.beginPath();BENL.poly.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.closePath();c.stroke();if(z0>=5){c.strokeStyle='rgba(255,236,190,.75)';BENL.streets.forEach(s=>{if(/Wall lane/.test(s.id))return;c.lineWidth=Math.max(1,s.w*.5)/1;c.beginPath();s.pts.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.stroke()})}}
+ c.restore();
+ const boxes=[];MHIT=[];const fits=(sx,sy,tw,th,force)=>{const b=[sx-tw/2-3,sy-th/2-2,sx+tw/2+3,sy+th/2+2];if(!force&&(b[2]<0||b[0]>w||b[3]<0||b[1]>h))return false;if(!force)for(const q of boxes)if(b[0]<q[2]&&b[2]>q[0]&&b[1]<q[3]&&b[3]>q[1])return false;boxes.push(b);return true};
+ const txt=(sx,sy,t,f,col,force)=>{c.font=f;const tw=c.measureText(t).width,th=parseInt(f.match(/(\d+)px/)[1],10);if(!fits(sx,sy,tw,th,force))return false;c.textAlign='center';c.textBaseline='middle';c.lineWidth=3;c.lineJoin='round';c.strokeStyle='rgba(0,0,0,.7)';c.strokeText(t,sx,sy);c.fillStyle=col;c.fillText(t,sx,sy);return true};
+ KG.forEach((k,i)=>{const p=k[3],s=S(p.x,p.z);c.fillStyle=i===selK?'#fff':'#e3b341';c.fillRect(s[0]-3,s[1]-3,6,6);txt(s[0],s[1]-15,k[0],'bold 15px system-ui','#fff7e6',true);txt(s[0],s[1]+14,k[1],'10px system-ui','#f0e2c0',true)});
+ const rk=[0,2.4,4,6];
+ FT.forEach(f=>{const s=S(f[1],f[2]);txt(s[0],s[1],f[0],'italic 11px system-ui','#cfeaf5')});
+ if(z0>=3)RT.forEach(r=>{const s=S(r[1],r[2]);txt(s[0],s[1],r[0],'italic 10px system-ui','#f3dcb0')});
+ for(let rank=1;rank<=3;rank++){if(z0<rk[rank])continue;PLC.forEach((q,i)=>{if(q.r!==rank)return;const s=S(q.x,q.z);if(s[0]<-20||s[0]>w+20||s[1]<-20||s[1]>h+20)return;const rr=rank===1?4.5:rank===2?3.6:3;c.beginPath();c.arc(s[0],s[1],rr,0,6.283);c.fillStyle=i===selP?'#fff':rank===1?'#ffd66a':'#f4c46a';c.fill();c.lineWidth=1.3;c.strokeStyle='rgba(0,0,0,.75)';c.stroke();MHIT.push({i,sx:s[0],sy:s[1]});txt(s[0],s[1]-(rank===1?14:12),q.n,(rank===1?'bold 12px':'11px')+' system-ui',rank===1?'#fff7e6':'#f6ead0',i===selP)})}
+ if(selK>=0){const p=KG[selK][3],s=S(p.x,p.z);c.beginPath();c.arc(s[0],s[1],14,0,6.283);c.strokeStyle='#fff';c.lineWidth=2;c.stroke()}
+ if(selP>=0){const q=PLC[selP],s=S(q.x,q.z);c.beginPath();c.arc(s[0],s[1],12,0,6.283);c.strokeStyle='#fff';c.lineWidth=2;c.stroke();MHIT.push({i:selP,sx:s[0],sy:s[1]})}
+ {const s=S(P.x,P.z);c.save();c.translate(s[0],s[1]);c.rotate(V.r-P.yaw);c.fillStyle='#ff4d4d';c.strokeStyle='#fff';c.lineWidth=1.5;c.beginPath();c.moveTo(0,-9);c.lineTo(6,7);c.lineTo(0,4);c.lineTo(-6,7);c.closePath();c.fill();c.stroke();c.restore()}}
+function ensureMap(){if(mapImg)return;if(!mapST)mapST=mapInit();mapRows(mapST,1e9);mapImg=mapFinish(mapST);fitMap()}
+const centerOn=(x,z,mult)=>{V.x=x;V.z=z;V.s=Math.max(V.s,VS0()*mult);drawMap()};
+const openMap=()=>{ensureMap();try{joy=null;jv.x=jv.y=0;ring.style.display='none';knob.style.transform=''}catch(e){}mapOpen=true;mapEl.style.display='block';V.r=0;V.x=P.x;V.z=P.z;V.min=VS0()*.85;V.s=VS0()*2.6;drawMap()};
+const closeMap=()=>{mapOpen=false;mapEl.style.display='none';sheet.style.display='none';plist.style.display='none';selK=-1;selP=-1};
+function selectK(k){selK=k;selP=-1;const g=KG[k];document.getElementById('sn').textContent=g[0];document.getElementById('sc').textContent='· '+g[1];document.getElementById('sd').textContent=g[2];sheet.style.display='block';drawMap()}
+function selectP(i){selP=i;selK=-1;const q=PLC[i],g=KG[q.k];document.getElementById('sn').textContent=q.n;document.getElementById('sc').textContent='· '+g[0];document.getElementById('sd').textContent=q.d;sheet.style.display='block';drawMap()}
+mapEl.addEventListener('pointerdown',e=>{if(e.target===mapEl)closeMap()});const plist=document.getElementById('plist');(()=>{let h='';KG.forEach((g,k)=>{const L=PLC.map((q,i)=>[q,i]).filter(([q])=>q.k===k).sort((a,b)=>a[0].r-b[0].r||a[0].n.localeCompare(b[0].n));h+='<h4>'+g[0]+' · '+g[1]+'</h4>'+L.map(([q,i])=>'<button data-i="'+i+'" class="r'+q.r+'">'+q.n+'</button>').join('')});plist.innerHTML=h;plist.addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;const i=+b.dataset.i,q=PLC[i];selectP(i);centerOn(q.x,q.z,q.r===1?3.2:q.r===2?5:7);if(innerWidth<700)plist.style.display='none'})})();
 document.getElementById('bmap').onclick=openMap;document.getElementById('mclose').onclick=closeMap;
 document.getElementById('mn').onclick=()=>{V.r=0;drawMap()};
-document.getElementById('stv').onclick=()=>{if(window.AYE&&AYE.online)return;const g=KG[selK];P.x=g[4][0];P.z=g[4][1];P.y=gh(P.x,P.z)+2;P.yaw=0;P.vy=0;closeMap()};
+document.getElementById('stv').onclick=()=>{if(window.AYE&&AYE.online)return;let tx,tz;if(selP>=0){const q=PLC[selP],sp=mapSpot(q.x,q.z);tx=sp[0];tz=sp[1]}else if(selK>=0){tx=KG[selK][4][0];tz=KG[selK][4][1]}else return;P.x=tx;P.z=tz;P.y=gh(P.x,P.z)+2;P.yaw=0;P.vy=0;closeMap()};
+document.getElementById('mfit').onclick=()=>{fitMap();drawMap()};document.getElementById('mme').onclick=()=>{V.x=P.x;V.z=P.z;V.s=Math.max(V.s,VS0()*2.6);V.r=0;drawMap()};document.getElementById('mls').onclick=()=>{plist.style.display=plist.style.display==='block'?'none':'block'};
 addEventListener('keydown',e=>{if(e.code==='KeyM')mapOpen?closeMap():openMap();if(e.code==='Escape'&&mapOpen)closeMap()});
-addEventListener('resize',()=>{if(mapOpen)drawMap()});
+addEventListener('resize',()=>{if(mapOpen)drawMap()});addEventListener('orientationchange',()=>setTimeout(()=>{if(mapOpen)drawMap()},200));document.addEventListener('fullscreenchange',()=>setTimeout(()=>{if(mapOpen)drawMap()},200));
 const mp=new Map();let mm=0;
 function panBy(dx,dy){const cr=Math.cos(V.r),sr=Math.sin(V.r);V.x=cl(V.x-(dx*cr+dy*sr)/V.s,-W/2,W/2);V.z=cl(V.z-(-dx*sr+dy*cr)/V.s,-W/2,W/2)}
 mc.addEventListener('pointerdown',e=>{mc.setPointerCapture(e.pointerId);if(!mp.size)mm=0;mp.set(e.pointerId,[e.clientX,e.clientY])});
 mc.addEventListener('pointermove',e=>{if(!mp.has(e.pointerId))return;const o=mp.get(e.pointerId);
  if(mp.size===1){panBy(e.clientX-o[0],e.clientY-o[1]);mm+=Math.abs(e.clientX-o[0])+Math.abs(e.clientY-o[1])}
  else if(mp.size===2){const ids=[...mp.keys()],q=mp.get(ids[0]===e.pointerId?ids[1]:ids[0]),a0=Math.atan2(o[1]-q[1],o[0]-q[0]),l0=Math.hypot(o[0]-q[0],o[1]-q[1]),a1=Math.atan2(e.clientY-q[1],e.clientX-q[0]),l1=Math.hypot(e.clientX-q[0],e.clientY-q[1]);
-  if(l0>10){V.s=cl(V.s*l1/l0,.8,8);V.r+=a1-a0}mm+=20}
+  if(l0>10){V.s=cl(V.s*l1/l0,V.min,8);V.r+=a1-a0}mm+=20}
  mp.set(e.pointerId,[e.clientX,e.clientY]);drawMap()});
-const mUp=e=>{if(mp.size===1&&mm<8&&mp.has(e.pointerId)){const sx=e.clientX-innerWidth/2,sy=e.clientY-innerHeight/2,cr=Math.cos(V.r),sr=Math.sin(V.r),wx=V.x+(sx*cr+sy*sr)/V.s,wz=V.z+(-sx*sr+sy*cr)/V.s;if(Math.abs(wx)<W/2&&Math.abs(wz)<W/2)selectK(kOf(wx,wz))}mp.delete(e.pointerId)};
+const mUp=e=>{if(mp.size===1&&mm<8&&mp.has(e.pointerId)){const rr=mc.getBoundingClientRect(),ex=e.clientX-rr.left,ey=e.clientY-rr.top,sx=ex-MW()/2,sy=ey-MH()/2,cr=Math.cos(V.r),sr=Math.sin(V.r),wx=V.x+(sx*cr+sy*sr)/V.s,wz=V.z+(-sx*sr+sy*cr)/V.s;let bi=-1,bd=34;for(const hh of MHIT){const d=Math.hypot(ex-hh.sx,ey-hh.sy);if(d<bd){bd=d;bi=hh.i}}if(bi>=0)selectP(bi);else{let kd=30,kk=-1;KG.forEach((k,i)=>{const sx0=MW()/2+((k[3].x-V.x)*Math.cos(V.r)-(k[3].z-V.z)*Math.sin(V.r))*V.s,sy0=MH()/2+((k[3].x-V.x)*Math.sin(V.r)+(k[3].z-V.z)*Math.cos(V.r))*V.s,d=Math.hypot(ex-sx0,ey-sy0);if(d<kd){kd=d;kk=i}});if(kk>=0)selectK(kk);else if(Math.abs(wx)<W/2&&Math.abs(wz)<W/2)selectK(kOf(wx,wz))}}mp.delete(e.pointerId)};
 mc.addEventListener('pointerup',mUp);mc.addEventListener('pointercancel',e=>mp.delete(e.pointerId));
-mc.addEventListener('wheel',e=>{e.preventDefault();V.s=cl(V.s*Math.exp(-e.deltaY*.001),.8,8);drawMap()},{passive:false});</script>
+mc.addEventListener('wheel',e=>{e.preventDefault();V.s=cl(V.s*Math.exp(-e.deltaY*.001),V.min,8);drawMap()},{passive:false});</script>
 <script type="text/plain" data-aye-chunk="15" data-m="Setting up controls." data-d="Atmosphere and ambience">
 
 // ---------- loop ----------
