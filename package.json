@@ -11,7 +11,8 @@
     "build": "node tools/stage-public.mjs",
     "start": "node server/index.mjs",
     "pretest": "node tools/stage-public.mjs",
-    "test": "node --test --test-timeout=30000 tests/*.test.mjs",
+    "test": "node --test --test-timeout=30000 tests/server.test.mjs tests/client.test.mjs && npm run test:world",
+    "test:world": "node --test --test-timeout=240000 tests/portals.test.mjs",
     "verify:stage0": "node verify-stage0.mjs index.html original-prototype.html",
     "loadtest": "node tools/loadtest.mjs"
   },

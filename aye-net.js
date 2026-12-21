@@ -1,6 +1,7 @@
 /* AYÉ Stage 1 client networking. Loaded with <script defer>; everything is optional:
    no server / file:// / ?aye_net=off  ->  this file does nothing and the game plays offline exactly as before.
-   Provides window.AYE.net. Handles: guest session + reconnect, world check, server clock, day/night sync.
+   Provides window.AYE.net. Handles: guest session + reconnect, world check, server clock, day/night sync,
+   position reports, and the server transport for building doors (enter/exit), snap-back and same-building peers (Stage 3).
    Plain ES2015 (no ?. / ??) to match the Stage 0 bridge's old-iOS constraint. */
 (function () {
   'use strict';
@@ -68,6 +69,9 @@
       if (m.t === 'welcome') return onWelcome(sock, m);
       if (m.t === 'pong') return onPong(m);
       if (m.t === 'reject') return onReject(sock, m);
+      if (m.t === 'enter_ok' || m.t === 'exit_ok' || m.t === 'portal_no') return onPortalReply(m);
+      if (m.t === 'snap') return portals('applyLocation', { sp: m.sp, x: m.x, z: m.z, yaw: m.yaw });
+      if (m.t === 'peers') return portals('setPeers', m.sp, m.list);
       if (m.t === 'bye') { st.lastClose = m.reason; if (m.reason === 'replaced') manualReplaced = true; }
     }
     var manualReplaced = false;
@@ -84,6 +88,7 @@
       samples = []; st.rtt = null;
       st.offset = m.serverTime - now(); st.synced = true; // provisional (one-way); refined by the ping burst below
       setState('online');
+      goOnline(m.loc);
       burst = [0, 250, 600, 1200].map(function (d) { return setTimeout(sendPing, d); });
       pingTimer = setInterval(sendPing, PING_MS);
     }
@@ -120,10 +125,12 @@
       console.warn('[AYE net] this client cannot join the server (' + why + '); playing offline. Reload to get the latest version.', info || '');
       var sock = ws; ws = null; cleanup(); if (sock) { try { sock.close(1000); } catch (e) { /* ignore */ } }
       st.synced = false; st.lastClose = why;
+      goOffline();
       setState('incompatible');
     }
 
     function cleanup() {
+      failPending('no_transport'); portals('clearPeers');
       clearTimeout(connectTimer); clearInterval(pingTimer); clearTimeout(pongTimer);
       burst.forEach(clearTimeout); burst = [];
     }
@@ -158,7 +165,7 @@
       manualOff = true; clearTimeout(retryTimer); retryTimer = null;
       var sock = ws; ws = null; cleanup();
       if (sock) { try { sock.close(1000); } catch (e) { /* ignore */ } }
-      st.synced = false; setState('offline');
+      st.synced = false; goOffline(); setState('offline');
     }
 
     // ---- page lifecycle (iOS suspends sockets when the tab is backgrounded) ----
@@ -172,6 +179,51 @@
     window.addEventListener('pagehide', function () { var s = ws; if (s) { ws = null; cleanup(); try { s.close(1000); } catch (e) { /* ignore */ } st.synced = false; setState('offline'); } });
     window.addEventListener('online', function () { if (!manualOff && !ws) { st.failures = 0; connect(); } });
 
+    // ---- buildings: the server decides every door transition and where the player is (Stage 3) ----
+    // Online play is server-authoritative: no fast travel (AYE.setOnline), position reports every ~125 ms, and door requests go to the server.
+    var pending = {}, reqId = 0, lastReport = null, lastReportAt = 0;
+    function portals(fn) { var P = AYE.portals; if (!P || typeof P[fn] !== 'function') return; try { return P[fn].apply(P, Array.prototype.slice.call(arguments, 1)); } catch (e) { console.error('[AYE net] portals.' + fn + ' failed:', e); } }
+    function failPending(reason) { var ids = Object.keys(pending); for (var i = 0; i < ids.length; i++) { var p = pending[ids[i]]; delete pending[ids[i]]; clearTimeout(p.timer); p.res({ ok: false, reason: reason }); } }
+    function ask(msg) {
+      return new Promise(function (res) {
+        if (!ws || ws.readyState !== 1 || st.state !== 'online') return res({ ok: false, reason: 'no_transport' });
+        var id = ++reqId; msg.id = id;
+        pending[id] = { res: res, timer: setTimeout(function () { delete pending[id]; res({ ok: false, reason: 'transport_error' }); }, 5000) };
+        try { ws.send(JSON.stringify(msg)); } catch (e) { clearTimeout(pending[id].timer); delete pending[id]; res({ ok: false, reason: 'transport_error' }); }
+      });
+    }
+    function onPortalReply(m) {
+      var p = pending[m.id]; if (!p) return;
+      delete pending[m.id]; clearTimeout(p.timer);
+      if (m.t === 'portal_no') p.res({ ok: false, reason: String(m.reason || 'denied') });
+      else if (m.t === 'enter_ok') p.res({ ok: true, interiorId: m.interiorId, propertyId: m.propertyId, instanceKey: m.instanceKey, spawn: m.spawn });
+      else p.res({ ok: true, portalId: m.portalId, ret: m.ret });
+    }
+    var transport = {
+      request: function (q) {
+        // only ids go on the wire: the client never proposes a destination or a position claim
+        if (q.type === 'enter') return ask({ t: 'enter', portalId: q.portalId });
+        if (q.type === 'exit') return ask({ t: 'exit' });
+        return Promise.resolve({ ok: false, reason: 'bad_request' });
+      }
+    };
+    function goOnline(loc) {
+      if (typeof AYE.setOnline === 'function') AYE.setOnline(true);
+      portals('setTransport', transport);
+      if (loc) portals('applyLocation', loc); // new guest: the server spawn; resumed: where the server last had us (inside a building too)
+      lastReport = null; lastReportAt = 0;
+    }
+    function goOffline() { failPending('no_transport'); portals('setTransport', null); if (typeof AYE.setOnline === 'function') AYE.setOnline(false); }
+    function sendPosition() {
+      if (!ws || ws.readyState !== 1 || st.state !== 'online' || !AYE.portals || typeof AYE.portals.report !== 'function') return;
+      var r = AYE.portals.report(); if (!r) return;
+      var t = now(), moved = !lastReport || r.sp !== lastReport.sp || Math.abs(r.x - lastReport.x) > 0.04 || Math.abs(r.z - lastReport.z) > 0.04 || Math.abs(r.yaw - lastReport.yaw) > 0.05;
+      if ((moved && t - lastReportAt >= 125) || t - lastReportAt >= 1000) { // 1 s heartbeat keeps the server's record fresh for door requests
+        lastReport = r; lastReportAt = t;
+        try { ws.send(JSON.stringify({ t: 'pos', sp: r.sp, x: r.x, z: r.z, yaw: r.yaw })); } catch (e) { /* socket is closing */ }
+      }
+    }
+
     // ---- server clock and day/night ----
     function serverNow() { return now() + st.offset; }
     function serverTod() {
@@ -180,6 +232,7 @@
       return (c.todStart + e / L) % 1;
     }
     function frame(dt) {
+      if (st.state === 'online') sendPosition();
       if (!st.synced || st.state !== 'online') return;
       var target = serverTod(), cur = AYE.time.get(), err = target - cur;
       err -= Math.round(err); // wrap to [-.5,.5]

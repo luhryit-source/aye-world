@@ -5,6 +5,9 @@ import vm from 'node:vm';
 
 export const readScript = (htmlPath) => {
   const h = fs.readFileSync(htmlPath, 'utf8');
+  // Chunked builds store the world script as ordered <script type="text/plain" data-aye-chunk> blocks that the loader runs in order in one global scope.
+  const chunks = [...h.matchAll(/<script type="text\/plain" data-aye-chunk="[^"]*"[^>]*>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+  if (chunks.length) return { html: h, script: chunks.join('\n') };
   const a = h.indexOf('<script>') + 8, b = h.lastIndexOf('</script>');
   return { html: h, script: h.slice(a, b) };
 };
@@ -23,7 +26,7 @@ function makeThree(DT) {
     addScaledVector(v, s) { this.x += v.x * s; this.y += v.y * s; this.z += v.z * s; return this; } dot(v) { return this.x * v.x + this.y * v.y + this.z * v.z; }
     length() { return Math.hypot(this.x, this.y, this.z); } normalize() { return this.multiplyScalar(1 / (this.length() || 1)); }
     cross(v) { const { x, y, z } = this; this.x = y * v.z - z * v.y; this.y = z * v.x - x * v.z; this.z = x * v.y - y * v.x; return this; } }
-  class Quat { constructor() { this.x = 0; this.y = 0; this.z = 0; this.w = 1; } setFromAxisAngle(a, t) { const h = t / 2, s = Math.sin(h); this.x = a.x * s; this.y = a.y * s; this.z = a.z * s; this.w = Math.cos(h); return this; } }
+  class Quat { constructor() { this.x = 0; this.y = 0; this.z = 0; this.w = 1; } setFromEuler(e) { const c1 = Math.cos(e.x / 2), c2 = Math.cos(e.y / 2), c3 = Math.cos(e.z / 2), s1 = Math.sin(e.x / 2), s2 = Math.sin(e.y / 2), s3 = Math.sin(e.z / 2); this.x = s1 * c2 * c3 + c1 * s2 * s3; this.y = c1 * s2 * c3 - s1 * c2 * s3; this.z = c1 * c2 * s3 + s1 * s2 * c3; this.w = c1 * c2 * c3 - s1 * s2 * s3; return this; } setFromAxisAngle(a, t) { const h = t / 2, s = Math.sin(h); this.x = a.x * s; this.y = a.y * s; this.z = a.z * s; this.w = Math.cos(h); return this; } }
   class M4 { constructor() { this.elements = [1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1]; }
     clone() { const m = new M4(); m.elements = this.elements.slice(); return m; }
     compose(p, q, s) { const e = this.elements, { x, y, z, w } = q, x2 = x + x, y2 = y + y, z2 = z + z, xx = x * x2, xy = x * y2, xz = x * z2, yy = y * y2, yz = y * z2, zz = z * z2, wx = w * x2, wy = w * y2, wz = w * z2;
@@ -49,13 +52,16 @@ function makeThree(DT) {
     updateMatrix() { const { x, y, z } = this.rotation, a = Math.cos(x), b = Math.sin(x), c = Math.cos(y), d = Math.sin(y), e = Math.cos(z), f = Math.sin(z), ae = a * e, af = a * f, be = b * e, bf = b * f, te = this.matrix.elements, s = this.scale;
       te[0] = c * e * s.x; te[1] = (af + be * d) * s.x; te[2] = (bf - ae * d) * s.x; te[3] = 0; te[4] = -c * f * s.y; te[5] = (ae - bf * d) * s.y; te[6] = (be + af * d) * s.y; te[7] = 0;
       te[8] = d * s.z; te[9] = -b * c * s.z; te[10] = a * c * s.z; te[11] = 0; te[12] = this.position.x; te[13] = this.position.y; te[14] = this.position.z; te[15] = 1; } }
-  class Geo { constructor(p) { this.attributes = {}; this.userData = {}; this.params = p || null; this.t = [0, 0, 0]; this.boundingSphere = null; }
+  class Geo { constructor(p) { this.attributes = { position: { count: 0, array: new Float32Array(0), getX: () => 0, getY: () => 0, getZ: () => 0, setXYZ() {}, setY() {}, needsUpdate: false }, normal: { count: 0, array: new Float32Array(0), needsUpdate: false } }; this.userData = {}; this.params = p || null; this.t = [0, 0, 0]; this.boundingSphere = null; }
     translate(x, y, z) { this.t[0] += x; this.t[1] += y; this.t[2] += z; return this; } rotateX() { return this; } rotateY() { return this; } scale() { return this; }
     clone() { const g = Object.create(Object.getPrototypeOf(this)); Object.assign(g, this); g.userData = { ...this.userData }; g.t = this.t.slice(); return g; }
     toNonIndexed() { const g = new Geo(); g.attributes = { position: { count: 0, array: new Float32Array(0) }, normal: { array: new Float32Array(0) } }; return g; }
-    computeVertexNormals() {} applyMatrix4() { return this; } setAttribute(n, a) { this.attributes[n] = a; return this; } setIndex() { return this; } }
-  const geoOf = (type, names) => class extends Geo { constructor(...a) { super({ type }); names.forEach((n, i) => { this.params[n] = a[i]; }); } };
+    computeVertexNormals() {} dispose() {} applyMatrix4() { return this; } setAttribute(n, a) { this.attributes[n] = a; return this; } setIndex() { return this; } }
+  const geoOf = (type, names) => class extends Geo { constructor(...a) { super({ type }); this.index = { array: new Uint16Array(0) }; names.forEach((n, i) => { this.params[n] = a[i]; }); } };
   class Plane extends Geo { constructor(w, h, sx, sy) { super({ type: 'Plane' }); const n = (sx + 1) * (sy + 1), arr = new Float32Array(n * 3); this.attributes.position = { count: n, array: arr, setY(k, v) { arr[k * 3 + 1] = v; }, getX: (k) => -w / 2 + (k % (sx + 1)) * w / sx, getZ: (k) => -h / 2 + Math.floor(k / (sx + 1)) * h / sy, getY: (k) => arr[k * 3 + 1] }; } }
+  // Sphere with an empty position attribute: code that deforms sphere vertices in place (ellG) loops zero times, and _okG-guarded code keeps skipping, as before. Visual only, never hashed.
+  class Sph extends Geo { constructor(r, w, h) { super({ type: 'Sphere' }); this.index = { array: new Uint16Array(0) }; this.params.r = r; this.params.w = w; this.params.h = h;
+      this.attributes.position = { count: 0, array: new Float32Array(0), getX: () => 0, getY: () => 0, getZ: () => 0, setXYZ() {}, setY() {}, needsUpdate: false }; } }
   class Attr { constructor(arr, n) { this.array = arr; this.count = arr.length / n; this.needsUpdate = false; } }
   class Mat { constructor(o) { Object.assign(this, o || {}); if (o && o.color !== undefined) this.color = new Color(o.color); } }
   class Mesh extends Obj { constructor(g, m) { super(); this.geometry = g; this.material = m; } }
@@ -69,12 +75,13 @@ function makeThree(DT) {
   class Sphere { constructor() { this.center = new V3(); this.radius = 0; } }
   class Light extends Obj { constructor(c, i) { super(); this.color = new Color(c); this.intensity = i; this.target = new Obj(); this.shadow = { mapSize: { set() {} }, camera: {} }; } }
   class Cam extends Obj { constructor() { super(); this.aspect = 1; } updateProjectionMatrix() {} }
-  class Renderer { constructor() { this.shadowMap = {}; this.renders = 0; } setPixelRatio() {} setSize() {} render() { this.renders++; } }
+  class Renderer { constructor() { this.shadowMap = {}; this.renders = 0; this.capabilities = { getMaxAnisotropy: () => 4 }; } setPixelRatio() {} setSize() {} render() { this.renders++; } }
   class Clock { constructor() { this.elapsedTime = 0; } getDelta() { this.elapsedTime += DT; return DT; } }
   class Scene extends Obj { constructor() { super(); } }
-  const T = { Vector3: V3, Quaternion: Quat, Matrix4: M4, Color, Object3D: Obj, Group: Obj, Mesh, InstancedMesh: Inst, Box3, Sphere, Scene, Clock, WebGLRenderer: Renderer, PerspectiveCamera: Cam,
+  class Euler { constructor(x = 0, y = 0, z = 0) { this.x = x; this.y = y; this.z = z; } set(x, y, z) { this.x = x; this.y = y; this.z = z; return this; } }
+  const T = { Euler, Vector3: V3, Quaternion: Quat, Matrix4: M4, Color, Object3D: Obj, Group: Obj, Mesh, InstancedMesh: Inst, Box3, Sphere, Scene, Clock, WebGLRenderer: Renderer, PerspectiveCamera: Cam,
     HemisphereLight: class extends Light { constructor(...a) { super(...a); this.groundColor = new Color(a[1]); } }, DirectionalLight: Light, Fog: class { constructor(c, n, f) { this.color = new Color(c); this.near = n; this.far = f; } },
-    BoxGeometry: geoOf('Box', ['w', 'h', 'd']), ConeGeometry: geoOf('Cone', ['r', 'h', 's']), CylinderGeometry: geoOf('Cyl', ['a', 'b', 'h', 's']), SphereGeometry: geoOf('Sphere', ['r', 'w', 'h']), IcosahedronGeometry: geoOf('Ico', ['r', 'd']),
+    BoxGeometry: geoOf('Box', ['w', 'h', 'd']), ConeGeometry: geoOf('Cone', ['r', 'h', 's']), CylinderGeometry: geoOf('Cyl', ['a', 'b', 'h', 's']), SphereGeometry: Sph, IcosahedronGeometry: geoOf('Ico', ['r', 'd']),
     PlaneGeometry: Plane, BufferGeometry: Geo, BufferAttribute: Attr, Float32BufferAttribute: Attr,
     MeshLambertMaterial: Mat, MeshBasicMaterial: Mat, ShaderMaterial: Mat, UniformsUtils: { merge: (a) => Object.assign({}, ...a) }, UniformsLib: { fog: {} }, BackSide: 1, DoubleSide: 2 };
   return new Proxy(T, { get: (t, k) => (k in t ? t[k] : class { constructor() { return perm(); } }) });

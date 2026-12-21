@@ -2995,7 +2995,7 @@ document.getElementById('bs').onclick=()=>{AU.mute=!AU.mute;if(AU.l)AU.l.setMast
 document.getElementById('bq').onclick=()=>setQL((QL+1)%3);setQL((/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||navigator.maxTouchPoints>1)?1:2);
 /*AYE-S0:BRIDGE-BEGIN Stage 0 networking bridge. Inert offline: nothing in the game calls it except the single AYE.onFrame hook in tick(). Revert: delete this block and the other AYE-S0 lines (see stage0.diff).*/
 window.AYE=(()=>{
-const WORLD_VER='aye-world-15',PROTO=1,DAY_LEN=420/* must match tick(): _tod+dt/420 */,TOD0=_tod;
+const WORLD_VER='aye-world-16',PROTO=1,DAY_LEN=420/* must match tick(): _tod+dt/420 */,TOD0=_tod;
 const KINDS={acacia:trees,rock:rk,ifeTree:ft,ifeBush:bsh,ifeFlower:fl,palm:pm,reed:rd,dahCrop:cr2,benTree:bt2,benBush:bsh2,yam:yam,baobab:bao,millet:mil,kushRock:kr,kushCrop:kc};
 const ANCH={oyo:SET,ife:IT,dahomey:DT,benin:BT,songhai:ST,kush:KT};
 const ANI=B.map(b=>[b.t,b.g.position.x,b.g.position.z,b.ld?B.indexOf(b.ld):-1]);/* spawn snapshot, taken before the first frame */
@@ -3063,6 +3063,238 @@ const api={version:{stage:0,proto:PROTO,world:WORLD_VER},onFrame:null,
 try{const qa=new URLSearchParams(location.search).get('aye');if(qa==='hash')show(false);else if(qa==='export')show(true)}catch(e){console.warn('AYE debug',e)}
 if(/[?&]online=1\b/.test(location.search))api.setOnline(true);
 return api})();</script>
+<script type="text/plain" data-aye-chunk="16p" data-m="Setting up controls." data-d="Doors and thresholds">
+/*AYE-PORTALS:BEGIN Stage 2 universal building portals. Adds no rnd() calls, no permanent colliders and nothing the world hash covers. Revert: delete this chunk.*/
+(()=>{
+const DEFS=/*AYE-PORTALS:DATA*/{"schema":1,"coordinates":"exterior: world x east, z south, metres. interior: local x east, z south from the room NW corner, floor y=0. door.n points from the wall toward the side a player stands on to use the door. Interior rooms tile the bounds; walls stand on room edges (0.3 m thick, centred on the edge); openings cut doorways in them.","portals":[{"portalId":"portal:oyo:west-ward-01:front","propertyId":"prop:oyo:0001","interiorId":"int:oyo:0001","kingdom":"oyo","label":"Compound house","door":{"x":-30.3,"z":-1.79,"nx":0,"nz":1,"width":1.5,"height":2.6},"approach":{"radius":2.8},"returnAnchor":{"x":-30.3,"z":-0.09},"access":{"mode":"open"}},{"portalId":"portal:oyo:west-ward-02:front","propertyId":"prop:oyo:0002","interiorId":"int:oyo:0002","kingdom":"oyo","label":"Compound house","door":{"x":-54.1,"z":13.84,"nx":0,"nz":1,"width":1.5,"height":2.6},"approach":{"radius":2.8},"returnAnchor":{"x":-54.1,"z":15.54},"access":{"mode":"open"}},{"portalId":"portal:oyo:west-ward-03:front","propertyId":"prop:oyo:0003","interiorId":"int:oyo:0003","kingdom":"oyo","label":"Compound house","door":{"x":-53.3,"z":-12.3,"nx":0,"nz":1,"width":1.5,"height":2.6},"approach":{"radius":2.8},"returnAnchor":{"x":-53.3,"z":-10.6},"access":{"mode":"open"}},{"portalId":"portal:oyo:north-ward-01:front","propertyId":"prop:oyo:0004","interiorId":"int:oyo:0004","kingdom":"oyo","label":"Compound house","door":{"x":-27.9,"z":-61.29,"nx":0,"nz":1,"width":1.5,"height":2.6},"approach":{"radius":2.8},"returnAnchor":{"x":-27.9,"z":-59.59},"access":{"mode":"open"}}],"interiors":[{"interiorId":"int:oyo:0001","propertyId":"prop:oyo:0001","kingdom":"oyo","template":"room-set","bounds":{"w":16,"d":12,"h":4.4},"entry":{"x":8,"z":10},"exitPortal":{"portalId":"exit:int:oyo:0001:front","x":8,"z":12,"nx":0,"nz":-1,"width":1.6,"height":2.8,"radius":2.4,"returnsTo":"portal:oyo:west-ward-01:front"},"entryRoom":"hall","rooms":[{"roomId":"hall","name":"Entrance hall","local":"ìloro","kind":"hall","x0":5,"x1":11,"z0":8.5,"z1":12,"roofed":true},{"roomId":"court","name":"Courtyard","local":"àgbàlá","kind":"court","x0":5,"x1":11,"z0":3.5,"z1":8.5,"roofed":false},{"roomId":"sitting","name":"Sitting room","local":"yàrá ìjókòó","kind":"sitting","x0":5,"x1":11,"z0":0,"z1":3.5,"roofed":true},{"roomId":"bedW","name":"West bedroom","local":"yàrá ìsùn","kind":"bedroom","x0":0,"x1":5,"z0":0,"z1":6,"roofed":true},{"roomId":"guest","name":"Guest room","local":"yàrá àlejò","kind":"guest","x0":0,"x1":5,"z0":6,"z1":12,"roofed":true},{"roomId":"bedE","name":"East bedroom","local":"yàrá ìsùn","kind":"bedroom","x0":11,"x1":16,"z0":0,"z1":6,"roofed":true},{"roomId":"kitchen","name":"Kitchen and store","local":"ibi ìdáná","kind":"kitchen","x0":11,"x1":16,"z0":6,"z1":12,"roofed":true}],"openings":[{"openingId":"hall-court","wall":"h","at":8.5,"from":6.8,"to":9.2,"height":2.8,"between":["hall","court"]},{"openingId":"sitting-court","wall":"h","at":3.5,"from":6.8,"to":9.2,"height":2.8,"between":["sitting","court"]},{"openingId":"bedW-court","wall":"v","at":5,"from":4.1,"to":5.6,"height":2.8,"between":["bedW","court"]},{"openingId":"guest-court","wall":"v","at":5,"from":6.6,"to":8.1,"height":2.8,"between":["guest","court"]},{"openingId":"bedE-court","wall":"v","at":11,"from":4.1,"to":5.6,"height":2.8,"between":["bedE","court"]},{"openingId":"kitchen-court","wall":"v","at":11,"from":6.6,"to":8.1,"height":2.8,"between":["kitchen","court"]},{"openingId":"hall-guest","wall":"v","at":5,"from":9.6,"to":11.2,"height":2.8,"between":["guest","hall"]},{"openingId":"hall-kitchen","wall":"v","at":11,"from":9.6,"to":11.2,"height":2.8,"between":["hall","kitchen"]},{"openingId":"bedW-sitting","wall":"v","at":5,"from":1,"to":2.6,"height":2.8,"between":["bedW","sitting"]},{"openingId":"bedE-sitting","wall":"v","at":11,"from":1,"to":2.6,"height":2.8,"between":["sitting","bedE"]}],"features":[{"featureId":"basin","type":"basin","room":"court","x":8,"z":6,"w":2,"d":2,"rim":0.55},{"featureId":"post-w","type":"post","room":"sitting","x":6.6,"z":1.75,"size":0.36},{"featureId":"post-e","type":"post","room":"sitting","x":9.4,"z":1.75,"size":0.36}],"style":{"name":"Oyo compound house","plaster":14271130,"dado":10903354,"frame":5913122,"beam":5913122,"ceiling":8018474,"water":3894927,"floors":{"hall":10254930,"court":13217144,"sitting":10516560,"bedroom":9728074,"guest":10254930,"kitchen":8018492}}},{"interiorId":"int:oyo:0002","propertyId":"prop:oyo:0002","kingdom":"oyo","template":"room-set","bounds":{"w":16,"d":12,"h":4.4},"entry":{"x":8,"z":10},"exitPortal":{"portalId":"exit:int:oyo:0002:front","x":8,"z":12,"nx":0,"nz":-1,"width":1.6,"height":2.8,"radius":2.4,"returnsTo":"portal:oyo:west-ward-02:front"},"entryRoom":"hall","rooms":[{"roomId":"hall","name":"Entrance hall","local":"ìloro","kind":"hall","x0":5,"x1":11,"z0":8.5,"z1":12,"roofed":true},{"roomId":"court","name":"Courtyard","local":"àgbàlá","kind":"court","x0":5,"x1":11,"z0":3.5,"z1":8.5,"roofed":false},{"roomId":"sitting","name":"Sitting room","local":"yàrá ìjókòó","kind":"sitting","x0":5,"x1":11,"z0":0,"z1":3.5,"roofed":true},{"roomId":"bedW","name":"West bedroom","local":"yàrá ìsùn","kind":"bedroom","x0":0,"x1":5,"z0":0,"z1":6,"roofed":true},{"roomId":"guest","name":"Guest room","local":"yàrá àlejò","kind":"guest","x0":0,"x1":5,"z0":6,"z1":12,"roofed":true},{"roomId":"bedE","name":"East bedroom","local":"yàrá ìsùn","kind":"bedroom","x0":11,"x1":16,"z0":0,"z1":6,"roofed":true},{"roomId":"kitchen","name":"Kitchen and store","local":"ibi ìdáná","kind":"kitchen","x0":11,"x1":16,"z0":6,"z1":12,"roofed":true}],"openings":[{"openingId":"hall-court","wall":"h","at":8.5,"from":6.8,"to":9.2,"height":2.8,"between":["hall","court"]},{"openingId":"sitting-court","wall":"h","at":3.5,"from":6.8,"to":9.2,"height":2.8,"between":["sitting","court"]},{"openingId":"bedW-court","wall":"v","at":5,"from":4.1,"to":5.6,"height":2.8,"between":["bedW","court"]},{"openingId":"guest-court","wall":"v","at":5,"from":6.6,"to":8.1,"height":2.8,"between":["guest","court"]},{"openingId":"bedE-court","wall":"v","at":11,"from":4.1,"to":5.6,"height":2.8,"between":["bedE","court"]},{"openingId":"kitchen-court","wall":"v","at":11,"from":6.6,"to":8.1,"height":2.8,"between":["kitchen","court"]},{"openingId":"hall-guest","wall":"v","at":5,"from":9.6,"to":11.2,"height":2.8,"between":["guest","hall"]},{"openingId":"hall-kitchen","wall":"v","at":11,"from":9.6,"to":11.2,"height":2.8,"between":["hall","kitchen"]},{"openingId":"bedW-sitting","wall":"v","at":5,"from":1,"to":2.6,"height":2.8,"between":["bedW","sitting"]},{"openingId":"bedE-sitting","wall":"v","at":11,"from":1,"to":2.6,"height":2.8,"between":["sitting","bedE"]}],"features":[{"featureId":"basin","type":"basin","room":"court","x":8,"z":6,"w":2,"d":2,"rim":0.55},{"featureId":"post-w","type":"post","room":"sitting","x":6.6,"z":1.75,"size":0.36},{"featureId":"post-e","type":"post","room":"sitting","x":9.4,"z":1.75,"size":0.36}],"style":{"name":"Oyo compound house","plaster":14271130,"dado":10903354,"frame":5913122,"beam":5913122,"ceiling":8018474,"water":3894927,"floors":{"hall":10254930,"court":13217144,"sitting":10516560,"bedroom":9728074,"guest":10254930,"kitchen":8018492}}},{"interiorId":"int:oyo:0003","propertyId":"prop:oyo:0003","kingdom":"oyo","template":"room-set","bounds":{"w":16,"d":12,"h":4.4},"entry":{"x":8,"z":10},"exitPortal":{"portalId":"exit:int:oyo:0003:front","x":8,"z":12,"nx":0,"nz":-1,"width":1.6,"height":2.8,"radius":2.4,"returnsTo":"portal:oyo:west-ward-03:front"},"entryRoom":"hall","rooms":[{"roomId":"hall","name":"Entrance hall","local":"ìloro","kind":"hall","x0":5,"x1":11,"z0":8.5,"z1":12,"roofed":true},{"roomId":"court","name":"Courtyard","local":"àgbàlá","kind":"court","x0":5,"x1":11,"z0":3.5,"z1":8.5,"roofed":false},{"roomId":"sitting","name":"Sitting room","local":"yàrá ìjókòó","kind":"sitting","x0":5,"x1":11,"z0":0,"z1":3.5,"roofed":true},{"roomId":"bedW","name":"West bedroom","local":"yàrá ìsùn","kind":"bedroom","x0":0,"x1":5,"z0":0,"z1":6,"roofed":true},{"roomId":"guest","name":"Guest room","local":"yàrá àlejò","kind":"guest","x0":0,"x1":5,"z0":6,"z1":12,"roofed":true},{"roomId":"bedE","name":"East bedroom","local":"yàrá ìsùn","kind":"bedroom","x0":11,"x1":16,"z0":0,"z1":6,"roofed":true},{"roomId":"kitchen","name":"Kitchen and store","local":"ibi ìdáná","kind":"kitchen","x0":11,"x1":16,"z0":6,"z1":12,"roofed":true}],"openings":[{"openingId":"hall-court","wall":"h","at":8.5,"from":6.8,"to":9.2,"height":2.8,"between":["hall","court"]},{"openingId":"sitting-court","wall":"h","at":3.5,"from":6.8,"to":9.2,"height":2.8,"between":["sitting","court"]},{"openingId":"bedW-court","wall":"v","at":5,"from":4.1,"to":5.6,"height":2.8,"between":["bedW","court"]},{"openingId":"guest-court","wall":"v","at":5,"from":6.6,"to":8.1,"height":2.8,"between":["guest","court"]},{"openingId":"bedE-court","wall":"v","at":11,"from":4.1,"to":5.6,"height":2.8,"between":["bedE","court"]},{"openingId":"kitchen-court","wall":"v","at":11,"from":6.6,"to":8.1,"height":2.8,"between":["kitchen","court"]},{"openingId":"hall-guest","wall":"v","at":5,"from":9.6,"to":11.2,"height":2.8,"between":["guest","hall"]},{"openingId":"hall-kitchen","wall":"v","at":11,"from":9.6,"to":11.2,"height":2.8,"between":["hall","kitchen"]},{"openingId":"bedW-sitting","wall":"v","at":5,"from":1,"to":2.6,"height":2.8,"between":["bedW","sitting"]},{"openingId":"bedE-sitting","wall":"v","at":11,"from":1,"to":2.6,"height":2.8,"between":["sitting","bedE"]}],"features":[{"featureId":"basin","type":"basin","room":"court","x":8,"z":6,"w":2,"d":2,"rim":0.55},{"featureId":"post-w","type":"post","room":"sitting","x":6.6,"z":1.75,"size":0.36},{"featureId":"post-e","type":"post","room":"sitting","x":9.4,"z":1.75,"size":0.36}],"style":{"name":"Oyo compound house","plaster":14271130,"dado":10903354,"frame":5913122,"beam":5913122,"ceiling":8018474,"water":3894927,"floors":{"hall":10254930,"court":13217144,"sitting":10516560,"bedroom":9728074,"guest":10254930,"kitchen":8018492}}},{"interiorId":"int:oyo:0004","propertyId":"prop:oyo:0004","kingdom":"oyo","template":"room-set","bounds":{"w":16,"d":12,"h":4.4},"entry":{"x":8,"z":10},"exitPortal":{"portalId":"exit:int:oyo:0004:front","x":8,"z":12,"nx":0,"nz":-1,"width":1.6,"height":2.8,"radius":2.4,"returnsTo":"portal:oyo:north-ward-01:front"},"entryRoom":"hall","rooms":[{"roomId":"hall","name":"Entrance hall","local":"ìloro","kind":"hall","x0":5,"x1":11,"z0":8.5,"z1":12,"roofed":true},{"roomId":"court","name":"Courtyard","local":"àgbàlá","kind":"court","x0":5,"x1":11,"z0":3.5,"z1":8.5,"roofed":false},{"roomId":"sitting","name":"Sitting room","local":"yàrá ìjókòó","kind":"sitting","x0":5,"x1":11,"z0":0,"z1":3.5,"roofed":true},{"roomId":"bedW","name":"West bedroom","local":"yàrá ìsùn","kind":"bedroom","x0":0,"x1":5,"z0":0,"z1":6,"roofed":true},{"roomId":"guest","name":"Guest room","local":"yàrá àlejò","kind":"guest","x0":0,"x1":5,"z0":6,"z1":12,"roofed":true},{"roomId":"bedE","name":"East bedroom","local":"yàrá ìsùn","kind":"bedroom","x0":11,"x1":16,"z0":0,"z1":6,"roofed":true},{"roomId":"kitchen","name":"Kitchen and store","local":"ibi ìdáná","kind":"kitchen","x0":11,"x1":16,"z0":6,"z1":12,"roofed":true}],"openings":[{"openingId":"hall-court","wall":"h","at":8.5,"from":6.8,"to":9.2,"height":2.8,"between":["hall","court"]},{"openingId":"sitting-court","wall":"h","at":3.5,"from":6.8,"to":9.2,"height":2.8,"between":["sitting","court"]},{"openingId":"bedW-court","wall":"v","at":5,"from":4.1,"to":5.6,"height":2.8,"between":["bedW","court"]},{"openingId":"guest-court","wall":"v","at":5,"from":6.6,"to":8.1,"height":2.8,"between":["guest","court"]},{"openingId":"bedE-court","wall":"v","at":11,"from":4.1,"to":5.6,"height":2.8,"between":["bedE","court"]},{"openingId":"kitchen-court","wall":"v","at":11,"from":6.6,"to":8.1,"height":2.8,"between":["kitchen","court"]},{"openingId":"hall-guest","wall":"v","at":5,"from":9.6,"to":11.2,"height":2.8,"between":["guest","hall"]},{"openingId":"hall-kitchen","wall":"v","at":11,"from":9.6,"to":11.2,"height":2.8,"between":["hall","kitchen"]},{"openingId":"bedW-sitting","wall":"v","at":5,"from":1,"to":2.6,"height":2.8,"between":["bedW","sitting"]},{"openingId":"bedE-sitting","wall":"v","at":11,"from":1,"to":2.6,"height":2.8,"between":["sitting","bedE"]}],"features":[{"featureId":"basin","type":"basin","room":"court","x":8,"z":6,"w":2,"d":2,"rim":0.55},{"featureId":"post-w","type":"post","room":"sitting","x":6.6,"z":1.75,"size":0.36},{"featureId":"post-e","type":"post","room":"sitting","x":9.4,"z":1.75,"size":0.36}],"style":{"name":"Oyo compound house","plaster":14271130,"dado":10903354,"frame":5913122,"beam":5913122,"ceiling":8018474,"water":3894927,"floors":{"hall":10254930,"court":13217144,"sitting":10516560,"bedroom":9728074,"guest":10254930,"kitchen":8018492}}}]}/*AYE-PORTALS:DATA-END*/;
+const AY=window.AYE;if(!AY||!AY.terrain||!AY.player||!AY.snapTo)return;
+const Pl=AY.player,T=AY.terrain,LIM=T.W/2-4;
+const CFG={fadeMs:220,stage:{x:462,z:-394},minAnchor:.8,maxAnchor:4};
+const num=v=>typeof v==='number'&&isFinite(v),unit=(x,z)=>Math.abs(Math.hypot(x,z)-1)<1e-6;
+const yawFacing=(nx,nz)=>Math.atan2(-nx,-nz);/* yaw that walks along +n (away from the wall, into the open side) */
+const MSG={no_interior:'This building is not open yet.',interior_unavailable:'This building is not open yet.',too_far:'Move closer to the door.',denied:'You cannot enter here.',no_transport:'Buildings need the server connection.',busy:'One moment.',transport_error:'Could not reach the server.'};
+
+/* ---------- definitions ---------- */
+function planErrors(i){const er=[],b=i.bounds,id=i.interiorId,R={},E=1e-6;
+ if(!Array.isArray(i.rooms)||!i.rooms.length)return[id+': rooms'];
+ for(const r of i.rooms){if(!r||typeof r.roomId!=='string'||!r.roomId||R[r.roomId]){er.push(id+': room id');continue}R[r.roomId]=r;
+  if(!(num(r.x0)&&num(r.x1)&&num(r.z0)&&num(r.z1)&&r.x0>=0&&r.z0>=0&&r.x1<=b.w&&r.z1<=b.d&&r.x1-r.x0>=2&&r.z1-r.z0>=2))er.push(id+': room '+r.roomId+' rect');
+  if(typeof r.kind!=='string'||typeof r.roofed!=='boolean')er.push(id+': room '+r.roomId+' kind')}
+ if(er.length)return er;
+ for(let a=0;a<i.rooms.length;a++)for(let c=a+1;c<i.rooms.length;c++){const p=i.rooms[a],q=i.rooms[c];if(Math.min(p.x1,q.x1)-Math.max(p.x0,q.x0)>E&&Math.min(p.z1,q.z1)-Math.max(p.z0,q.z0)>E)er.push(id+': rooms overlap '+p.roomId+'/'+q.roomId)}
+ const e0=R[i.entryRoom];
+ if(!e0)er.push(id+': entryRoom');
+ else{const e=i.entry,x=i.exitPortal;if(!(e.x>=e0.x0&&e.x<=e0.x1&&e.z>=e0.z0&&e.z<=e0.z1))er.push(id+': entry not in entryRoom');
+  if(num(x.x)&&num(x.z)&&num(x.nx)&&num(x.nz)){const onB=x.x===0||x.x===b.w||x.z===0||x.z===b.d,cx=(e0.x0+e0.x1)/2,cz=(e0.z0+e0.z1)/2;
+   if(!(onB&&x.x>=e0.x0&&x.x<=e0.x1&&x.z>=e0.z0&&x.z<=e0.z1&&(cx-x.x)*x.nx+(cz-x.z)*x.nz>0))er.push(id+': exit portal must be on the outer wall of entryRoom, facing in')}}
+ const O={},adj={},spans=[];i.rooms.forEach(r=>{adj[r.roomId]=[]});
+ for(const o of (i.openings||[])){if(!o||typeof o.openingId!=='string'||O[o.openingId]){er.push(id+': opening id');continue}O[o.openingId]=o;
+  const ks=Array.isArray(o.between)?o.between:[],a=R[ks[0]],c=R[ks[1]];
+  if(ks.length!==2||!a||!c||a===c){er.push(id+': opening '+o.openingId+' rooms');continue}
+  if(!((o.wall==='v'||o.wall==='h')&&num(o.at)&&num(o.from)&&num(o.to)&&num(o.height))){er.push(id+': opening '+o.openingId+' fields');continue}
+  let lo,hi,ok;
+  if(o.wall==='v'){ok=(a.x1===o.at&&c.x0===o.at)||(c.x1===o.at&&a.x0===o.at);lo=Math.max(a.z0,c.z0);hi=Math.min(a.z1,c.z1)}
+  else{ok=(a.z1===o.at&&c.z0===o.at)||(c.z1===o.at&&a.z0===o.at);lo=Math.max(a.x0,c.x0);hi=Math.min(a.x1,c.x1)}
+  if(!(ok&&o.from>=lo+0.3&&o.to<=hi-0.3&&o.to-o.from>=1.2&&o.to-o.from<=3.2&&o.height>=2.4&&o.height<=b.h-0.8))er.push(id+': opening '+o.openingId+' geometry');
+  for(const s of spans)if(s.wall===o.wall&&s.at===o.at&&Math.min(s.to,o.to)-Math.max(s.from,o.from)>E)er.push(id+': openings overlap '+s.id+'/'+o.openingId);
+  spans.push({id:o.openingId,wall:o.wall,at:o.at,from:o.from,to:o.to});adj[a.roomId].push(c.roomId);adj[c.roomId].push(a.roomId)}
+ if(e0){const seen={[i.entryRoom]:1},st=[i.entryRoom];while(st.length){const k=st.pop();for(const n of adj[k])if(!seen[n]){seen[n]=1;st.push(n)}}
+  for(const r of i.rooms)if(!seen[r.roomId])er.push(id+': room '+r.roomId+' not reachable from entryRoom')}
+ const F={};
+ for(const f of (i.features||[])){if(!f||typeof f.featureId!=='string'||F[f.featureId]){er.push(id+': feature id');continue}F[f.featureId]=1;const r=R[f.room];
+  if(!r||!(f.type==='post'||f.type==='basin')||!num(f.x)||!num(f.z)){er.push(id+': feature '+f.featureId);continue}
+  const hw=f.type==='basin'?(num(f.w)?f.w/2:9):(num(f.size)?f.size/2:9),hd=f.type==='basin'?(num(f.d)?f.d/2:9):hw,m=f.type==='basin'?1:0.8;
+  if(!(f.x-hw>=r.x0+m&&f.x+hw<=r.x1-m&&f.z-hd>=r.z0+m&&f.z+hd<=r.z1-m))er.push(id+': feature '+f.featureId+' not inside room')}
+ return er}
+function validate(d){const er=[];if(!d||d.schema!==1)return['schema'];const ids=new Set(),ints={},ps={};
+ const addId=(id,w)=>{if(typeof id!=='string'||!id)er.push(w+': id');else if(ids.has(id))er.push(w+': duplicate id '+id);else ids.add(id)};
+ (d.interiors||[]).forEach(i=>{addId(i.interiorId,'interior');ints[i.interiorId]=i;const b=i.bounds||{},e=i.entry||{},x=i.exitPortal||{};
+  if(typeof i.propertyId!=='string'||!i.propertyId)er.push(i.interiorId+': propertyId');
+  if(typeof i.template!=='string')er.push(i.interiorId+': template');
+  if(!(num(b.w)&&num(b.d)&&num(b.h)&&b.w>=2&&b.d>=2&&b.h>=2))er.push(i.interiorId+': bounds');
+  else{if(!(num(e.x)&&num(e.z)&&e.x>=.5&&e.x<=b.w-.5&&e.z>=.5&&e.z<=b.d-.5))er.push(i.interiorId+': entry outside room');
+   addId(x.portalId,'exitPortal');if(!(num(x.x)&&num(x.z)&&x.x>=0&&x.x<=b.w&&x.z>=0&&x.z<=b.d&&unit(x.nx,x.nz)&&num(x.width)&&num(x.height)&&num(x.radius)))er.push(i.interiorId+': exitPortal');
+   else if(Math.hypot(e.x-x.x,e.z-x.z)>x.radius)er.push(i.interiorId+': entry not inside exit radius');
+   if(i.template==='room-set'&&!er.some(m=>m.indexOf(i.interiorId+':')===0))planErrors(i).forEach(m=>er.push(m))}});
+ (d.portals||[]).forEach(p=>{addId(p.portalId,'portal');ps[p.portalId]=p;const o=p.door||{},a=p.returnAnchor||{},i=ints[p.interiorId];
+  if(!i)er.push(p.portalId+': unknown interior');else if(i.propertyId!==p.propertyId)er.push(p.portalId+': property mismatch');
+  if(!(num(o.x)&&num(o.z)&&unit(o.nx,o.nz)&&num(o.width)&&o.width>.8&&num(o.height)&&o.height>1.6))er.push(p.portalId+': door');
+  else{if(!(p.approach&&num(p.approach.radius)&&p.approach.radius>=1&&p.approach.radius<=6))er.push(p.portalId+': approach');
+   if(!(num(a.x)&&num(a.z)))er.push(p.portalId+': returnAnchor');
+   else{const dx=a.x-o.x,dz=a.z-o.z,L=Math.hypot(dx,dz);if(L<CFG.minAnchor||L>CFG.maxAnchor||dx*o.nx+dz*o.nz<=0)er.push(p.portalId+': returnAnchor must be in front of the door')}}
+  if(!p.access||typeof p.access.mode!=='string')er.push(p.portalId+': access')});
+ (d.interiors||[]).forEach(i=>{const x=i.exitPortal;if(x&&(!ps[x.returnsTo]||ps[x.returnsTo].interiorId!==i.interiorId))er.push(i.interiorId+': exit returnsTo')});
+ return er}
+const ERR=validate(DEFS);if(ERR.length)console.warn('AYE portals disabled:',ERR);
+const PORT=ERR.length?[]:DEFS.portals,INT={},PBY={};PORT.forEach(p=>{PBY[p.portalId]=p});(ERR.length?[]:DEFS.interiors).forEach(i=>{INT[i.interiorId]=i});
+const originOf=i=>[CFG.stage.x-i.bounds.w/2,CFG.stage.z-i.bounds.d/2];
+
+/* ---------- state ---------- */
+const S={mode:'outside',busy:false,portalId:null,interiorId:null,propertyId:null,instanceKey:null,handle:null,last:null};let rid=0;
+const listeners=[];const emit=(ev)=>{S.last=ev;listeners.slice().forEach(f=>{try{f(ev)}catch(e){console.error(e)}});return ev};
+const snapshot=()=>({mode:S.mode,portalId:S.portalId,interiorId:S.interiorId,propertyId:S.propertyId,instanceKey:S.instanceKey});
+
+/* ---------- ground helpers ---------- */
+const isDeep=(x,z)=>typeof deep==='function'&&deep(x,z);
+const standOk=(x,z)=>Math.abs(x)<LIM&&Math.abs(z)<LIM&&!T.blocked(x,z,.45,T.ground(x,z)+.5)&&!isDeep(x,z);
+function safeSpot(x,z){if(standOk(x,z))return[x,z];for(let r=.5;r<=4;r+=.5)for(let k=0;k<16;k++){const a=k/16*6.2832,sx=x+Math.cos(a)*r,sz=z+Math.sin(a)*r;if(standOk(sx,sz))return[sx,sz]}return[x,z]}
+const place=(x,z,yaw)=>AY.snapTo(x,z,T.ground(x,z)+.1,yaw);
+
+/* ---------- door visuals (non-colliding; the wall is the collider) ---------- */
+function makeDoor(d,y){const g=new THREE.Group(),w=d.width,h=d.height,piv=new THREE.Group(),
+  mk=(bw,bh,bd,c,x,yy,z)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(bw,bh,bd),lam(c));m.position.set(x,yy,z);m.castShadow=true;return m};
+ g.add(mk(.14,h,.18,0x2a1a10,-w/2-.07,h/2,0),mk(.14,h,.18,0x2a1a10,w/2+.07,h/2,0),mk(w+.42,.16,.18,0x2a1a10,0,h+.08,0));
+ piv.position.set(-w/2,0,.05);piv.add(mk(w-.04,h-.04,.07,0x5a3a22,w/2-.02,h/2,0));g.add(piv);
+ g.position.set(d.x+d.nx*.03,y,d.z+d.nz*.03);g.rotation.y=Math.atan2(d.nx,d.nz);scene.add(g);
+ const o={group:g,pivot:piv,open:0,target:0,dispose(){scene.remove(g);g.children.forEach(m=>{if(m.geometry&&m.geometry.dispose)m.geometry.dispose()})}};return o}
+const doors={};
+PORT.forEach(p=>{try{doors[p.portalId]=makeDoor(p.door,T.ground(p.door.x+p.door.nx*.4,p.door.z+p.door.nz*.4))}catch(e){console.error('door',p.portalId,e)}});
+
+/* ---------- prompt and toast ---------- */
+let pr=null,tt=null,prShown=null,toastT=0;const coarse=!!(window.matchMedia&&matchMedia('(pointer:coarse)').matches);
+try{pr=document.createElement('button');pr.type='button';pr.setAttribute('aria-live','polite');
+ pr.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 118px);z-index:25;display:none;padding:10px 18px;border-radius:22px;border:1px solid rgba(227,179,65,.5);background:rgba(28,19,10,.82);color:#fff7e6;font:600 15px system-ui,sans-serif;touch-action:manipulation;-webkit-tap-highlight-color:transparent';
+ const stop=e=>{e.preventDefault();e.stopPropagation()};pr.addEventListener('pointerdown',stop);pr.addEventListener('click',e=>{stop(e);interact()});
+ tt=document.createElement('div');tt.setAttribute('role','status');tt.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 170px);z-index:25;display:none;padding:8px 14px;border-radius:16px;background:rgba(28,19,10,.85);color:#fff7e6;font:500 14px system-ui,sans-serif;pointer-events:none;max-width:80vw;text-align:center';
+ document.body.appendChild(pr);document.body.appendChild(tt)}catch(e){pr=tt=null}
+function toast(m){if(!tt)return;tt.textContent=m;tt.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>{tt.style.display='none'},2600)}
+const failMsg=r=>MSG[r]||'Could not enter.';
+
+/* ---------- fade ---------- */
+function fade(fn){return new Promise(res=>{const v=document.getElementById('fv'),ms=CFG.fadeMs;if(!(ms>0)||!v){fn();res();return}
+ v.classList.add('on');setTimeout(()=>{try{fn()}catch(e){console.error(e)}setTimeout(()=>{v.classList.remove('on');res()},60)},ms)})}
+function lockTravel(on){['bt','stv'].forEach(id=>{const b=document.getElementById(id);if(b)b.disabled=on||!!AY.online})}
+
+/* ---------- interior providers ---------- */
+const PROV={};
+/* Room-set interiors: rooms tile the bounds, walls stand on room edges with doorways cut where the plan says, and every solid thing the player can touch has a collider.
+   Everything built above head height (lintels, rafters, ceilings) is deliberately collider-free: nobody can reach it. The plan and the look (def.style) are data, so another kingdom is another JSON entry, not new code. */
+const HEAD=2.2;/* player height: head and hat tops out near 2.18 */
+function wallRuns(rooms,openings){
+ const lines={h:{},v:{}},out={h:[],v:[]},add=(ax,c,a,b)=>{(lines[ax][c]=lines[ax][c]||[]).push([a,b])};
+ rooms.forEach(r=>{add('h',r.z0,r.x0,r.x1);add('h',r.z1,r.x0,r.x1);add('v',r.x0,r.z0,r.z1);add('v',r.x1,r.z0,r.z1)});
+ for(const ax of['h','v'])for(const ck in lines[ax]){const c=+ck,segs=lines[ax][ck],ops=openings.filter(o=>o.wall===ax&&o.at===c),bp=new Set();
+  segs.forEach(q=>{bp.add(q[0]);bp.add(q[1])});ops.forEach(o=>{bp.add(o.from);bp.add(o.to)});
+  const pts=[...bp].sort((p,q)=>p-q);let run=null;
+  for(let k=0;k<pts.length-1;k++){const a=pts[k],b=pts[k+1],m=(a+b)/2;
+   if(segs.some(q=>m>q[0]&&m<q[1])&&!ops.some(o=>m>o.from&&m<o.to)){if(run&&Math.abs(run.b-a)<1e-9)run.b=b;else{run={c,a,b,ea:!ops.some(o=>o.to===a),eb:true};out[ax].push(run)}run.eb=!ops.some(o=>o.from===b)}else run=null}}
+ return out}
+PROV['room-set']={template:'room-set',build(def,org){
+ const B=def.bounds,w=B.w,d=B.d,H=B.h,ox=org[0],oz=org[1],TH=.3,st=def.style||{},fl=st.floors||{};let mx=-1e9,mn=1e9;
+ for(let a=-1;a<=w+1;a++)for(let b=-1;b<=d+1;b++){const y=T.gh(ox+a,oz+b);mx=Math.max(mx,y);mn=Math.min(mn,y)}
+ if(mx-mn>.8||Math.abs(ox)>LIM-4||Math.abs(oz)>LIM-4)throw new Error('interior stage unavailable');
+ const fy=mx+.04,g=new THREE.Group(),ab=[],pl=[ox,ox+w,oz,oz+d,fy],info={solids:0,overheadMin:1e9,rooms:def.rooms.length,openings:(def.openings||[]).length};
+ /* local box: x/z in room coordinates, y as an offset above the floor. solid -> also a collider (top = the box top) */
+ const L=(x0,x1,z0,z1,y0,y1,c,solid,over)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(x1-x0,y1-y0,z1-z0),lam(c));m.position.set(ox+(x0+x1)/2,fy+(y0+y1)/2,oz+(z0+z1)/2);m.receiveShadow=true;m.castShadow=y1-y0>.3;g.add(m);
+  if(solid){const a=[ox+x0,ox+x1,oz+z0,oz+z1,fy+y1];AB.push(a);ab.push(a);info.solids++}if(over)info.overheadMin=Math.min(info.overheadMin,y0)};
+ PL.push(pl);
+ def.rooms.forEach(r=>{L(r.x0,r.x1,r.z0,r.z1,-.12,0,fl[r.kind]||0x9c7a52,false,false);
+  if(r.roofed){const cm=new THREE.Mesh(new THREE.PlaneGeometry(r.x1-r.x0,r.z1-r.z0),lam(st.ceiling||0x7a5a2a));cm.rotation.x=Math.PI/2;cm.position.set(ox+(r.x0+r.x1)/2,fy+H,oz+(r.z0+r.z1)/2);cm.castShadow=cm.receiveShadow=true;g.add(cm);info.overheadMin=Math.min(info.overheadMin,H);
+   const alongX=(r.x1-r.x0)>=(r.z1-r.z0),span=alongX?r.z1-r.z0:r.x1-r.x0,n=Math.max(2,Math.round(span/1.25));/* rafters run across the short way, a hand's width below the ceiling */
+   for(let k=1;k<n;k++){const t=k/n;if(alongX){const z=r.z0+t*span;L(r.x0,r.x1,z-.1,z+.1,H-.45,H-.2,st.beam||0x5a3a22,false,true)}else{const x=r.x0+t*span;L(x-.1,x+.1,r.z0,r.z1,H-.45,H-.2,st.beam||0x5a3a22,false,true)}}}});
+ const runs=wallRuns(def.rooms,def.openings||[]),wall=(x0,x1,z0,z1)=>{L(x0,x1,z0,z1,0,1.1,st.dado||0xa65f3a,false,false);L(x0,x1,z0,z1,1.1,H,st.plaster||0xd9c29a,false,false);const a=[ox+x0,ox+x1,oz+z0,oz+z1,fy+H];AB.push(a);ab.push(a);info.solids++};
+ runs.h.forEach(r=>wall(r.a-(r.ea?TH/2:0),r.b+(r.eb?TH/2:0),r.c-TH/2,r.c+TH/2));
+ runs.v.forEach(r=>wall(r.c-TH/2,r.c+TH/2,r.a-(r.ea?TH/2:0),r.b+(r.eb?TH/2:0)));
+ (def.openings||[]).forEach(o=>{/* plaster above the doorway and a timber header: overhead only */
+  const v=o.wall==='v';L(v?o.at-TH/2:o.from,v?o.at+TH/2:o.to,v?o.from:o.at-TH/2,v?o.to:o.at+TH/2,o.height,H,st.plaster||0xd9c29a,false,true);
+  L(v?o.at-TH/2-.04:o.from-.1,v?o.at+TH/2+.04:o.to+.1,v?o.from-.1:o.at-TH/2-.04,v?o.to+.1:o.at+TH/2+.04,o.height-.25,o.height,st.frame||0x5a3a22,false,true)});
+ (def.features||[]).forEach(f=>{
+  if(f.type==='post')L(f.x-f.size/2,f.x+f.size/2,f.z-f.size/2,f.z+f.size/2,0,H,st.frame||0x5a3a22,true,false);
+  else if(f.type==='basin'){const x0=f.x-f.w/2,x1=f.x+f.w/2,z0=f.z-f.d/2,z1=f.z+f.d/2,t=.3,c=st.dado||0xa65f3a;/* a ring of low walls round shallow water; the middle is walkable floor, so a jump into it never traps the player */
+   L(x0,x1,z0,z0+t,0,f.rim,c,true,false);L(x0,x1,z1-t,z1,0,f.rim,c,true,false);L(x0,x0+t,z0+t,z1-t,0,f.rim,c,true,false);L(x1-t,x1,z0+t,z1-t,0,f.rim,c,true,false);
+   const wm=new THREE.Mesh(new THREE.BoxGeometry(f.w-2*t,.05,f.d-2*t),lam(st.water||0x3b6e8f));wm.position.set(ox+f.x,fy+.16,oz+f.z);g.add(wm)}});
+ scene.add(g);GR=null;
+ return{floorY:fy,origin:[ox,oz],bounds:{w,d,h:H},info,dispose(){scene.remove(g);g.children.forEach(m=>{if(m.geometry&&m.geometry.dispose)m.geometry.dispose()});ab.forEach(a=>{const i=AB.indexOf(a);if(i>=0)AB.splice(i,1)});const i=PL.indexOf(pl);if(i>=0)PL.splice(i,1);GR=null}}}};
+
+/* ---------- transport (the server-authoritative seam) ----------
+   A request carries ids and the client's claimed position only, never a target coordinate. The reply decides where the player goes. */
+const reach=(o,r)=>{const dx=Pl.x-o.x,dz=Pl.z-o.z;return Math.hypot(dx,dz)<=r&&dx*o.nx+dz*o.nz>-.5};
+function resolveLocal(q){
+ if(q.type==='enter'){const p=PBY[q.portalId];if(!p||p.propertyId!==q.propertyId||p.interiorId!==q.interiorId)return{ok:false,reason:'unknown_portal'};
+  if(!reach(p.door,p.approach.radius+1.5))return{ok:false,reason:'too_far'};if(p.access.mode!=='open')return{ok:false,reason:'denied'};
+  const i=INT[p.interiorId];return{ok:true,propertyId:p.propertyId,interiorId:i.interiorId,spawn:{x:i.entry.x,z:i.entry.z,yaw:yawFacing(i.exitPortal.nx,i.exitPortal.nz)}}}
+ if(q.type==='exit'){const i=INT[q.interiorId];if(!i||S.mode!=='inside'||S.interiorId!==q.interiorId||i.exitPortal.portalId!==q.portalId)return{ok:false,reason:'not_inside'};
+  const o=originOf(i),x=o[0]+i.exitPortal.x,z=o[1]+i.exitPortal.z;if(Math.hypot(Pl.x-x,Pl.z-z)>i.exitPortal.radius+1.5)return{ok:false,reason:'too_far'};
+  const p=PBY[i.exitPortal.returnsTo];return{ok:true,portalId:p.portalId,ret:{x:p.returnAnchor.x,z:p.returnAnchor.z,yaw:yawFacing(p.door.nx,p.door.nz)}}}
+ return{ok:false,reason:'bad_request'}}
+const localTransport={request(q){return Promise.resolve(AY.online?{ok:false,reason:'no_transport'}:resolveLocal(q))}};
+let TR=localTransport;
+
+/* ---------- enter / exit ---------- */
+async function requestEnter(portalId){
+ if(S.busy||S.mode!=='outside')return emit({type:'enter',ok:false,reason:'busy'});
+ const p=PBY[portalId];if(!p)return emit({type:'enter',ok:false,reason:'unknown_portal'});
+ const i=INT[p.interiorId],prov=PROV[i.template];if(!prov){toast(failMsg('interior_unavailable'));return emit({type:'enter',ok:false,reason:'interior_unavailable',portalId})}
+ S.busy=true;let res;
+ try{res=await TR.request({type:'enter',reqId:++rid,portalId,propertyId:p.propertyId,interiorId:p.interiorId,claim:{x:+Pl.x.toFixed(2),z:+Pl.z.toFixed(2)}})}catch(e){res={ok:false,reason:'transport_error'}}
+ if(!res||!res.ok||res.interiorId!==p.interiorId||!res.spawn||!num(res.spawn.x)||!num(res.spawn.z)||res.spawn.x<.5||res.spawn.x>i.bounds.w-.5||res.spawn.z<.5||res.spawn.z>i.bounds.d-.5){S.busy=false;const r=(res&&res.reason)||'denied';toast(failMsg(r));return emit({type:'enter',ok:false,reason:r,portalId})}
+ let err=null;
+ await fade(()=>{try{AY.world.hash();/*prime the cached world hash before any temporary collider exists*/enterInside(i,prov,portalId,res.spawn)}catch(e){err=e;console.error('enter failed',e);dropInterior()}});
+ S.busy=false;if(err){toast(failMsg('interior_unavailable'));return emit({type:'enter',ok:false,reason:'interior_unavailable',portalId})}
+ return emit({type:'enter',ok:true,portalId,interiorId:i.interiorId,instanceKey:S.instanceKey})}
+function enterInside(i,prov,portalId,spawn){const org=originOf(i),h=prov.build(i,org);S.handle=h;
+ try{h.door=makeDoor({x:org[0]+i.exitPortal.x,z:org[1]+i.exitPortal.z,nx:i.exitPortal.nx,nz:i.exitPortal.nz,width:i.exitPortal.width,height:i.exitPortal.height},h.floorY);
+  S.mode='inside';S.portalId=portalId;S.interiorId=i.interiorId;S.propertyId=i.propertyId;S.instanceKey=i.propertyId+'|'+i.interiorId;
+  AY.snapTo(org[0]+spawn.x,org[1]+spawn.z,h.floorY+.1,typeof spawn.yaw==='number'?spawn.yaw:yawFacing(i.exitPortal.nx,i.exitPortal.nz));lockTravel(true)}catch(e){dropInterior();throw e}}
+/* other players inside the same building (the server only ever sends the members of this instance); simple stand-in figures until Stage 5 reuses the game avatars */
+const PEERS={},PCOL=[0xc0392b,0xe3b341,0x2f6fb0,0x3a8a4a,0x8e44ad,0xd35400];
+function clearPeers(){for(const k in PEERS){scene.remove(PEERS[k].g);PEERS[k].g.children.forEach(m=>{if(m.geometry&&m.geometry.dispose)m.geometry.dispose()});delete PEERS[k]}}
+function setPeers(sp,list){if(S.mode!=='inside'||!S.handle||sp!==S.instanceKey||!Array.isArray(list))return false;const o=S.handle.origin,seen={};
+ list.slice(0,64).forEach(e=>{if(!e||typeof e.id!=='string'||!num(e.x)||!num(e.z))return;seen[e.id]=1;let p=PEERS[e.id];
+  if(!p){let h=0;for(let k=0;k<e.id.length;k++)h=(h*31+e.id.charCodeAt(k))>>>0;const g=new THREE.Group(),c=PCOL[h%PCOL.length],b=new THREE.Mesh(new THREE.CylinderGeometry(.28,.28,1.1,8),lam(c)),hd=new THREE.Mesh(new THREE.SphereGeometry(.22,8,6),lam(0xd9a87a));
+   b.position.set(0,.65,0);hd.position.set(0,1.42,0);g.add(b,hd);g.position.set(o[0]+e.x,S.handle.floorY,o[1]+e.z);scene.add(g);p=PEERS[e.id]={g,tx:0,tz:0,ty:0}}
+  p.tx=o[0]+e.x;p.tz=o[1]+e.z;p.ty=num(e.yaw)?e.yaw:0});
+ for(const k in PEERS)if(!seen[k]){scene.remove(PEERS[k].g);PEERS[k].g.children.forEach(m=>{if(m.geometry&&m.geometry.dispose)m.geometry.dispose()});delete PEERS[k]}return true}
+/* the server's word on where this player is: reconnect restore, anti-cheat snap-back */
+function snapLocal(x,z,yaw){if(S.mode!=='inside'||!S.handle)return false;const o=S.handle.origin;AY.snapTo(o[0]+x,o[1]+z,S.handle.floorY+.1,yaw);return true}
+function applyLocation(loc){if(!loc||typeof loc.sp!=='string'||!num(loc.x)||!num(loc.z))return false;const yaw=num(loc.yaw)?loc.yaw:undefined;
+ if(loc.sp==='x'){if(S.mode==='inside'){dropInterior();lockTravel(false)}else if(Math.hypot(Pl.x-loc.x,Pl.z-loc.z)<.5)return true;AY.snapTo(loc.x,loc.z,T.ground(loc.x,loc.z)+.1,yaw);return true}
+ const i=INT[loc.interiorId];if(!i||i.propertyId!==loc.propertyId||!PROV[i.template])return false;
+ if(S.mode==='inside'&&S.instanceKey===loc.sp)return snapLocal(loc.x,loc.z,yaw);
+ if(S.mode==='inside')dropInterior();
+ try{AY.world.hash();enterInside(i,PROV[i.template],loc.portalId||null,{x:loc.x,z:loc.z,yaw})}catch(e){console.error('restore failed',e);return false}return true}
+/* what the network layer reports to the server: the space we are in and the position in that space's own coordinates */
+function report(){if(S.busy)return null;const f=num(Pl.face)?+Pl.face.toFixed(2):0;
+ if(S.mode==='inside'&&S.handle){const o=S.handle.origin;return{sp:S.instanceKey,x:+(Pl.x-o[0]).toFixed(2),z:+(Pl.z-o[1]).toFixed(2),yaw:f}}
+ return{sp:'x',x:+Pl.x.toFixed(2),z:+Pl.z.toFixed(2),yaw:f}}
+function dropInterior(){clearPeers();if(S.handle){if(S.handle.door)S.handle.door.dispose();S.handle.dispose()}S.handle=null;S.mode='outside';S.portalId=S.interiorId=S.propertyId=S.instanceKey=null}
+async function requestExit(){
+ if(S.busy||S.mode!=='inside')return emit({type:'exit',ok:false,reason:'busy'});const i=INT[S.interiorId];S.busy=true;let res;
+ try{res=await TR.request({type:'exit',reqId:++rid,interiorId:i.interiorId,portalId:i.exitPortal.portalId,claim:{x:+(Pl.x-S.handle.origin[0]).toFixed(2),z:+(Pl.z-S.handle.origin[1]).toFixed(2)}})}catch(e){res={ok:false,reason:'transport_error'}}
+ if(!res||!res.ok||!res.ret||!num(res.ret.x)||!num(res.ret.z)){S.busy=false;const r=(res&&res.reason)||'denied';toast(failMsg(r));return emit({type:'exit',ok:false,reason:r})}
+ const back=S.portalId;
+ await fade(()=>{dropInterior();const s=safeSpot(res.ret.x,res.ret.z);place(s[0],s[1],typeof res.ret.yaw==='number'?res.ret.yaw:0);lockTravel(false)});
+ S.busy=false;return emit({type:'exit',ok:true,portalId:back})}
+
+/* ---------- per-frame ---------- */
+let near=null;
+const pick=()=>{let best=null,bd=1e9;
+ const cand=S.mode==='inside'&&S.handle?(()=>{const i=INT[S.interiorId],o=S.handle.origin,x=i.exitPortal;return[{id:x.portalId,kind:'exit',label:'Leave',door:{x:o[0]+x.x,z:o[1]+x.z,nx:x.nx,nz:x.nz},radius:x.radius,vis:S.handle.door}]})()
+  :PORT.map(p=>({id:p.portalId,kind:'enter',label:p.label,door:p.door,radius:p.approach.radius,vis:doors[p.portalId]}));
+ const f=[-Math.sin(Pl.yaw),-Math.cos(Pl.yaw)];
+ for(const c of cand){const o=c.door,dx=Pl.x-o.x,dz=Pl.z-o.z,dist=Math.hypot(dx,dz),side=dx*o.nx+dz*o.nz;
+  if(c.vis)c.vis.target=(dist<=c.radius+1.2&&side>0)?1:0;
+  if(dist<=c.radius&&side>-.2&&Math.abs(-dx*o.nz+dz*o.nx)<=c.radius&&-(f[0]*o.nx+f[1]*o.nz)>.15&&dist<bd){bd=dist;best=c}}
+ return best};
+function frame(dt){if(!PORT.length)return;near=S.busy?null:pick();
+ for(const k in doors){const d=doors[k];d.open+=(d.target-d.open)*(1-Math.exp(-dt*6));d.pivot.rotation.y=-d.open*1.65}
+ {const k=1-Math.exp(-dt*12);for(const id in PEERS){const p=PEERS[id],g=p.g;g.position.x+=(p.tx-g.position.x)*k;g.position.z+=(p.tz-g.position.z)*k;g.rotation.y=p.ty}}
+ if(S.handle&&S.handle.door){const d=S.handle.door;d.open+=(d.target-d.open)*(1-Math.exp(-dt*6));d.pivot.rotation.y=-d.open*1.65}
+ if(S.mode==='inside'&&S.handle&&!S.busy){const o=S.handle.origin,b=S.handle.bounds;
+  if(Pl.x<o[0]-.3||Pl.x>o[0]+b.w+.3||Pl.z<o[1]-.3||Pl.z>o[1]+b.d+.3||Pl.y<S.handle.floorY-3){const i=INT[S.interiorId];place(o[0]+i.entry.x,o[1]+i.entry.z,yawFacing(i.exitPortal.nx,i.exitPortal.nz))}}
+ if(pr){const key=near?near.id:null;if(key!==prShown){prShown=key;if(near){pr.textContent=(coarse?'Tap':'E')+' \u00B7 '+(near.kind==='exit'?'Leave':'Enter')+(near.kind==='enter'?' \u2014 '+near.label:'');pr.style.display='block'}else pr.style.display='none'}}}
+function interact(){if(S.busy||!near)return false;if(near.kind==='enter')requestEnter(near.id);else requestExit();return true}
+addEventListener('keydown',e=>{if(e.code==='KeyE'&&!e.repeat)interact()});
+
+const hooks=AY.frameHooks||(AY.frameHooks=[]);hooks.push(frame);
+if(!AY.onFrame||AY.onFrame.mux!==1){const prev=AY.onFrame;if(prev)hooks.push(prev);const mux=(dt,t)=>{for(let k=hooks.length-1;k>=0;k--){try{hooks[k](dt,t)}catch(e){console.error('frame hook removed:',e);hooks.splice(k,1)}}};mux.mux=1;AY.onFrame=mux}
+
+AY.portals={defs:DEFS,errors:ERR,config:CFG,validate,state:snapshot,nearest:()=>near&&{id:near.id,kind:near.kind,label:near.label},interact,requestEnter,requestExit,
+ registerProvider(p){if(p&&typeof p.template==='string'&&typeof p.build==='function')PROV[p.template]=p},setTransport(t){TR=t&&typeof t.request==='function'?t:localTransport},
+ onChange(f){listeners.push(f)},interiorOrigin:id=>INT[id]?originOf(INT[id]):null,report,applyLocation,snapLocal,setPeers,clearPeers,peerCount:()=>Object.keys(PEERS).length,interiorInfo:()=>S.handle&&S.handle.info||null,playerHeight:HEAD,peers:()=>Object.keys(PEERS),peerAt:id=>PEERS[id]?[PEERS[id].g.position.x,PEERS[id].g.position.z]:null,door:id=>doors[id]||null,reset(){dropInterior();S.busy=false;lockTravel(false)}};
+})();
+/*AYE-PORTALS:END*/
+</script>
 <script type="text/plain" data-aye-chunk="17" data-m="Entering AYÉ." data-d="">
 /*AYE-S0:BRIDGE-END*/
 tick();

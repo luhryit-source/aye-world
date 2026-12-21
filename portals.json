@@ -1,0 +1,1200 @@
+{
+ "schema": 1,
+ "coordinates": "exterior: world x east, z south, metres. interior: local x east, z south from the room NW corner, floor y=0. door.n points from the wall toward the side a player stands on to use the door. Interior rooms tile the bounds; walls stand on room edges (0.3 m thick, centred on the edge); openings cut doorways in them.",
+ "portals": [
+  {
+   "portalId": "portal:oyo:west-ward-01:front",
+   "propertyId": "prop:oyo:0001",
+   "interiorId": "int:oyo:0001",
+   "kingdom": "oyo",
+   "label": "Compound house",
+   "door": {
+    "x": -30.3,
+    "z": -1.79,
+    "nx": 0,
+    "nz": 1,
+    "width": 1.5,
+    "height": 2.6
+   },
+   "approach": {
+    "radius": 2.8
+   },
+   "returnAnchor": {
+    "x": -30.3,
+    "z": -0.09
+   },
+   "access": {
+    "mode": "open"
+   }
+  },
+  {
+   "portalId": "portal:oyo:west-ward-02:front",
+   "propertyId": "prop:oyo:0002",
+   "interiorId": "int:oyo:0002",
+   "kingdom": "oyo",
+   "label": "Compound house",
+   "door": {
+    "x": -54.1,
+    "z": 13.84,
+    "nx": 0,
+    "nz": 1,
+    "width": 1.5,
+    "height": 2.6
+   },
+   "approach": {
+    "radius": 2.8
+   },
+   "returnAnchor": {
+    "x": -54.1,
+    "z": 15.54
+   },
+   "access": {
+    "mode": "open"
+   }
+  },
+  {
+   "portalId": "portal:oyo:west-ward-03:front",
+   "propertyId": "prop:oyo:0003",
+   "interiorId": "int:oyo:0003",
+   "kingdom": "oyo",
+   "label": "Compound house",
+   "door": {
+    "x": -53.3,
+    "z": -12.3,
+    "nx": 0,
+    "nz": 1,
+    "width": 1.5,
+    "height": 2.6
+   },
+   "approach": {
+    "radius": 2.8
+   },
+   "returnAnchor": {
+    "x": -53.3,
+    "z": -10.6
+   },
+   "access": {
+    "mode": "open"
+   }
+  },
+  {
+   "portalId": "portal:oyo:north-ward-01:front",
+   "propertyId": "prop:oyo:0004",
+   "interiorId": "int:oyo:0004",
+   "kingdom": "oyo",
+   "label": "Compound house",
+   "door": {
+    "x": -27.9,
+    "z": -61.29,
+    "nx": 0,
+    "nz": 1,
+    "width": 1.5,
+    "height": 2.6
+   },
+   "approach": {
+    "radius": 2.8
+   },
+   "returnAnchor": {
+    "x": -27.9,
+    "z": -59.59
+   },
+   "access": {
+    "mode": "open"
+   }
+  }
+ ],
+ "interiors": [
+  {
+   "interiorId": "int:oyo:0001",
+   "propertyId": "prop:oyo:0001",
+   "kingdom": "oyo",
+   "template": "room-set",
+   "bounds": {
+    "w": 16,
+    "d": 12,
+    "h": 4.4
+   },
+   "entry": {
+    "x": 8,
+    "z": 10
+   },
+   "exitPortal": {
+    "portalId": "exit:int:oyo:0001:front",
+    "x": 8,
+    "z": 12,
+    "nx": 0,
+    "nz": -1,
+    "width": 1.6,
+    "height": 2.8,
+    "radius": 2.4,
+    "returnsTo": "portal:oyo:west-ward-01:front"
+   },
+   "entryRoom": "hall",
+   "rooms": [
+    {
+     "roomId": "hall",
+     "name": "Entrance hall",
+     "local": "ìloro",
+     "kind": "hall",
+     "x0": 5,
+     "x1": 11,
+     "z0": 8.5,
+     "z1": 12,
+     "roofed": true
+    },
+    {
+     "roomId": "court",
+     "name": "Courtyard",
+     "local": "àgbàlá",
+     "kind": "court",
+     "x0": 5,
+     "x1": 11,
+     "z0": 3.5,
+     "z1": 8.5,
+     "roofed": false
+    },
+    {
+     "roomId": "sitting",
+     "name": "Sitting room",
+     "local": "yàrá ìjókòó",
+     "kind": "sitting",
+     "x0": 5,
+     "x1": 11,
+     "z0": 0,
+     "z1": 3.5,
+     "roofed": true
+    },
+    {
+     "roomId": "bedW",
+     "name": "West bedroom",
+     "local": "yàrá ìsùn",
+     "kind": "bedroom",
+     "x0": 0,
+     "x1": 5,
+     "z0": 0,
+     "z1": 6,
+     "roofed": true
+    },
+    {
+     "roomId": "guest",
+     "name": "Guest room",
+     "local": "yàrá àlejò",
+     "kind": "guest",
+     "x0": 0,
+     "x1": 5,
+     "z0": 6,
+     "z1": 12,
+     "roofed": true
+    },
+    {
+     "roomId": "bedE",
+     "name": "East bedroom",
+     "local": "yàrá ìsùn",
+     "kind": "bedroom",
+     "x0": 11,
+     "x1": 16,
+     "z0": 0,
+     "z1": 6,
+     "roofed": true
+    },
+    {
+     "roomId": "kitchen",
+     "name": "Kitchen and store",
+     "local": "ibi ìdáná",
+     "kind": "kitchen",
+     "x0": 11,
+     "x1": 16,
+     "z0": 6,
+     "z1": 12,
+     "roofed": true
+    }
+   ],
+   "openings": [
+    {
+     "openingId": "hall-court",
+     "wall": "h",
+     "at": 8.5,
+     "from": 6.8,
+     "to": 9.2,
+     "height": 2.8,
+     "between": [
+      "hall",
+      "court"
+     ]
+    },
+    {
+     "openingId": "sitting-court",
+     "wall": "h",
+     "at": 3.5,
+     "from": 6.8,
+     "to": 9.2,
+     "height": 2.8,
+     "between": [
+      "sitting",
+      "court"
+     ]
+    },
+    {
+     "openingId": "bedW-court",
+     "wall": "v",
+     "at": 5,
+     "from": 4.1,
+     "to": 5.6,
+     "height": 2.8,
+     "between": [
+      "bedW",
+      "court"
+     ]
+    },
+    {
+     "openingId": "guest-court",
+     "wall": "v",
+     "at": 5,
+     "from": 6.6,
+     "to": 8.1,
+     "height": 2.8,
+     "between": [
+      "guest",
+      "court"
+     ]
+    },
+    {
+     "openingId": "bedE-court",
+     "wall": "v",
+     "at": 11,
+     "from": 4.1,
+     "to": 5.6,
+     "height": 2.8,
+     "between": [
+      "bedE",
+      "court"
+     ]
+    },
+    {
+     "openingId": "kitchen-court",
+     "wall": "v",
+     "at": 11,
+     "from": 6.6,
+     "to": 8.1,
+     "height": 2.8,
+     "between": [
+      "kitchen",
+      "court"
+     ]
+    },
+    {
+     "openingId": "hall-guest",
+     "wall": "v",
+     "at": 5,
+     "from": 9.6,
+     "to": 11.2,
+     "height": 2.8,
+     "between": [
+      "guest",
+      "hall"
+     ]
+    },
+    {
+     "openingId": "hall-kitchen",
+     "wall": "v",
+     "at": 11,
+     "from": 9.6,
+     "to": 11.2,
+     "height": 2.8,
+     "between": [
+      "hall",
+      "kitchen"
+     ]
+    },
+    {
+     "openingId": "bedW-sitting",
+     "wall": "v",
+     "at": 5,
+     "from": 1,
+     "to": 2.6,
+     "height": 2.8,
+     "between": [
+      "bedW",
+      "sitting"
+     ]
+    },
+    {
+     "openingId": "bedE-sitting",
+     "wall": "v",
+     "at": 11,
+     "from": 1,
+     "to": 2.6,
+     "height": 2.8,
+     "between": [
+      "sitting",
+      "bedE"
+     ]
+    }
+   ],
+   "features": [
+    {
+     "featureId": "basin",
+     "type": "basin",
+     "room": "court",
+     "x": 8,
+     "z": 6,
+     "w": 2,
+     "d": 2,
+     "rim": 0.55
+    },
+    {
+     "featureId": "post-w",
+     "type": "post",
+     "room": "sitting",
+     "x": 6.6,
+     "z": 1.75,
+     "size": 0.36
+    },
+    {
+     "featureId": "post-e",
+     "type": "post",
+     "room": "sitting",
+     "x": 9.4,
+     "z": 1.75,
+     "size": 0.36
+    }
+   ],
+   "style": {
+    "name": "Oyo compound house",
+    "plaster": 14271130,
+    "dado": 10903354,
+    "frame": 5913122,
+    "beam": 5913122,
+    "ceiling": 8018474,
+    "water": 3894927,
+    "floors": {
+     "hall": 10254930,
+     "court": 13217144,
+     "sitting": 10516560,
+     "bedroom": 9728074,
+     "guest": 10254930,
+     "kitchen": 8018492
+    }
+   }
+  },
+  {
+   "interiorId": "int:oyo:0002",
+   "propertyId": "prop:oyo:0002",
+   "kingdom": "oyo",
+   "template": "room-set",
+   "bounds": {
+    "w": 16,
+    "d": 12,
+    "h": 4.4
+   },
+   "entry": {
+    "x": 8,
+    "z": 10
+   },
+   "exitPortal": {
+    "portalId": "exit:int:oyo:0002:front",
+    "x": 8,
+    "z": 12,
+    "nx": 0,
+    "nz": -1,
+    "width": 1.6,
+    "height": 2.8,
+    "radius": 2.4,
+    "returnsTo": "portal:oyo:west-ward-02:front"
+   },
+   "entryRoom": "hall",
+   "rooms": [
+    {
+     "roomId": "hall",
+     "name": "Entrance hall",
+     "local": "ìloro",
+     "kind": "hall",
+     "x0": 5,
+     "x1": 11,
+     "z0": 8.5,
+     "z1": 12,
+     "roofed": true
+    },
+    {
+     "roomId": "court",
+     "name": "Courtyard",
+     "local": "àgbàlá",
+     "kind": "court",
+     "x0": 5,
+     "x1": 11,
+     "z0": 3.5,
+     "z1": 8.5,
+     "roofed": false
+    },
+    {
+     "roomId": "sitting",
+     "name": "Sitting room",
+     "local": "yàrá ìjókòó",
+     "kind": "sitting",
+     "x0": 5,
+     "x1": 11,
+     "z0": 0,
+     "z1": 3.5,
+     "roofed": true
+    },
+    {
+     "roomId": "bedW",
+     "name": "West bedroom",
+     "local": "yàrá ìsùn",
+     "kind": "bedroom",
+     "x0": 0,
+     "x1": 5,
+     "z0": 0,
+     "z1": 6,
+     "roofed": true
+    },
+    {
+     "roomId": "guest",
+     "name": "Guest room",
+     "local": "yàrá àlejò",
+     "kind": "guest",
+     "x0": 0,
+     "x1": 5,
+     "z0": 6,
+     "z1": 12,
+     "roofed": true
+    },
+    {
+     "roomId": "bedE",
+     "name": "East bedroom",
+     "local": "yàrá ìsùn",
+     "kind": "bedroom",
+     "x0": 11,
+     "x1": 16,
+     "z0": 0,
+     "z1": 6,
+     "roofed": true
+    },
+    {
+     "roomId": "kitchen",
+     "name": "Kitchen and store",
+     "local": "ibi ìdáná",
+     "kind": "kitchen",
+     "x0": 11,
+     "x1": 16,
+     "z0": 6,
+     "z1": 12,
+     "roofed": true
+    }
+   ],
+   "openings": [
+    {
+     "openingId": "hall-court",
+     "wall": "h",
+     "at": 8.5,
+     "from": 6.8,
+     "to": 9.2,
+     "height": 2.8,
+     "between": [
+      "hall",
+      "court"
+     ]
+    },
+    {
+     "openingId": "sitting-court",
+     "wall": "h",
+     "at": 3.5,
+     "from": 6.8,
+     "to": 9.2,
+     "height": 2.8,
+     "between": [
+      "sitting",
+      "court"
+     ]
+    },
+    {
+     "openingId": "bedW-court",
+     "wall": "v",
+     "at": 5,
+     "from": 4.1,
+     "to": 5.6,
+     "height": 2.8,
+     "between": [
+      "bedW",
+      "court"
+     ]
+    },
+    {
+     "openingId": "guest-court",
+     "wall": "v",
+     "at": 5,
+     "from": 6.6,
+     "to": 8.1,
+     "height": 2.8,
+     "between": [
+      "guest",
+      "court"
+     ]
+    },
+    {
+     "openingId": "bedE-court",
+     "wall": "v",
+     "at": 11,
+     "from": 4.1,
+     "to": 5.6,
+     "height": 2.8,
+     "between": [
+      "bedE",
+      "court"
+     ]
+    },
+    {
+     "openingId": "kitchen-court",
+     "wall": "v",
+     "at": 11,
+     "from": 6.6,
+     "to": 8.1,
+     "height": 2.8,
+     "between": [
+      "kitchen",
+      "court"
+     ]
+    },
+    {
+     "openingId": "hall-guest",
+     "wall": "v",
+     "at": 5,
+     "from": 9.6,
+     "to": 11.2,
+     "height": 2.8,
+     "between": [
+      "guest",
+      "hall"
+     ]
+    },
+    {
+     "openingId": "hall-kitchen",
+     "wall": "v",
+     "at": 11,
+     "from": 9.6,
+     "to": 11.2,
+     "height": 2.8,
+     "between": [
+      "hall",
+      "kitchen"
+     ]
+    },
+    {
+     "openingId": "bedW-sitting",
+     "wall": "v",
+     "at": 5,
+     "from": 1,
+     "to": 2.6,
+     "height": 2.8,
+     "between": [
+      "bedW",
+      "sitting"
+     ]
+    },
+    {
+     "openingId": "bedE-sitting",
+     "wall": "v",
+     "at": 11,
+     "from": 1,
+     "to": 2.6,
+     "height": 2.8,
+     "between": [
+      "sitting",
+      "bedE"
+     ]
+    }
+   ],
+   "features": [
+    {
+     "featureId": "basin",
+     "type": "basin",
+     "room": "court",
+     "x": 8,
+     "z": 6,
+     "w": 2,
+     "d": 2,
+     "rim": 0.55
+    },
+    {
+     "featureId": "post-w",
+     "type": "post",
+     "room": "sitting",
+     "x": 6.6,
+     "z": 1.75,
+     "size": 0.36
+    },
+    {
+     "featureId": "post-e",
+     "type": "post",
+     "room": "sitting",
+     "x": 9.4,
+     "z": 1.75,
+     "size": 0.36
+    }
+   ],
+   "style": {
+    "name": "Oyo compound house",
+    "plaster": 14271130,
+    "dado": 10903354,
+    "frame": 5913122,
+    "beam": 5913122,
+    "ceiling": 8018474,
+    "water": 3894927,
+    "floors": {
+     "hall": 10254930,
+     "court": 13217144,
+     "sitting": 10516560,
+     "bedroom": 9728074,
+     "guest": 10254930,
+     "kitchen": 8018492
+    }
+   }
+  },
+  {
+   "interiorId": "int:oyo:0003",
+   "propertyId": "prop:oyo:0003",
+   "kingdom": "oyo",
+   "template": "room-set",
+   "bounds": {
+    "w": 16,
+    "d": 12,
+    "h": 4.4
+   },
+   "entry": {
+    "x": 8,
+    "z": 10
+   },
+   "exitPortal": {
+    "portalId": "exit:int:oyo:0003:front",
+    "x": 8,
+    "z": 12,
+    "nx": 0,
+    "nz": -1,
+    "width": 1.6,
+    "height": 2.8,
+    "radius": 2.4,
+    "returnsTo": "portal:oyo:west-ward-03:front"
+   },
+   "entryRoom": "hall",
+   "rooms": [
+    {
+     "roomId": "hall",
+     "name": "Entrance hall",
+     "local": "ìloro",
+     "kind": "hall",
+     "x0": 5,
+     "x1": 11,
+     "z0": 8.5,
+     "z1": 12,
+     "roofed": true
+    },
+    {
+     "roomId": "court",
+     "name": "Courtyard",
+     "local": "àgbàlá",
+     "kind": "court",
+     "x0": 5,
+     "x1": 11,
+     "z0": 3.5,
+     "z1": 8.5,
+     "roofed": false
+    },
+    {
+     "roomId": "sitting",
+     "name": "Sitting room",
+     "local": "yàrá ìjókòó",
+     "kind": "sitting",
+     "x0": 5,
+     "x1": 11,
+     "z0": 0,
+     "z1": 3.5,
+     "roofed": true
+    },
+    {
+     "roomId": "bedW",
+     "name": "West bedroom",
+     "local": "yàrá ìsùn",
+     "kind": "bedroom",
+     "x0": 0,
+     "x1": 5,
+     "z0": 0,
+     "z1": 6,
+     "roofed": true
+    },
+    {
+     "roomId": "guest",
+     "name": "Guest room",
+     "local": "yàrá àlejò",
+     "kind": "guest",
+     "x0": 0,
+     "x1": 5,
+     "z0": 6,
+     "z1": 12,
+     "roofed": true
+    },
+    {
+     "roomId": "bedE",
+     "name": "East bedroom",
+     "local": "yàrá ìsùn",
+     "kind": "bedroom",
+     "x0": 11,
+     "x1": 16,
+     "z0": 0,
+     "z1": 6,
+     "roofed": true
+    },
+    {
+     "roomId": "kitchen",
+     "name": "Kitchen and store",
+     "local": "ibi ìdáná",
+     "kind": "kitchen",
+     "x0": 11,
+     "x1": 16,
+     "z0": 6,
+     "z1": 12,
+     "roofed": true
+    }
+   ],
+   "openings": [
+    {
+     "openingId": "hall-court",
+     "wall": "h",
+     "at": 8.5,
+     "from": 6.8,
+     "to": 9.2,
+     "height": 2.8,
+     "between": [
+      "hall",
+      "court"
+     ]
+    },
+    {
+     "openingId": "sitting-court",
+     "wall": "h",
+     "at": 3.5,
+     "from": 6.8,
+     "to": 9.2,
+     "height": 2.8,
+     "between": [
+      "sitting",
+      "court"
+     ]
+    },
+    {
+     "openingId": "bedW-court",
+     "wall": "v",
+     "at": 5,
+     "from": 4.1,
+     "to": 5.6,
+     "height": 2.8,
+     "between": [
+      "bedW",
+      "court"
+     ]
+    },
+    {
+     "openingId": "guest-court",
+     "wall": "v",
+     "at": 5,
+     "from": 6.6,
+     "to": 8.1,
+     "height": 2.8,
+     "between": [
+      "guest",
+      "court"
+     ]
+    },
+    {
+     "openingId": "bedE-court",
+     "wall": "v",
+     "at": 11,
+     "from": 4.1,
+     "to": 5.6,
+     "height": 2.8,
+     "between": [
+      "bedE",
+      "court"
+     ]
+    },
+    {
+     "openingId": "kitchen-court",
+     "wall": "v",
+     "at": 11,
+     "from": 6.6,
+     "to": 8.1,
+     "height": 2.8,
+     "between": [
+      "kitchen",
+      "court"
+     ]
+    },
+    {
+     "openingId": "hall-guest",
+     "wall": "v",
+     "at": 5,
+     "from": 9.6,
+     "to": 11.2,
+     "height": 2.8,
+     "between": [
+      "guest",
+      "hall"
+     ]
+    },
+    {
+     "openingId": "hall-kitchen",
+     "wall": "v",
+     "at": 11,
+     "from": 9.6,
+     "to": 11.2,
+     "height": 2.8,
+     "between": [
+      "hall",
+      "kitchen"
+     ]
+    },
+    {
+     "openingId": "bedW-sitting",
+     "wall": "v",
+     "at": 5,
+     "from": 1,
+     "to": 2.6,
+     "height": 2.8,
+     "between": [
+      "bedW",
+      "sitting"
+     ]
+    },
+    {
+     "openingId": "bedE-sitting",
+     "wall": "v",
+     "at": 11,
+     "from": 1,
+     "to": 2.6,
+     "height": 2.8,
+     "between": [
+      "sitting",
+      "bedE"
+     ]
+    }
+   ],
+   "features": [
+    {
+     "featureId": "basin",
+     "type": "basin",
+     "room": "court",
+     "x": 8,
+     "z": 6,
+     "w": 2,
+     "d": 2,
+     "rim": 0.55
+    },
+    {
+     "featureId": "post-w",
+     "type": "post",
+     "room": "sitting",
+     "x": 6.6,
+     "z": 1.75,
+     "size": 0.36
+    },
+    {
+     "featureId": "post-e",
+     "type": "post",
+     "room": "sitting",
+     "x": 9.4,
+     "z": 1.75,
+     "size": 0.36
+    }
+   ],
+   "style": {
+    "name": "Oyo compound house",
+    "plaster": 14271130,
+    "dado": 10903354,
+    "frame": 5913122,
+    "beam": 5913122,
+    "ceiling": 8018474,
+    "water": 3894927,
+    "floors": {
+     "hall": 10254930,
+     "court": 13217144,
+     "sitting": 10516560,
+     "bedroom": 9728074,
+     "guest": 10254930,
+     "kitchen": 8018492
+    }
+   }
+  },
+  {
+   "interiorId": "int:oyo:0004",
+   "propertyId": "prop:oyo:0004",
+   "kingdom": "oyo",
+   "template": "room-set",
+   "bounds": {
+    "w": 16,
+    "d": 12,
+    "h": 4.4
+   },
+   "entry": {
+    "x": 8,
+    "z": 10
+   },
+   "exitPortal": {
+    "portalId": "exit:int:oyo:0004:front",
+    "x": 8,
+    "z": 12,
+    "nx": 0,
+    "nz": -1,
+    "width": 1.6,
+    "height": 2.8,
+    "radius": 2.4,
+    "returnsTo": "portal:oyo:north-ward-01:front"
+   },
+   "entryRoom": "hall",
+   "rooms": [
+    {
+     "roomId": "hall",
+     "name": "Entrance hall",
+     "local": "ìloro",
+     "kind": "hall",
+     "x0": 5,
+     "x1": 11,
+     "z0": 8.5,
+     "z1": 12,
+     "roofed": true
+    },
+    {
+     "roomId": "court",
+     "name": "Courtyard",
+     "local": "àgbàlá",
+     "kind": "court",
+     "x0": 5,
+     "x1": 11,
+     "z0": 3.5,
+     "z1": 8.5,
+     "roofed": false
+    },
+    {
+     "roomId": "sitting",
+     "name": "Sitting room",
+     "local": "yàrá ìjókòó",
+     "kind": "sitting",
+     "x0": 5,
+     "x1": 11,
+     "z0": 0,
+     "z1": 3.5,
+     "roofed": true
+    },
+    {
+     "roomId": "bedW",
+     "name": "West bedroom",
+     "local": "yàrá ìsùn",
+     "kind": "bedroom",
+     "x0": 0,
+     "x1": 5,
+     "z0": 0,
+     "z1": 6,
+     "roofed": true
+    },
+    {
+     "roomId": "guest",
+     "name": "Guest room",
+     "local": "yàrá àlejò",
+     "kind": "guest",
+     "x0": 0,
+     "x1": 5,
+     "z0": 6,
+     "z1": 12,
+     "roofed": true
+    },
+    {
+     "roomId": "bedE",
+     "name": "East bedroom",
+     "local": "yàrá ìsùn",
+     "kind": "bedroom",
+     "x0": 11,
+     "x1": 16,
+     "z0": 0,
+     "z1": 6,
+     "roofed": true
+    },
+    {
+     "roomId": "kitchen",
+     "name": "Kitchen and store",
+     "local": "ibi ìdáná",
+     "kind": "kitchen",
+     "x0": 11,
+     "x1": 16,
+     "z0": 6,
+     "z1": 12,
+     "roofed": true
+    }
+   ],
+   "openings": [
+    {
+     "openingId": "hall-court",
+     "wall": "h",
+     "at": 8.5,
+     "from": 6.8,
+     "to": 9.2,
+     "height": 2.8,
+     "between": [
+      "hall",
+      "court"
+     ]
+    },
+    {
+     "openingId": "sitting-court",
+     "wall": "h",
+     "at": 3.5,
+     "from": 6.8,
+     "to": 9.2,
+     "height": 2.8,
+     "between": [
+      "sitting",
+      "court"
+     ]
+    },
+    {
+     "openingId": "bedW-court",
+     "wall": "v",
+     "at": 5,
+     "from": 4.1,
+     "to": 5.6,
+     "height": 2.8,
+     "between": [
+      "bedW",
+      "court"
+     ]
+    },
+    {
+     "openingId": "guest-court",
+     "wall": "v",
+     "at": 5,
+     "from": 6.6,
+     "to": 8.1,
+     "height": 2.8,
+     "between": [
+      "guest",
+      "court"
+     ]
+    },
+    {
+     "openingId": "bedE-court",
+     "wall": "v",
+     "at": 11,
+     "from": 4.1,
+     "to": 5.6,
+     "height": 2.8,
+     "between": [
+      "bedE",
+      "court"
+     ]
+    },
+    {
+     "openingId": "kitchen-court",
+     "wall": "v",
+     "at": 11,
+     "from": 6.6,
+     "to": 8.1,
+     "height": 2.8,
+     "between": [
+      "kitchen",
+      "court"
+     ]
+    },
+    {
+     "openingId": "hall-guest",
+     "wall": "v",
+     "at": 5,
+     "from": 9.6,
+     "to": 11.2,
+     "height": 2.8,
+     "between": [
+      "guest",
+      "hall"
+     ]
+    },
+    {
+     "openingId": "hall-kitchen",
+     "wall": "v",
+     "at": 11,
+     "from": 9.6,
+     "to": 11.2,
+     "height": 2.8,
+     "between": [
+      "hall",
+      "kitchen"
+     ]
+    },
+    {
+     "openingId": "bedW-sitting",
+     "wall": "v",
+     "at": 5,
+     "from": 1,
+     "to": 2.6,
+     "height": 2.8,
+     "between": [
+      "bedW",
+      "sitting"
+     ]
+    },
+    {
+     "openingId": "bedE-sitting",
+     "wall": "v",
+     "at": 11,
+     "from": 1,
+     "to": 2.6,
+     "height": 2.8,
+     "between": [
+      "sitting",
+      "bedE"
+     ]
+    }
+   ],
+   "features": [
+    {
+     "featureId": "basin",
+     "type": "basin",
+     "room": "court",
+     "x": 8,
+     "z": 6,
+     "w": 2,
+     "d": 2,
+     "rim": 0.55
+    },
+    {
+     "featureId": "post-w",
+     "type": "post",
+     "room": "sitting",
+     "x": 6.6,
+     "z": 1.75,
+     "size": 0.36
+    },
+    {
+     "featureId": "post-e",
+     "type": "post",
+     "room": "sitting",
+     "x": 9.4,
+     "z": 1.75,
+     "size": 0.36
+    }
+   ],
+   "style": {
+    "name": "Oyo compound house",
+    "plaster": 14271130,
+    "dado": 10903354,
+    "frame": 5913122,
+    "beam": 5913122,
+    "ceiling": 8018474,
+    "water": 3894927,
+    "floors": {
+     "hall": 10254930,
+     "court": 13217144,
+     "sitting": 10516560,
+     "bedroom": 9728074,
+     "guest": 10254930,
+     "kitchen": 8018492
+    }
+   }
+  }
+ ]
+}
