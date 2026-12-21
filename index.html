@@ -240,7 +240,7 @@ const roadB0=z=>93+Math.sin(z*.05)*6,roadN0=z=>-100*sm(cl((-z-45)/70,0,1))+Math.
 function Hr0(x,z,xw,zw){
  const I=IW0(x,z),d=Math.hypot(x-SET.x,z-SET.z),f=cl((d-38)/30,0,1),rf=cl((Math.min(Math.abs(z-roadZ0(x)),z>-10&&z<125?Math.abs(x-roadB0(z)):99,z<-10&&z>-130?Math.abs(x-roadN0(z)):99,z<-10&&z>-128?Math.abs(x-roadK0(z)):99)-3)/7,0,1),fi=cl((Math.hypot(x-IT0.x,z-IT0.z)-22)/20,0,1),D=DW0(x,z),B=BW0(x,z),S=SW0(x,z),K=KW0(x,z),kd=cl((Math.hypot(x-KT0.x,z-KT0.z)-34)/20,0,1),sd2=cl((Math.hypot(x-ST0.x,z-ST0.z)-34)/20,0,1),bd=cl((Math.hypot(x-BT0.x,z-BT0.z)-34)/20,0,1),sea=cl((z-100)/25,0,1)*D,dd=cl((Math.hypot(x-DT0.x,z-DT0.z)-30)/20,0,1);
  let h=((fbm(x,z)-.62)*12*(1-I)+(fbm(x,z)-.7)*9*I+Math.max(0,vn(x*.013+9,z*.013+4)-.5)*70*f*(1-.7*I))*(1-B)+(fbm(x,z)-.68)*7*B;
- h=h*(1-S)+((fbm(x,z)-.6)*5+vn(x*.03,z*.06)*3)*S;h=h*(1-K)+((fbm(x,z)-.45)*9.6+Math.round(((fbm(x,z)-.45)*24+vn(x*.02+50,z*.02)*8)/4)*2.4)*K;h*=.3+.7*rf;h=h*f+GY*(1-f);h=h*fi+GY*(1-fi);const st=(1-cl((Math.abs(x-xs0(z))-3)/5,0,1))*Math.max(I,B);h=h*(1-st)-3*st;h*=1-D*.5;h=h*dd+GY*(1-dd);const wt=D*dd*cl((vn(x*.035+20,z*.035+8)-.52)/.12,0,1);h=h*(1-wt)-3*wt;h=h*(1-sea)-3*sea;h=h*bd+GY*(1-bd);const sr=(1-cl((Math.abs(z-(135+Math.sin(x*.035)*14))-3.5)/5,0,1))*B;h=h*(1-sr)-3*sr;const sn=(1-cl((Math.abs(z-(-70+Math.sin(x*.03)*8))-6)/6,0,1))*S;h=h*(1-sn)-3*sn;h=h*sd2+GY*(1-sd2);const dxk=Math.abs(x-(128+Math.sin(z*.035)*10)),vf=cl((dxk-22)/22,0,1);h=h*(1-K)+(h*vf+.75*(1-vf))*K;const sk=(1-cl((dxk-5)/6,0,1))*K;h=h*(1-sk)-3*sk;h=h*kd+GY*(1-kd);
+ h=h*(1-S)+((fbm(x,z)-.6)*5+vn(x*.03,z*.06)*3)*S;h=h*(1-K)+((fbm(x,z)-.45)*9.6+Math.round(((fbm(x,z)-.45)*24+vn(x*.02+50,z*.02)*8)/4)*2.4)*K;h*=.3+.7*rf;h=h*f+GY*(1-f);h=h*fi+GY*(1-fi);const st=(1-cl((Math.abs(x-xs0(z))-3)/5,0,1))*Math.max(I,B);h=h*(1-st)-3*st;h*=1-D*.5;h=h*dd+GY*(1-dd);const wt=D*dd*cl((vn(x*.035+20,z*.035+8)-.52)/.12,0,1);h=h*(1-wt)-3*wt;h=h*(1-sea)-3*sea;h=h*bd+GY*(1-bd);const sr=(1-cl((Math.abs(z-(135+Math.sin(x*.035)*14))-3.5)/5,0,1))*B;h=h*(1-sr)-3*sr;const sn=(1-cl((Math.abs(z-(-70+Math.sin(x*.03)*8))-6)/6,0,1))*S;h=h*(1-sn)-3*sn;h=h*sd2+GY*(1-sd2);const dxk=Math.abs(x-(128+Math.sin(z*.035)*10)),vf=cl((dxk-22)/22,0,1);h=h*(1-K)+(h*vf+.75*(1-vf))*K;const sk=0;/* Nile channel removed: dry valley */h=h*(1-sk)-3*sk;h=h*kd+GY*(1-kd);
  const e=Math.max(0,(Math.max(Math.abs(xw),Math.abs(zw))-W/2+25)/25);h+=e*e*30*(1-sea);
  return Math.round(h/Q)*Q}
 const GX=x=>x/S,GZ=z=>-10+(z+10)/S,WZ=z=>-10+(z+10)*S,IW=(x,z)=>IW0(GX(x),GZ(z)),DW=(x,z)=>DW0(GX(x),GZ(z)),BW=(x,z)=>BW0(GX(x),GZ(z)),SW=(x,z)=>SW0(GX(x),GZ(z)),KW=(x,z)=>KW0(GX(x),GZ(z)),
@@ -249,6 +249,9 @@ const GH=new Float32Array((N+1)*(N+1));
 for(let j=0;j<=N;j++)for(let i=0;i<=N;i++)GH[j*(N+1)+i]=Hr(-W/2+i*C,-W/2+j*C);
 /*AYE-SMOOTH: Hr() snaps to Q steps (the blocky look); two separable [1 2 1]/4 passes turn the steps into soft slopes. Pure, deterministic, shared with the server.*/
 {const n1=N+1,T=new Float32Array(GH.length);for(let p=0;p<2;p++){for(let j=0;j<=N;j++)for(let i=0;i<=N;i++){const k=j*n1+i;T[k]=(GH[i>0?k-1:k]+2*GH[k]+GH[i<N?k+1:k])/4}for(let j=0;j<=N;j++)for(let i=0;i<=N;i++){const k=j*n1+i;GH[k]=(T[j>0?k-n1:k]+2*T[k]+T[j<N?k+n1:k])/4}}}
+/* waterfall river: a bed dug from the foot of the northern fall straight south into the lake */
+const FRX=z=>128+Math.sin(z*.035)*10*cl(-z/60,0,1)+30*cl((z-60)/120,0,1),FRW=(x,z)=>(z<-515||z>190)?0:(1-sm(cl((Math.abs(x-FRX(z))-10)/(z<-430?20:10),0,1)))*cl((z+515)/12,0,1);
+for(let j=0;j<=N;j++)for(let i=0;i<=N;i++){const x=-W/2+i*C,z=-W/2+j*C,w=FRW(x,z),k=j*(N+1)+i,bed=Math.abs(z-roadZ(x))<7?-2.05:-3.2;if(w>0&&GH[k]>bed)GH[k]+=(bed-GH[k])*w}
 function gh(x,z){const u=(x+W/2)/C,v=(z+W/2)/C,i=cl(Math.floor(u),0,N-1),j=cl(Math.floor(v),0,N-1),fx=cl(u-i,0,1),fz=cl(v-j,0,1),k=j*(N+1)+i;
  return GH[k]*(1-fx)*(1-fz)+GH[k+1]*fx*(1-fz)+GH[k+N+1]*(1-fx)*fz+GH[k+N+2]*fx*fz}
 const d0=(x,z)=>Math.hypot(x-SET.x,z-SET.z),onRoad=(x,z)=>Math.abs(z-roadZ(x))<4||(GZ(z)>0&&GZ(z)<125&&Math.abs(x-roadB(z))<4)||(GZ(z)<-36&&GZ(z)>-115&&Math.abs(x-roadN(z))<4)||(GZ(z)<-30&&GZ(z)>-112&&Math.abs(x-roadK(z))<4);
@@ -297,6 +300,7 @@ const IFEROCK=(()=>{const o=[];for(let x=IT.x-20;x<=IT.x+140;x+=7)for(let z=IT.z
 const ifeRural=(x,z)=>IFERS.comps.some(c=>Math.hypot(x-c[0],z-c[1])<11)||IFERS.fields.some(c=>Math.abs(x-c[0])<12&&Math.abs(z-c[1])<9)||IFEROCK.some(c=>Math.hypot(x-c[0],z-c[1])<5)||IFEPALM.some(c=>Math.hypot(x-c[0],z-c[1])<1.6);
 /*AYE-I2:PURE-END*/
 
+const S0X=z=>3*(128+Math.sin(GZ(z)*.035)*10);/* the real Nile centre line */
 let g=new THREE.PlaneGeometry(W,W,N,N);g.rotateX(-Math.PI/2);
 {const p=g.attributes.position;for(let k=0;k<p.count;k++)p.setY(k,GH[k]);}
 g.computeVertexNormals();/*smooth: indexed mesh, shared vertex normals*/
@@ -304,7 +308,7 @@ g.computeVertexNormals();/*smooth: indexed mesh, shared vertex normals*/
  const BC=[[.78,.71,.38],[.25,.49,.23],[.56,.68,.29],[.12,.35,.16],[.85,.72,.47],[.77,.50,.29]],tc=new THREE.Color(),rc0=new THREE.Color(0xb58a52);for(let k=0;k<p.count;k++){
   const cx=p.getX(k),cz=p.getZ(k),cy=p.getY(k),vi=k%(N+1),vj=(k/(N+1))|0,ys=[cy,p.getY(vj>0?k-N-1:k),p.getY(vj<N?k+N+1:k),p.getY(vi>0?k-1:k),p.getY(vi<N?k+1:k)],sl=(Math.max(...ys)-Math.min(...ys))*.8,n=vn(cx*.3,cz*.3),I=IW(cx,cz),D=DW(cx,cz),B=BW(cx,cz),S=SW(cx,cz),K=KW(cx,cz);let nr=0;const rdd=Math.min(Math.abs(cz-roadZ(cx)),GZ(cz)>0&&GZ(cz)<125?Math.abs(cx-roadB(cz)):99,GZ(cz)<-36&&GZ(cz)>-115?Math.abs(cx-roadN(cz)):99,GZ(cz)<-30&&GZ(cz)>-112?Math.abs(cx-roadK(cz)):99);
   if(rdd<1.8||inOval2(cx,cz,3)||d0(cx,cz)<36||Math.hypot(cx-IT.x,cz-IT.z)<18||inDah(cx,cz,2)||inIfe(cx,cz,2)||Math.hypot(cx-ST.x,cz-ST.z)<22||Math.hypot(cx-KT.x,cz-KT.z)<22){nr=1;c.setHex(0xb58a52).offsetHSL(0,0,(n-.5)*.06)}
-  else if(cy<-1.5)c.setHex(0x7a6a45);else if(K>.4&&cy>-1&&Math.abs(cx-(128+Math.sin(cz*.035)*10))<13)c.setHSL(.22+n*.05,.5,.3+n*.08);else if(K>.35&&(sl>1.4||cy>5))c.setHex(0x9a5a3a).offsetHSL(0,0,(n-.5)*.1);else if(K>.35)c.setHex(0xdcb070).offsetHSL(0,0,(n-.5)*.06);else if(S>.4&&cy>-1&&Math.abs(cz-(-70+Math.sin(cx*.03)*8))<14)c.setHSL(.22+n*.05,.5,.32+n*.08);else if(S>.35&&cy<5)c.setHex(0xd8b878).offsetHSL(0,0,(n-.5)*.08);else if(cy<-.3&&D>.3)c.setHex(0xd9c48a);else if(Math.hypot(cx-BT.x,cz-BT.z)<24)c.setHex(0x9a5a3a);else if(B>.5&&cy>0&&cy<2&&vn(cx*.05+60,cz*.05)>.62)c.setHex(Math.floor(cz/5)&1?0x4f9a3a:0x3f8230);else if(D>.5&&cy>0&&cy<2&&vn(cx*.04+30,cz*.04)>.6)c.setHex(Math.floor(cx/5)&1?0xa8b84e:0x86a23c);
+  else if(cy<-1.5)c.setHex(0x7a6a45);else if(K>.35&&(sl>1.4||cy>5))c.setHex(0x9a5a3a).offsetHSL(0,0,(n-.5)*.1);else if(K>.35)c.setHex(0xdcb070).offsetHSL(0,0,(n-.5)*.06);else if(S>.4&&cy>-1&&Math.abs(cz-(-70+Math.sin(cx*.03)*8))<14)c.setHSL(.22+n*.05,.5,.32+n*.08);else if(S>.35&&cy<5)c.setHex(0xd8b878).offsetHSL(0,0,(n-.5)*.08);else if(cy<-.3&&D>.3)c.setHex(0xd9c48a);else if(Math.hypot(cx-BT.x,cz-BT.z)<24)c.setHex(0x9a5a3a);else if(B>.5&&cy>0&&cy<2&&vn(cx*.05+60,cz*.05)>.62)c.setHex(Math.floor(cz/5)&1?0x4f9a3a:0x3f8230);else if(D>.5&&cy>0&&cy<2&&vn(cx*.04+30,cz*.04)>.6)c.setHex(Math.floor(cx/5)&1?0xa8b84e:0x86a23c);
   else if(sl>1.4||cy>9)c.setHex(0x8b7d6b).offsetHSL(0,0,(n-.5)*.1);
   else c.setHSL(.13+n*.1+I*.14+B*.15+D*.03,.45+I*.1+B*.12+D*.1,.36+n*.12-I*.1-B*.12+D*.02);
   if(!nr&&rdd<5.4)c.lerp(rc0,.6*(1-sm(cl((rdd-1.8)/3.6,0,1))));/*AYE-ROAD: worn verge fades into the ground*/
@@ -325,7 +329,7 @@ const water=(()=>{const n1=N+1,pos=[],dep=[],ix=[],fl=[],tn=[],bk=[];
   w=(1-cl((Math.abs(z-WZ(135+Math.sin(GX(x)*.035)*14))-3.5)/5,0,1))*B;dx=Math.cos(x*.035)*.49;l=Math.hypot(1,dx);fx+=w/l*.75;fz+=w*dx/l*.75;
   w=(1-cl((Math.abs(z-(-70+Math.sin(x*.03)*8))-6)/6,0,1))*S;dx=Math.cos(x*.03)*.24;l=Math.hypot(1,dx);fx+=w/l*.7;fz+=w*dx/l*.7;
   w=(1-cl((Math.abs(x-(128+Math.sin(z*.035)*10))-5)/6,0,1))*K;dx=Math.cos(z*.035)*.35;l=Math.hypot(dx,1);fx-=w*dx/l*.6;fz-=w/l*.6;
-  const m=Math.hypot(fx,fz);if(m>1){fx/=m;fz/=m}fl.push(fx,fz);
+  const m=Math.hypot(fx,fz);if(m>1){fx/=m;fz/=m}const rw=cl(FRW(x,z)*1.5,0,1);fl.push(fx*(1-rw),fz*(1-rw)+2.2*rw);
   const ws=[Math.max(0,1-I-D-B-S-K),I,D,B,S,K];let r=0,g=0,b=0,tr=0,tg=0,tb=0;ws.forEach((q,k)=>{r+=q*BKC[k][0];g+=q*BKC[k][1];b+=q*BKC[k][2];tr+=q*TN[k][0];tg+=q*TN[k][1];tb+=q*TN[k][2]});bk.push(r,g,b);tn.push(tr,tg,tb)}
  for(let j=0;j<N;j++)for(let i=0;i<N;i++){const k=j*n1+i;if(GH[k]<-1.8||GH[k+1]<-1.8||GH[k+n1]<-1.8||GH[k+n1+1]<-1.8)ix.push(k,k+n1,k+1,k+1,k+n1,k+n1+1)}
  const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));G.setAttribute('dep',new THREE.Float32BufferAttribute(dep,1));G.setAttribute('fl',new THREE.Float32BufferAttribute(fl,2));G.setAttribute('tn',new THREE.Float32BufferAttribute(tn,3));G.setAttribute('bk',new THREE.Float32BufferAttribute(bk,3));G.setIndex(new THREE.BufferAttribute(new Uint32Array(ix),1));
@@ -1251,31 +1255,145 @@ inst(baoG(),lam(0x8a7358),bao,(o,t,i)=>{const s=bsz[i];o.position.set(t[0],t[1],
 inst(blobG(.5,1,9),lam(0x6a8a3a),bao,(o,t,i)=>{const s=bsz[i];o.position.set(t[0],t[1]+5*s,t[2]);o.rotation.y=i;o.scale.set(6*s,1.2*s,6*s)},true);
 inst(blobG(.5,1,10),lam(0x7a9a45),bao,(o,t,i)=>{const s=bsz[i];o.position.set(t[0],t[1]+6.2*s,t[2]);o.scale.set(3.6*s,s,3.6*s)},true);
 const rv=x=>WZ(-70+Math.sin(GX(x)*.03)*8),mil=scatter(1800,(x,z,y)=>SW(x,z)>.4&&y>-1&&y<1.5&&Math.abs(z-rv(x))<20*S&&Math.abs(z-rv(x))>8*S&&!onRoad(x,z)),ml=inst(stalkG(.12),lam(0xffffff),mil,(o,t,i,m)=>{const x=Math.round(t[0]/2)*2;o.position.set(x,gh(x,t[2]),t[2]);o.scale.set(1,1.2+rnd()*1.2,1);cc.setHSL(.12+rnd()*.04,.6,.45+rnd()*.12);m.setColorAt(i,cc)},false);ml.instanceColor.needsUpdate=true;
-{const X=ST.x,Z=ST.z,M=0xc9a46a,M2=0xb8935a;
- box(X,Z-17,40,1.4,3.2,Y,M);box(X-20,Z,1.4,34,3.2,Y,M);box(X+20,Z,1.4,34,3.2,Y,M);box(X-11.5,Z+17,17,1.4,3.2,Y,M);box(X+11.5,Z+17,17,1.4,3.2,Y,M);
- [[-20,-17],[20,-17],[-20,17],[20,17]].forEach(([a,b])=>box(X+a,Z+b,3,3,4.8,Y,M2));
- [[12,3],[9,3],[6,3],[3,2.6]].forEach(([w,h],k)=>box(X,Z-8,w,w,h,Y+k*3,0xc2a06a));
- [0,1,2].forEach(k=>{const w=12-k*3;[-1,0,1].forEach(s=>box(X+s*w/3,Z-8+w/2+.4,.2,1,.2,Y+k*3+1.6,0x4a3320,false))});
- box(X+9,Z+4,14,9,5,Y,M);
- box(X-10,Z+4,5,5,10,Y,M2);box(X-10,Z+4,3.6,3.6,2,Y+10,M);roof(X-10,Z+4,3.6,3.6,Y+12,2.2,0x8a6a3a);box(X-10,Z+4,.5,.7,.5,Y+14.2,0xf5f0e0,false);
- [3,15].forEach(x=>{box(X+x,Z+8.5,2.6,2.6,7,Y,M2);roof(X+x,Z+8.5,2.8,2.8,Y+7,1.8,0x8a6a3a);box(X+x,Z+8.5,.4,.6,.4,Y+8.8,0xf5f0e0,false)});
- for(let i=0;i<14;i++){const a=i/14*6.283+.2,r=38+rnd()*14,x=X+Math.cos(a)*r,z=Z+Math.sin(a)*r;
-  if(SW(x,z)>.5&&gh(x,z)>-.5&&Math.abs(z-rv(x))>16*S&&Math.abs(x)<W/2-15&&z>-W/2+15&&!onRoad(x,z)){const y=gh(x,z)-.5;box(x,z,6,5,3.2,y,M);box(x,z,6.6,5.6,.4,y+3.2,M2,false);box(x,z+2.55,1,.2,1.7,y+.5,0x2a1a10,false)}}}</script>
+const SHL={lights:[],glow:[],smoke:[],banners:[],npcs:[]};
+{const X=ST.x,Z=ST.z,M=0xc9a46a,M2=0xb8935a,M3=0xa97f4e,WD=0x4a3320,DK=0x2a1a10,TH=0xc7a95c;
+ for(let i=0;i<28;i++)rnd();/* keep the shared random sequence unchanged for later regions */
+ const B=(x,z,w,d,h,c,col=false,y=0)=>box(X+x,Z+z,w,d,h,Y+y,c,col),H=(x,z)=>hash(x*.37,z*.61),road=(x,z)=>Math.abs(X+x-roadN(Z+z));
+ const rim=(x,z,w,d,h,c)=>{[-1,1].forEach(s=>{B(x,z+s*(d/2-.2),w,.4,.55,c,false,h);B(x+s*(w/2-.2),z,.4,d,.55,c,false,h)});[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([i,j])=>B(x+i*(w/2-.3),z+j*(d/2-.3),.6,.6,1,c,false,h))};
+ /* flat-roofed earth house: parapet, timber beam ends, studded door on the side (dx,dz) */
+ const house=(x,z,w,d,h,c,dx,dz)=>{B(x,z,w,d,h,c,true);rim(x,z,w,d,h,c);const L=dx?d:w,f=(dx?w:d)/2;
+  const at=(u,o,v,n,t,c2,y)=>B(x+(dx?dx*(f+o):u),z+(dx?u:dz*(f+o)),dx?t:v,dx?v:t,n,c2,false,y);
+  at(0,.06,1.3,2.1,.14,WD,0);if(h>2.5)[-1,1].forEach(k=>{const u=k*L*.3,o=f+.08;SHL.glow.push([X+x+(dx?dx*o:u),Y+1.9,Z+z+(dx?u:dz*o),dx?.1:.55,.55,dx?.55:.1])});[.6,1.4].forEach(y=>at(0,.15,.9,.12,.06,DK,y));for(let u=-L/2+.7;u<L/2-.4;u+=1.4)at(u,.3,.22,.22,.7,WD,h-.5)};
+ const wall=(x,z,w,d,gap,h=2.4,c=M2)=>{for(const[s,n]of[['N',-1],['S',1]]){if(gap===s){const l=(w-3.4)/2;[-1,1].forEach(k=>B(x+k*(1.7+l/2),z+n*d/2,l,.7,h,c,true))}else B(x,z+n*d/2,w,.7,h,c,true)}
+  for(const[s,n]of[['W',-1],['E',1]]){if(gap===s){const l=(d-3.4)/2;[-1,1].forEach(k=>B(x+n*w/2,z+k*(1.7+l/2),.7,l,h,c,true))}else B(x+n*w/2,z,.7,d,h,c,true)}};
+ const shade=(x,z,w,d)=>{[-1,1].forEach(i=>[-1,1].forEach(j=>B(x+i*w/2,z+j*d/2,.25,.25,2.6,WD,true)));B(x,z,w+.6,d+.6,.22,TH,false,2.6)};
+ const pot=(x,z,s=1)=>{B(x,z,.7*s,.7*s,.6*s,0x9a5a36,true);B(x,z,.4*s,.4*s,.3*s,0x7a4228,false,.6*s)};
+ /* tapered Sudano-Sahelian tower bristling with toron beams */
+ const tower=(x,z,s,n,c)=>{for(let k=0;k<n;k++){const w=s*(1-k*.6/n),y=k*2.6;B(x,z,w,w,2.6,c,k<1,y);[-1,0,1].forEach(u=>[-1,1].forEach(e=>{B(x+u*w*.3,z+e*(w/2+.35),.2,.8,.2,WD,false,y+1.7);B(x+e*(w/2+.35),z+u*w*.3,.8,.2,.2,WD,false,y+1.7)}))}B(x,z,.6,.6,1.2,M3,false,n*2.6)};
+ /* royal palace and government court, gate facing the avenue */
+ wall(40,-36,42,36,'W',4,M3);[[19,-54],[61,-54],[19,-18],[61,-18]].forEach(([a,b])=>tower(a,b,3.4,2,M3));
+ [-1,1].forEach(k=>tower(19,-36+k*3.2,3,3,M));B(19,-36,1.2,3.6,1,WD,false,4);
+ house(50,-36,14,16,7,M,-1,0);house(50,-36,7,8,.1,M,-1,0);B(50,-36,8,9,3,M,false,7);rim(50,-36,8,9,10,M3);
+ for(let u=-6;u<=6;u+=3){B(42.6,-36+u,.7,.9,8.2,M3,false);B(42.3,-36+u,.2,.5,.5,0xf5f0e0,false,5)}
+ house(32,-48,10,7,3.8,M,0,1);house(32,-24,10,7,3.8,M,0,-1);shade(35,-36,5,6);house(23,-49,4,4,3,M2,0,1);house(23,-23,4,4,3,M2,0,-1);
+ /* great mosque with walled court, Sankore-style school, Askia-style tomb */
+ wall(-44,-34,36,30,'E',2.6);house(-50,-34,18,24,5,M,1,0);tower(-57,-34,6,6,M);tower(-43,-44,3,3,M);tower(-43,-24,3,3,M);
+ wall(-44,-70,24,22,'S',2);for(let k=0;k<5;k++){const w=12-k*2.1;B(-44,-70,w,w,2,k%2?M:M2,k<1,k*2);[-1,0,1].forEach(u=>{B(-44+u*w/3,-70+w/2+.4,.2,1,.2,WD,false,k*2+1.2);B(-44+w/2+.4,-70+u*w/3,1,.2,.2,WD,false,k*2+1.2)})}
+ wall(-78,-10,20,26,'E');house(-83,-10,7,20,4,M,1,0);house(-76,-19,6,5,3.2,M2,0,1);shade(-74,-6,6,8);
+ /* market: gatehouse storehouses, three rows of covered stalls with goods, central hall */
+ [[24,12],[38,12],[52,12]].forEach(([a,b])=>house(a,b,10,6,3.4,M2,0,1));[[24,58],[38,58],[52,58]].forEach(([a,b])=>house(a,b,10,6,3.4,M,0,-1));
+ for(const z of[23,35,47])for(let x=22;x<=54;x+=8){if(x===38&&z===35)continue;shade(x,z,4,3);B(x,z,3,1,.8,M3,true);[-1,0,1].forEach(u=>B(x+u,z,.7,.7,.35,[0xe8e0d0,0xb5452f,0x2f4f7a,0xd0a030,0x6a8a3a][Math.floor(H(x+u,z)*5)],false,.8))}
+ tower(38,35,3,3,M);
+ /* crafts: smithy, pottery kilns, looms with indigo cloth, woodyard, animal pen */
+ house(-24,16,8,6,3,M2,0,1);shade(-24,23,6,4);B(-25,23,1.2,.8,.8,0x3a3a3e,true);B(-22.6,23,1.2,1.2,1,DK,true);B(-22.6,23,.7,.7,.1,0xe06a20,false,1);
+ for(const x of[-42,-36]){B(x,18,3,3,1.2,0xa0603c,true);B(x,18,2.1,2.1,.8,0xa0603c,false,1.2);B(x,18,1,1,.6,DK,false,2)}for(let i=0;i<8;i++)pot(-45+i*1.6,23,.8+H(i,1)*.5);
+ for(const z of[34,40,46]){shade(-28,z,5,3);B(-28,z,4,.12,1.2,0x2f3f6a,false,.7);B(-28,z+.6,4,.2,.2,WD,false,1.9)}
+ house(-48,36,7,6,3,M,1,0);for(let i=0;i<5;i++)B(-48,43+i*.6,4,.4,.4,i%2?WD:0x8a6a44,true);
+ wall(-46,60,20,14,'N',1.2,WD);shade(-52,62,5,6);B(-40,62,4,1.2,.5,M3,true);
+ /* southern gate on the avenue */
+ {const g=roadN(Z+92)-X;[-1,1].forEach(k=>{tower(g+k*8,92,4,3,M);B(g+k*16,92,12,1.2,3,M2,true)})}
+ /* family compounds on a street grid; skips the avenue, cross street, landmarks and baobabs */
+ const R=[[19,61,-54,-18],[-62,-26,-49,-19],[-56,-32,-81,-59],[-88,-68,-23,3],[18,59,9,61],[-56,-20,13,67]];
+ for(let gx=-90;gx<=90;gx+=18)for(let gz=-84;gz<=84;gz+=18){const x=gx+(H(gx,gz)-.5)*2,z=gz+(H(gz,gx)-.5)*2,w=11+H(x,z)*3,d=11+H(z,x)*3;
+  if(Math.hypot(x,z)>94||Math.abs(z)<w/2+3||[-1,0,1].some(k=>road(x,z+k*d/2)<w/2+5))continue;
+  if(R.some(r=>x+w/2+2>r[0]&&x-w/2-2<r[1]&&z+d/2+2>r[2]&&z-d/2-2<r[3]))continue;
+  if(bao.some(t=>Math.abs(t[0]-X-x)<w/2+2&&Math.abs(t[2]-Z-z)<d/2+2))continue;
+  const e=X+x<roadN(Z+z),c=[M,M2,M3,0xd0ad74][Math.floor(H(x+3,z)*4)],k=H(x,z+5);wall(x,z,w,d,e?'E':'W',2+H(z,x+2)*.6,c);
+  house(x+(e?-1:1)*(w/2-2.6),z,4.4,d-2,3+(k>.7?2.4:0),c,e?1:-1,0);house(x+(e?1:-1)*1,z-d/2+2.3,4.5,3.6,2.7,c,0,1);
+  if(k<.5)shade(x+(e?1:-1),z+d/2-2.4,3,2.4);else{pot(x+(e?1:-1),z+d/2-1.6);pot(x+(e?2:-2),z+d/2-1.6,.8)}}
+
+ /* street life: lanterns, paving, date palms, wells, banners, smoke, townspeople */
+ const L=(x,z)=>SHL.lights.push([X+x,Z+z,2.4]),rx=z=>roadN(Z+z)-X;
+ for(let z=-8;z<=88;z+=12)L(rx(z)+(z%24?5:-5),z);
+ for(let x=-84;x<=84;x+=14)if(Math.abs(x-rx(3))>7)L(x,3.6);
+ [[16,-41],[16,-31],[24,-40],[24,-32],[-24,-38],[-24,-30],[-44,-52],[-66,-10],[22,29],[38,29],[54,29],[22,41],[38,41],[54,41],[-33,26],[-33,52]].forEach(([x,z])=>L(x,z));
+ [[29,-36,19,30],[38,35,36,30],[-30,-34,11,18]].forEach(([x,z,w,d])=>{for(let u=-w/2+1;u<w/2;u+=2)for(let v=-d/2+1;v<d/2;v+=2)B(x+u,z+v,1.9,1.9,.05,((u+v)/2)%2?0xd6b98a:0xc4a374)});
+ const palm=(x,z)=>{B(x,z,.45,.45,5,0x8a6a44,true);[[2.6,.5],[.5,2.6]].forEach(([w,d])=>B(x,z,w,d,.18,0x5f8a3a,false,5));B(x,z,1.2,1.2,.35,0x76a047,false,5.15);B(x,z,.7,.7,.35,0xa05a28,false,4.6)};
+ [[23,-42],[23,-30],[-29,-44],[-29,-24],[20,29],[56,41],[-70,-20],[-34,62],[12,70],[-30,4.5],[44,-4.5],[68,4.5]].forEach(([x,z])=>palm(x,z));
+ [[-30,-28],[56,29],[-20,40]].forEach(([x,z])=>{B(x,z,2,2,.8,0x8a7a62,true);B(x,z,1.3,1.3,.05,0x2f5a7a,false,.8);[-1,1].forEach(k=>B(x+k,z,.2,.2,2.2,WD));B(x,z,2.4,.2,.2,WD,false,2.2)});
+ [-9,-3.2,3.2,9].forEach(u=>SHL.banners.push([X+18.6,Y+6.5,Z-36+u,Math.abs(u)>5?0x2f4a8a:0xc98a2e,2.4]));
+ [[-42,18],[-36,18],[-22.6,23]].forEach(([x,z])=>{SHL.smoke.push([X+x,Y+2.8,Z+z]);SHL.glow.push([X+x,Y+.6,Z+z+1.55,.8,.6,.12])});
+ const N=(k,x,z,tx,tz,t)=>SHL.npcs.push([k,X+x,Z+z,X+tx,Z+tz,{torso:t,hat:0xece2c8,b:1}]);
+ [[-55,-1.5,-30,-1.5],[-24,1.5,-50,1.5],[12,-1.5,40,-1.5],[60,1.5,30,1.5],[22,29,54,29],[52,29,28,29],[24,41,50,41],[56,41,34,41],[24,-33,37,-33],[-30,-40,-30,-24]].forEach(([a,b,c,d],i)=>N('walk',a,b,c,d,[0x2f4a8a,0xece2c8,0xb0452e,0x3a6a4a][i%4]));
+ for(const z of[10,40,66])N('walk',rx(z)+3,z,rx(z+14)+3,z+14,0x2f4a8a);
+ [[26,25],[34,37],[42,25],[50,49],[-28,37],[16,-38],[16,-34],[-42,62]].forEach(([x,z],i)=>N('stand',x,z,x,z+1,i%2?0x2f4a8a:0xece2c8));
+ N('hammer',-25,24.4,-25,23,0x3a2a22);
+ /* city edge: gateway pillars east, west and north, then a ring of walled garden plots and palms */
+ [[99,0,0,1],[-99,0,0,1],[0,-99,1,0]].forEach(([x,z,a,b])=>[-1,1].forEach(j=>{const gx=(a?rx(z):x)+a*j*7,gz=z+b*j*7;tower(gx,gz,3,3,M);L(gx-Math.sign(x)*2.5,gz+(a?2.5:0))}));
+ for(let i=0;i<40;i++){const t=i/40*6.283,x=Math.cos(t)*99,z=Math.sin(t)*99;
+  if(Math.abs(x)<12||Math.abs(z)<12||road(x,z)<14||bao.some(q=>Math.hypot(q[0]-X-x,q[2]-Z-z)<7))continue;
+  if(i%2){palm(x,z);continue}
+  for(let u=-2;u<=2;u+=2)B(x+u,z,.8,5,.35,0x6a8a3a);[-3.4,3.4].forEach(v=>B(x,z+v,8,.3,.7,WD,true))}
+}</script>
 <script type="text/plain" data-aye-chunk="8" data-m="Loading the environment." data-d="Kush and the Nile valley" data-k="5">
 
 // ---------- KUSH: plateaus, Nile valley, Meroë ----------
 const xk=z=>S*(128+Math.sin(GZ(z)*.035)*10);
 const kr=scatter(220,(x,z,y)=>KW(x,z)>.4&&Math.hypot(x-KT.x,z-KT.z)>30&&y>-1&&!onRoad(x,z));
-inst(rockG(2),lam(0x9a6a45),kr,(o,t)=>{const s=1.2+rnd()*3.5;o.position.set(t[0],t[1]-.4,t[2]);o.rotation.set(rnd(),rnd()*3,rnd()*.3);o.scale.set(s*1.4,s,s)},true);
-const kc=scatter(1500,(x,z,y)=>KW(x,z)>.4&&y>-1&&y<1.5&&Math.abs(x-xk(z))>7*S&&Math.abs(x-xk(z))<16*S&&!onRoad(x,z)),km=inst(stalkG(.12),lam(0xffffff),kc,(o,t,i,m)=>{const z=Math.round(t[2]/2)*2;o.position.set(t[0],gh(t[0],z),z);o.scale.set(1,1+rnd()*1.2,1);cc.setHSL(.24+rnd()*.05,.55,.3+rnd()*.12);m.setColorAt(i,cc)},false);km.instanceColor.needsUpdate=true;
-{const X=KT.x,Z=KT.z,M=0xc9a05a,M2=0xb8935a;
- box(X,Z-15,36,1.4,3,Y,M);box(X-18,Z,1.4,30,3,Y,M);box(X+18,Z,1.4,30,3,Y,M);box(X-10.5,Z+15,15,1.4,3,Y,M);box(X+10.5,Z+15,15,1.4,3,Y,M);
- box(X-4.5,Z-4,5,3,9,Y,M);box(X+4.5,Z-4,5,3,9,Y,M);box(X,Z-4,4,3,2,Y+7,M2,false);
- [-6,-2,2,6].forEach(x=>[-8,-12].forEach(z=>box(X+x,Z+z,.9,.9,5,Y,M2)));box(X,Z-10,16,8,.6,Y+5,M2,false);
- for(let k=0;k<5;k++)[-3.5,3.5].forEach(s=>{box(X+s,Z+1+k*2.6,1,2,1.1,Y,M2,false);box(X+s,Z-.2+k*2.6,.8,.8,.8,Y+1.1,M2,false)});
- [[-30,-26],[-18,-30],[-6,-27],[6,-30],[18,-27],[30,-26]].forEach(([a,b])=>{const x=X+a,z=Z+b;roof(x,z,7,7,Y,11,0xb5683a);AB.push([x-3.2,x+3.2,z-3.2,z+3.2,Y+11]);box(x,z+4.2,3.2,2,3,Y,M)});
- for(let i=0;i<12;i++){const a=i/12*6.283+.2,r=40+rnd()*14,x=X+Math.cos(a)*r,z=Z+Math.sin(a)*r;
-  if(KW(x,z)>.5&&gh(x,z)>-.5&&Math.abs(x-xk(z))>14*S&&Math.abs(x)<W/2-15&&z>-W/2+15&&!onRoad(x,z)){const y=gh(x,z)-.5;box(x,z,6,5,3.2,y,M);box(x,z,6.6,5.6,.4,y+3.2,M2,false);box(x,z+2.55,1,.2,1.7,y+.5,0x2a1a10,false)}}}</script>
+inst(rockG(2),lam(0x9a6a45),kr,(o,t)=>{const s=1.2+rnd()*3.5;o.position.set(t[0],t[1]-.4,t[2]);o.rotation.set(rnd(),rnd()*3,rnd()*.3);o.scale.set(s*1.4,s,s);if(Math.hypot(t[0]-KT.x,t[2]-KT.z)<106)o.scale.setScalar(0)},true);
+const kc=scatter(1500,(x,z,y)=>KW(x,z)>.4&&y>-1&&y<1.5&&Math.abs(x-xk(z))>7*S&&Math.abs(x-xk(z))<16*S&&!onRoad(x,z)),km=inst(stalkG(.12),lam(0xffffff),kc,(o,t,i,m)=>{const z=Math.round(t[2]/2)*2;o.position.set(t[0],gh(t[0],z),z);o.scale.setScalar((rnd(),0));cc.setHSL(.24+rnd()*.05,.55,.3+rnd()*.12);m.setColorAt(i,cc)},false);km.instanceColor.needsUpdate=true;
+const KSL={lights:[],glow:[],smoke:[],banners:[],npcs:[]};
+{const X=KT.x,Z=KT.z,SS=0xc8875a,SD=0xa9643e,SL=0xdca874,MB=0xb98a5c,WD=0x4a3320,DK=0x2a1a10,BK=0x3a3434,WH=0xf0e6d0;
+ for(let i=0;i<24;i++)rnd();/* keep the shared random sequence unchanged */
+ const B=(x,z,w,d,h,c,col=false,y=0)=>box(X+x,Z+z,w,d,h,Y+y,c,col),H=(x,z)=>hash(x*.41,z*.67),rx=z=>roadK(Z+z)-X,L=(x,z)=>KSL.lights.push([X+x,Z+z,2.4]),G=(x,y,z,a,b,c)=>KSL.glow.push([X+x,Y+y,Z+z,a,b,c]);
+ const wall=(x,z,w,d,gap,h,c)=>{for(const[g,n]of[['N',-1],['S',1]]){if(gap===g){const l=(w-4)/2;[-1,1].forEach(k=>B(x+k*(2+l/2),z+n*d/2,l,.8,h,c,true))}else B(x,z+n*d/2,w,.8,h,c,true)}
+  for(const[g,n]of[['W',-1],['E',1]]){if(gap===g){const l=(d-4)/2;[-1,1].forEach(k=>B(x+n*w/2,z+k*(2+l/2),.8,l,h,c,true))}else B(x+n*w/2,z,.8,d,h,c,true)}};
+ /* south-facing or side-facing stone-footed mud-brick house with a stepped parapet */
+ const house=(x,z,w,d,h,c,dx,dz)=>{B(x,z,w,d,h,c,true);B(x,z,w+.3,d+.3,.6,SD);B(x,z,w+.4,d+.4,.3,SL,false,h);B(x,z,w-1,d-1,.3,MB,false,h+.3);const f=(dx?w:d)/2+.08,e=(u,y,v,n,cc)=>B(x+(dx?dx*f:u),z+(dx?u:dz*f),dx?.16:v,dx?v:.16,n,cc,false,y);e(0,0,1.3,2.1,WD);e(0,2.1,2,.35,SL);if(h>2.8){const u=(dx?d:w)*.3;G(x+(dx?dx*f:u),2,z+(dx?u:dz*f),dx?.1:.5,.6,dx?.5:.1)}};
+ const col=(x,z,h)=>{B(x,z,1.1,1.1,h,SL,true);B(x,z,1.5,1.5,.4,SS);B(x,z,1.6,1.6,.5,SD,false,h)};
+ /* battered twin-tower pylon gateway facing south */
+ const pylon=(x,z,h,w=6)=>{[-1,1].forEach(k=>{for(let i=0;i<4;i++)B(x+k*(w/2+2),z,w-i*.5,3.4-i*.4,h/4,i%2?SS:SD,i<1,i*h/4);B(x+k*(w/2+2),z,w-1.6,2.6,.5,SL,false,h);[h*.3,h*.55].forEach(y=>B(x+k*(w/2+2),z+1.8-y/h,1,.15,1.6,WH,false,y));KSL.banners.push([X+x+k*(w/2+2),Y+h+2,Z+z,k>0?0x8a2a22:0xc98a2e,2.4])});B(x,z,4.6,2,1.2,SL,false,h*.6)};
+ const ram=(x,z)=>{B(x,z,1.4,2.6,.7,SD,true);B(x,z,.9,1.8,.8,SS,false,.7);B(x,z+.9,.7,.7,.8,SL,false,1.3);[-.45,.45].forEach(u=>B(x+u,z+.9,.25,.5,.5,SD,false,1.5))};
+ const palm=(x,z)=>{B(x,z,.45,.45,5,0x8a6a44,true);[[2.6,.5],[.5,2.6]].forEach(([w,d])=>B(x,z,w,d,.18,0x6a8a3a,false,5));B(x,z,1,1,.4,0xa05a28,false,4.6)};
+ const pyr=(x,z,w)=>{if(X+x-w/2<FRX(Z+z)+23)return;const h=w*1.7;B(x,z,w+.8,w+.8,.6,SD);roof(X+x,Z+z,w,w,Y+.6,h,H(x,z)>.5?SS:0xb5683a);AB.push([X+x-w/2+.3,X+x+w/2-.3,Z+z-w/2+.3,Z+z+w/2-.3,Y+h]);const f=z+w/2+1;B(x,f,2.6,2,2.4,SL,true);[-1,1].forEach(k=>B(x+k*1.5,f+1,1.1,.8,3.4,SS,true));B(x,f+1.05,.9,.1,1.6,DK)};
+ /* paving: processional way, temple court, palace court, market */
+ [[-2,10,8,60],[-2,-36,28,26],[42,-24,26,24],[40,30,38,34]].forEach(([x,z,w,d])=>{for(let u=-w/2+1;u<w/2;u+=2)for(let v=-d/2+1;v<d/2;v+=2)B(x+u,z+v,1.9,1.9,.05,((u+v)/2)%2?0xd8b184:0xc89c70)});
+ for(let z=-14;z<=34;z+=8){[-1,1].forEach(k=>ram(-2+k*6,z));L(-2+(z%16?4.6:-4.6),z+4)}
+ /* Temple of Amun: pylon, colonnaded court, hall and sanctuary */
+ pylon(-2,-21,10);[-36,-42,-30].forEach(z=>[-10,6].forEach(x=>col(x,z,5)));wall(-2,-36,30,29,'S',3,SS);
+ house(-2,-56,16,9,7,SS,0,1);house(-2,-64,9,5,5,SL,0,1);[-7,3].forEach(x=>col(x,-49.5,6));L(-6,-26);L(2,-26);
+ /* Apedemak lion temple with guardian lions */
+ wall(-32,0,20,18,'E',1.8,SD);pylon(-30,-3,6,3.5);house(-34,-8,8,6,4.5,SS,0,1);[-1,1].forEach(k=>ram(-28,4+k*3));
+ /* royal city: walled palace, audience hall, administration, guard towers, victory stelae */
+ wall(44,-30,40,40,'W',4.5,SD);[[24,-50],[64,-50],[24,-10],[64,-10]].forEach(([x,z])=>{B(x,z,4,4,7,SS,true);B(x,z,4.6,4.6,.8,SL,false,7)});
+ house(55,-30,13,18,8,SS,-1,0);B(55,-30,8,10,3,MB,false,8.6);[-36,-32,-28,-24].forEach(z=>col(46,z,6.5));B(47,-30,4,15,.6,SL,false,7);
+ house(36,-45,12,7,4,MB,0,1);house(36,-15,12,7,4,MB,0,-1);[-37,-23].forEach(z=>{B(28,z,1,2,4,0x8a7a6a,true);B(28,z,.9,1,.8,SL,false,4);L(21,z+4)});
+ /* royal necropolis: steep Nubian pyramids with offering chapels on a paved way */
+ [[-74,-58,7],[-62,-60,8],[-49,-58,6.5],[-38,-62,5.5],[-80,-40,5.5],[-68,-42,6],[-55,-40,7.5],[-42,-40,5],[-58,-76,6],[-44,-78,5]].forEach(q=>pyr(...q));B(-56,-49,48,3,.06,0xd8b184);L(-30,-49);L(-80,-49);
+ /* hafir reservoir, Meroitic water store */
+ wall(34,-72,22,16,'S',1.4,SD);B(34,-72,17,11,.1,0x2f6a7a);
+ /* market: warehouses, awned stalls with trade goods, trader's kiosk */
+ [28,42,56].forEach(x=>{house(x,10,10,6,3.6,MB,0,1);house(x,56,10,6,3.6,SS,0,-1)});
+ for(const z of[21,33,45])for(let x=24;x<=56;x+=8){if(x===40&&z===33)continue;[-2,2].forEach(u=>B(x+u,z-1.4,.22,.22,2.6,WD,true));B(x,z,4.6,3.2,.2,[0x8a2a22,0xd8c8a0,0xc98a2e][(x+z)%3],false,2.6);B(x,z,3,1,.8,WD,true);[-1,0,1].forEach(u=>B(x+u,z,.7,.7,.35,[0xf0e6d0,0xb0452e,0x2f4a8a,0xd8b040,DK][Math.floor(H(x+u,z)*5)],false,.8));}
+ [-2,2].forEach(u=>[-2,2].forEach(v=>col(40+u,33+v,3.5)));B(40,33,6,6,.5,SL,false,4);
+ /* Meroe ironworks, pottery, weaving, timber, cattle pen and grain stores */
+ for(const x of[-58,-50,-42]){B(x,22,2.4,2.4,1.6,0x9a4a30,true);B(x,22,1.5,1.5,1.2,0x9a4a30,false,1.6);B(x,23.25,.7,.1,.6,0xe06a20,false,.3);G(x,.6,23.35,.7,.6,.1);KSL.smoke.push([X+x,Y+3.2,Z+22])}
+ [[-66,23,4],[-65,28,2.6],[-69,27,2]].forEach(([x,z,w])=>{B(x,z,w,w,w*.3,BK,true);B(x,z,w*.5,w*.5,w*.25,BK,false,w*.3)});house(-30,22,8,6,3.2,MB,0,1);B(-32,29,1.2,.8,.8,BK,true);
+ for(let i=0;i<8;i++){B(-58+i*1.6,33,.8,.8,.7,0x9a5a36,true);B(-58+i*1.6,33,.45,.45,.3,0x7a4228,false,.7)}
+ for(const x of[-40,-33]){[-2,2].forEach(u=>B(x+u,40,.2,.2,2,WD,true));B(x,40,4,.12,1.2,0xe8e0c8,false,.6);B(x,40,4.2,.2,.2,WD,false,2)}
+ wall(-54,52,22,16,'N',1.1,WD);[-66,-60,-54].forEach(x=>{B(x,68,4,4,3,MB,true);B(x,68,3,3,1,SL,false,3)});
+ /* family compounds on a street grid, clear of roads, landmarks and the processional way */
+ const home=(x,z,w,d)=>{const e=x<rx(z),k=H(x,z+9),c=[SS,MB,SL,0xc09060][Math.floor(H(x+5,z)*4)],q=e?1:-1;wall(x,z,w,d,e?'E':'W',1.8+k*.8,c);house(x-q*(w/2-2.6),z,4.2,d-2,3+(k>.7?2:0),c,q,0);house(x+q,z-d/2+2.3,4,3.4,2.6,c,0,1);if(k<.4)palm(x+q*2,z+d/2-2);else B(x+q,z+d/2-2,1.6,1,.5,SD,true)};
+ const R=[[-13,9,-68,42],[-18,14,-52,-20],[-43,-21,-12,10],[22,66,-52,-8],[-86,-30,-84,-35],[21,47,-82,-62],[19,63,6,60],[-72,-25,16,72],[-81,-55,-24,2]];
+ for(let gx=-90;gx<=90;gx+=17)for(let gz=-84;gz<=84;gz+=17){const x=gx+(H(gx,gz)-.5)*2,z=gz+(H(gz,gx)-.5)*2,w=10+H(x,z)*3,d=10+H(z,x)*3;
+  if(X+x-w/2<FRX(Z+z)+23||Math.hypot(x,z)>94||[-1,0,1].some(k=>Math.abs(x-rx(z+k*d/2))<w/2+5)||R.some(r=>x+w/2+1.5>r[0]&&x-w/2-1.5<r[1]&&z+d/2+1.5>r[2]&&z-d/2-1.5<r[3]))continue;
+  home(x,z,w,d)}
+ for(const x of[108,125])for(const z of[-54,-36,20,38])home(x,z,12,12);
+ /* south gate, city edge, date palms, lanterns and townspeople */
+ pylon(rx(92),92,7,5);for(let i=0;i<32;i++){const t=i/32*6.283,x=Math.cos(t)*99,z=Math.sin(t)*99;if(Math.abs(x-rx(z))<14||x<-75)continue;if(i%2)palm(x,z);else{B(x,z,1.6,1.6,2.4,SD,true);B(x,z,1,1,1.4,SS,false,2.4)}}
+ [[-14,-18],[10,-18],[22,4],[62,4],[20,58],[-22,12],[14,-66],[55,-70]].forEach(([x,z])=>palm(x,z));
+ [[40,27],[40,39],[24,27],[56,39],[-50,27],[-34,34]].forEach(([x,z])=>L(x,z));for(let z=44;z<=88;z+=11)L(rx(z)+5,z);
+ const N=(k,x,z,tx,tz,t)=>KSL.npcs.push([k,X+x,Z+z,X+tx,Z+tz,{torso:t,hat:0xf0e6d0,b:1}]);
+ [[22,27,57,27],[57,39,23,39],[-2,34,-2,-12],[0,-12,0,30],[-6,-33,4,-33],[30,-28,40,-28],[-76,-49,-36,-49],[-60,29,-36,29]].forEach(([a,b,c,d],i)=>N('walk',a,b,c,d,[0x8a2a22,0xf0e6d0,0xc98a2e,0x2f4a8a][i%4]));
+ [[28,24],[36,36],[48,48],[-7,-24],[3,-24],[23,-33],[23,-27],[-58,48]].forEach(([x,z],i)=>N('stand',x,z,x,z+1,i%2?0x8a2a22:0xf0e6d0));
+ N('hammer',-32,30.4,-32,29,0x3a2a22);
+ /* scribes' school of Meroitic writing: walled court, hall, inscribed stelae, seated mats */
+ wall(-68,-11,22,22,'E',2.2,MB);house(-74,-11,7,16,4,SS,1,0);[-18,-4].forEach(z=>{B(-62,z,1.4,.6,3,SL,true);[.8,1.4,2,2.5].forEach(y=>B(-62,z+.34,1,.06,.12,DK,false,y))});[-15,-11,-7].forEach(z=>B(-66,z,1.6,1.2,.08,0x8a2a22));N('stand',-63,-11,-68,-11,0xf0e6d0);
+ /* cattle in the pen, goats by the granaries, donkeys at the market */
+ const beastB=(x,z,c,sc,ax)=>{const R=(u,v,a,b,h,y,cc,col)=>B(x+(ax?u:v),z+(ax?v:u),(ax?a:b)*sc,(ax?b:a)*sc,h*sc,cc,col,y*sc);R(0,0,1.8,.8,.8,.7,c,true);[-.65,.65].forEach(u=>[-.25,.25].forEach(v=>R(u*sc,v*sc,.2,.2,.7,0,c)));R(1.15*sc,0,.6,.5,.55,1.3,c);[-.22,.22].forEach(v=>R(1.15*sc,v*sc,.1,.1,.4,1.85,WH))};
+ [[-60,49,0x8a5a3a,1],[-51,50,0xd8c8a8,0],[-57,56,0x4a3428,1],[-48,56,0x8a5a3a,0]].forEach(([x,z,c,a])=>beastB(x,z,c,1,a));
+ [[-62,63],[-58,63],[-50,64]].forEach(([x,z],i)=>beastB(x,z,i%2?0xd8c8a8:0x5a4638,.6,i%2));
+ [[20,27],[20,39]].forEach(([x,z])=>beastB(x,z,0x8a847a,.85,0))}</script>
 <script type="text/plain" data-aye-chunk="9" data-m="Loading the environment." data-d="Neighbourhoods and craft quarter">
 
 /*AYE-P4:BEGIN Neighbourhoods, craft quarter, shrine, stables (invented, Yoruba-inspired; not claimed as historically accurate). Uses no rnd(): world hash is unchanged.*/
@@ -1323,6 +1441,23 @@ const CLAY=0xa8704a,PLK=0x8a5a34,IND=0x2f4a8a,OCH=0xc98a2e,WHT=0xece2c8,STN=0x7a
 const gl=(x,y,z,sx,sy,sz)=>GW.push([x,y,z,sx,sy,sz]);/* emissive night glow: lit doors, windows, fires, lanterns */
 const lan=(x,z,h=2.4,y=Y)=>{FLM.push([x,y+h,z,h]);LN.push([x,y+h+.4,z])};/* drawn as post + bowl + fire in the dynamic block */
 /*AYE-D5 hook: Dahomey lanterns, glow, smoke, banners and ambient people join the game's own lists*/DAHL.lights.forEach(l=>lan(l[0],l[1],l[2],gh(l[0],l[1])));DAHL.glow.forEach(g=>gl(g[0],g[1],g[2],g[3],g[4],g[5]));DAHL.smoke.forEach(q=>SMK.push([q[0],q[1],q[2]]));DAHL.banners.forEach(b=>BAN.push(b));DAHL.npcs.forEach(n=>NPCS.push(n));
+for(const k of['lights','glow','smoke','banners','npcs'])SHL[k].push(...KSL[k]);
+/* waterfall down the northern heights on the western edge of Kush */
+{const cv=document.createElement('canvas');cv.width=cv.height=128;const c=cv.getContext('2d');c.fillStyle='#cfe4ee';c.fillRect(0,0,128,128);
+ for(let i=0;i<150;i++){c.fillStyle=i%3?'rgba(255,255,255,.75)':'rgba(90,140,170,.45)';c.fillRect(hash(i,1)*128,hash(i,2)*128,2+hash(i,3)*3,8+hash(i,4)*22)}
+ const tex=new THREE.CanvasTexture(cv);tex.wrapS=tex.wrapT=THREE.RepeatWrapping;
+ const P=[],U=[],C=[],I=[],n=10,z0=-W/2+2,z1=-494;let d=0,py=null,rows=0;
+ for(let z=z0;z<=z1;z+=2,rows++){const x=FRX(z),y=Math.max(-1.75,gh(x,z)+.8),steep=py===null?1:cl((py-y)/1.5,0,1);if(py!==null)d+=Math.hypot(2,py-y);py=y;
+  for(let i=0;i<=n;i++){const u=i/n-.5,xx=x+u*(18+(Math.abs(u)>.4?hash(rows,i)*3:0)),yy=Math.max(-1.75,gh(xx,z)+(steep>.4?.8:.3)),f=Math.max(steep*(i%3===1?.9:.2+.25*hash(i,rows)),Math.abs(u)>.4?.35:0);P.push(xx,yy,z);U.push(i/n*3,-d/14);C.push(.18+.82*f,.48+.52*f,.62+.38*f)}}
+ for(let j=0;j<rows-1;j++)for(let i=0;i<n;i++){const a=j*(n+1)+i,b=a+n+1;I.push(a,b,a+1,a+1,b,b+1)}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));g.setIndex(I);g.computeVertexNormals();
+ scene.add(new THREE.Mesh(g,new THREE.MeshLambertMaterial({map:tex,vertexColors:true,transparent:true,opacity:.9,side:THREE.DoubleSide})));
+ /* cataract boulders and foam */
+ const rg=new THREE.IcosahedronGeometry(1,0),rm=new THREE.MeshLambertMaterial({color:0x5a5048}),fm=new THREE.MeshLambertMaterial({color:0xf4fbff}),foam=[];
+ for(let i=0;i<14;i++){const z=-508+hash(i,7)*12,x=FRX(z)+(hash(i,8)-.5)*22,y=Math.max(-1.9,gh(x,z)),r=.7+hash(i,9)*1.8,m=new THREE.Mesh(rg,rm);m.position.set(x,y+.2,z);m.scale.set(r*1.3,r,r);m.rotation.set(i,i*2,0);scene.add(m);
+  const f=new THREE.Mesh(rg,fm);f.position.set(x,y+.5,z+r);f.scale.set(r,.4,r*.7);scene.add(f);foam.push([f,r])}
+ OYA.push((dt,t)=>{tex.offset.y=(tex.offset.y+dt*1.6)%1;foam.forEach(([f,r],i)=>f.scale.y=.3+.25*Math.abs(Math.sin(t*4+i))*r)})}
+SHL.lights.forEach(l=>lan(l[0],l[1],l[2]));SHL.glow.forEach(g=>gl(...g));SHL.smoke.forEach(q=>SMK.push(q));SHL.banners.forEach(b=>BAN.push(b));SHL.npcs.forEach(n=>NPCS.push(n));
 /*AYE-I5 hook: Ile-Ife lanterns, glow, smoke, banners and ambient people join the game's own lists*/IFEL.lights.forEach(l=>lan(l[0],l[1],l[2],l[3]===undefined?gh(l[0],l[1]):l[3]));IFEL.glow.forEach(g=>gl(g[0],g[1],g[2],g[3],g[4],g[5]));IFEL.smoke.forEach(q=>SMK.push([q[0],q[1],q[2]]));IFEL.banners.forEach(b=>BAN.push(b));IFEL.npcs.forEach(n=>NPCS.push(n));
 const mk=(f,x0,z0)=>{const sw=f==='E'||f==='W',ry=(hash(x0*1.7+3,z0*2.3+5)-.5)*.3,cs=Math.cos(ry),sn=Math.sin(ry),
  P=(u,v)=>{const l=f==='E'?[v,u]:f==='W'?[-v,u]:f==='S'?[u,v]:[u,-v];return[x0+l[0]*cs+l[1]*sn,z0-l[0]*sn+l[1]*cs]};/* each building sits at its own slight angle */
@@ -2390,7 +2525,7 @@ cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);</sc
 
 // ---------- world map ----------
 const KG=[['OYO','Oyo-Ile','Open savanna, rolling grassland and rocky hills.',SET,[4,32]],['IFE','Ile-Ife','Dense woodland, fertile valleys and streams.',IT,[IT.x+4,IT.z+26]],['DAHOMEY','Abomey','Coastal lagoons, palms and open farmland.',DT,[DT.x+6,DT.z+70]],['BENIN','Benin City','Dense rainforest, winding rivers and fertile plains.',BT,[BT.x,BT.z+36]],['SONGHAI','Gao','Dry savanna, sandy plains and the broad river.',ST,[ST.x,ST.z+36]],['KUSH','Meroë','Arid highlands, rocky plateaus and the river valley.',KT,[KT.x,KT.z+36]]];
-const FT=[['Songhai River',-100,-70],['Ife Stream',128,15],['Benin River',90,135],['Nile Valley',130,-95],['Dahomey Lagoons',-130,70],['Sahel Dunes',-60,-130],['Highland Plateaus',150,-60],['Border Ranges',-160,-20]];
+const FT=[['Songhai River',-100,-70],['Ife Stream',128,15],['Benin River',90,135],['Dahomey Lagoons',-130,70],['Sahel Dunes',-60,-130],['Highland Plateaus',150,-60],['Border Ranges',-160,-20]];
 FT.forEach(f=>{f[1]*=S;f[2]=WZ(f[2])});const kOf=(x,z)=>{const w=[IW(x,z),DW(x,z),BW(x,z),SW(x,z),KW(x,z)];let b=1-w.reduce((a,c)=>a+c,0),k=0;w.forEach((v,i)=>{if(v>b){b=v;k=i+1}});return k};
 /*AYE-MAP: named places in every kingdom, zoom-dependent labels with overlap culling, tap-to-select, place list, Fit and Me buttons, incremental map build, correct sizing after rotation or fullscreen*/
 const PLC=[];(()=>{const A=(k,n,d,x,z,r)=>PLC.push({k,n,d,x:Math.round(x),z:Math.round(z),r});
