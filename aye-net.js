@@ -69,7 +69,8 @@
       if (m.t === 'welcome') return onWelcome(sock, m);
       if (m.t === 'pong') return onPong(m);
       if (m.t === 'reject') return onReject(sock, m);
-      if (m.t === 'enter_ok' || m.t === 'exit_ok' || m.t === 'portal_no') return onPortalReply(m);
+      if (m.t === 'enter_ok' || m.t === 'exit_ok' || m.t === 'portal_no' || m.t === 'act_ok' || m.t === 'act_no') return onPortalReply(m);
+      if (m.t === 'objs') return portals('setObjects', m.sp, m.list);
       if (m.t === 'snap') return portals('applyLocation', { sp: m.sp, x: m.x, z: m.z, yaw: m.yaw });
       if (m.t === 'peers') return portals('setPeers', m.sp, m.list);
       if (m.t === 'bye') { st.lastClose = m.reason; if (m.reason === 'replaced') manualReplaced = true; }
@@ -88,7 +89,7 @@
       samples = []; st.rtt = null;
       st.offset = m.serverTime - now(); st.synced = true; // provisional (one-way); refined by the ping burst below
       setState('online');
-      goOnline(m.loc);
+      goOnline(m.loc, m.pid);
       burst = [0, 250, 600, 1200].map(function (d) { return setTimeout(sendPing, d); });
       pingTimer = setInterval(sendPing, PING_MS);
     }
@@ -195,7 +196,8 @@
     function onPortalReply(m) {
       var p = pending[m.id]; if (!p) return;
       delete pending[m.id]; clearTimeout(p.timer);
-      if (m.t === 'portal_no') p.res({ ok: false, reason: String(m.reason || 'denied') });
+      if (m.t === 'portal_no' || m.t === 'act_no') p.res({ ok: false, reason: String(m.reason || 'denied') });
+      else if (m.t === 'act_ok') p.res({ ok: true, obj: m.obj, a: m.a, state: m.state, at: m.at, text: m.text });
       else if (m.t === 'enter_ok') p.res({ ok: true, interiorId: m.interiorId, propertyId: m.propertyId, instanceKey: m.instanceKey, spawn: m.spawn });
       else p.res({ ok: true, portalId: m.portalId, ret: m.ret });
     }
@@ -204,12 +206,14 @@
         // only ids go on the wire: the client never proposes a destination or a position claim
         if (q.type === 'enter') return ask({ t: 'enter', portalId: q.portalId });
         if (q.type === 'exit') return ask({ t: 'exit' });
+        if (q.type === 'act') return ask({ t: 'act', obj: q.objectId, a: q.action });
         return Promise.resolve({ ok: false, reason: 'bad_request' });
       }
     };
-    function goOnline(loc) {
+    function goOnline(loc, pid) {
       if (typeof AYE.setOnline === 'function') AYE.setOnline(true);
       portals('setTransport', transport);
+      portals('setPlayerId', pid);
       if (loc) portals('applyLocation', loc); // new guest: the server spawn; resumed: where the server last had us (inside a building too)
       lastReport = null; lastReportAt = 0;
     }

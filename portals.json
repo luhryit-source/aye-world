@@ -374,8 +374,498 @@
      "bedroom": 9728074,
      "guest": 10254930,
      "kitchen": 8018492
+    },
+    "wood": 5913122,
+    "mat": 13216106,
+    "clay": 10115638,
+    "flame": 16760928
+   },
+   "objects": [
+    {
+     "objectId": "door:bedW-court",
+     "type": "door",
+     "opening": "bedW-court",
+     "swing": "bedW",
+     "open": false
+    },
+    {
+     "objectId": "door:bedE-court",
+     "type": "door",
+     "opening": "bedE-court",
+     "swing": "bedE",
+     "open": false
+    },
+    {
+     "objectId": "door:guest-court",
+     "type": "door",
+     "opening": "guest-court",
+     "swing": "guest",
+     "open": false
+    },
+    {
+     "objectId": "door:kitchen-court",
+     "type": "door",
+     "opening": "kitchen-court",
+     "swing": "kitchen",
+     "open": false
+    },
+    {
+     "objectId": "win:bedW",
+     "type": "window",
+     "wall": "v",
+     "at": 0,
+     "pos": 3,
+     "width": 0.9,
+     "sill": 1.5,
+     "height": 0.8,
+     "open": false
+    },
+    {
+     "objectId": "win:guest",
+     "type": "window",
+     "wall": "v",
+     "at": 0,
+     "pos": 7.8,
+     "width": 0.9,
+     "sill": 1.5,
+     "height": 0.8,
+     "open": false
+    },
+    {
+     "objectId": "win:sitting",
+     "type": "window",
+     "wall": "h",
+     "at": 0,
+     "pos": 10,
+     "width": 0.9,
+     "sill": 1.5,
+     "height": 0.8,
+     "open": false
+    },
+    {
+     "objectId": "win:bedE",
+     "type": "window",
+     "wall": "v",
+     "at": 16,
+     "pos": 3,
+     "width": 0.9,
+     "sill": 1.5,
+     "height": 0.8,
+     "open": false
+    },
+    {
+     "objectId": "win:kitchen",
+     "type": "window",
+     "wall": "v",
+     "at": 16,
+     "pos": 8.6,
+     "width": 0.9,
+     "sill": 1.5,
+     "height": 0.8,
+     "open": false
+    },
+    {
+     "objectId": "win:hall",
+     "type": "window",
+     "wall": "h",
+     "at": 12,
+     "pos": 10,
+     "width": 0.9,
+     "sill": 1.5,
+     "height": 0.8,
+     "open": false
+    },
+    {
+     "objectId": "shelf:sitting",
+     "type": "shelf",
+     "room": "sitting",
+     "x": 8,
+     "z": 0.35,
+     "w": 2,
+     "d": 0.4,
+     "h": 1.8,
+     "face": "S",
+     "text": "Shelves of clay water jars, a calabash and bundles of dried herbs."
+    },
+    {
+     "objectId": "table:sitting",
+     "type": "table",
+     "room": "sitting",
+     "x": 8,
+     "z": 1.6,
+     "w": 1.6,
+     "d": 0.8,
+     "h": 0.8,
+     "face": "S",
+     "text": "A low table, worn smooth. A carved kola-nut dish sits in the middle."
+    },
+    {
+     "objectId": "chest:hall",
+     "type": "chest",
+     "room": "hall",
+     "x": 6.3,
+     "z": 11.5,
+     "w": 1,
+     "d": 0.6,
+     "h": 0.7,
+     "face": "N",
+     "open": false,
+     "text": "Folded cloth and a few clay bowls."
+    },
+    {
+     "objectId": "stool:hall",
+     "type": "stool",
+     "room": "hall",
+     "x": 9.8,
+     "z": 11.4,
+     "w": 0.45,
+     "d": 0.45,
+     "h": 0.5,
+     "face": "N",
+     "pose": {
+      "x": 9.8,
+      "z": 11.4,
+      "face": "N"
+     },
+     "stand": {
+      "x": 9.8,
+      "z": 10.7
+     }
+    },
+    {
+     "objectId": "bed:W",
+     "type": "bed",
+     "room": "bedW",
+     "x": 1,
+     "z": 1.4,
+     "w": 1.1,
+     "d": 2,
+     "h": 0.5,
+     "face": "S",
+     "text": "A raised mud bed under a woven mat.",
+     "pose": {
+      "x": 1,
+      "z": 1.4,
+      "face": "S"
+     },
+     "stand": {
+      "x": 2.2,
+      "z": 2
+     }
+    },
+    {
+     "objectId": "chest:W",
+     "type": "chest",
+     "room": "bedW",
+     "x": 1,
+     "z": 3.1,
+     "w": 0.9,
+     "d": 0.5,
+     "h": 0.65,
+     "face": "N",
+     "open": false,
+     "text": "A bride’s chest of patterned cloth."
+    },
+    {
+     "objectId": "table:W",
+     "type": "table",
+     "room": "bedW",
+     "x": 3,
+     "z": 0.7,
+     "w": 0.9,
+     "d": 0.6,
+     "h": 0.75,
+     "face": "S",
+     "text": "A small table beside the bed."
+    },
+    {
+     "objectId": "stool:W",
+     "type": "stool",
+     "room": "bedW",
+     "x": 2.6,
+     "z": 3.4,
+     "w": 0.45,
+     "d": 0.45,
+     "h": 0.5,
+     "face": "E",
+     "pose": {
+      "x": 2.6,
+      "z": 3.4,
+      "face": "E"
+     },
+     "stand": {
+      "x": 3.3,
+      "z": 3.4
+     }
+    },
+    {
+     "objectId": "bed:E",
+     "type": "bed",
+     "room": "bedE",
+     "x": 15,
+     "z": 1.4,
+     "w": 1.1,
+     "d": 2,
+     "h": 0.5,
+     "face": "S",
+     "text": "A raised mud bed under a woven mat.",
+     "pose": {
+      "x": 15,
+      "z": 1.4,
+      "face": "S"
+     },
+     "stand": {
+      "x": 13.8,
+      "z": 2
+     }
+    },
+    {
+     "objectId": "chest:E",
+     "type": "chest",
+     "room": "bedE",
+     "x": 15,
+     "z": 3.1,
+     "w": 0.9,
+     "d": 0.5,
+     "h": 0.65,
+     "face": "N",
+     "open": false,
+     "text": "A bride’s chest of patterned cloth."
+    },
+    {
+     "objectId": "table:E",
+     "type": "table",
+     "room": "bedE",
+     "x": 13,
+     "z": 0.7,
+     "w": 0.9,
+     "d": 0.6,
+     "h": 0.75,
+     "face": "S",
+     "text": "A small table beside the bed."
+    },
+    {
+     "objectId": "stool:E",
+     "type": "stool",
+     "room": "bedE",
+     "x": 13.4,
+     "z": 3.4,
+     "w": 0.45,
+     "d": 0.45,
+     "h": 0.5,
+     "face": "W",
+     "pose": {
+      "x": 13.4,
+      "z": 3.4,
+      "face": "W"
+     },
+     "stand": {
+      "x": 12.7,
+      "z": 3.4
+     }
+    },
+    {
+     "objectId": "bed:guest",
+     "type": "bed",
+     "room": "guest",
+     "x": 1,
+     "z": 8,
+     "w": 1.1,
+     "d": 2,
+     "h": 0.5,
+     "face": "S",
+     "text": "A guest bed, freshly swept.",
+     "pose": {
+      "x": 1,
+      "z": 8,
+      "face": "S"
+     },
+     "stand": {
+      "x": 2.2,
+      "z": 8
+     }
+    },
+    {
+     "objectId": "shelf:guest",
+     "type": "shelf",
+     "room": "guest",
+     "x": 0.35,
+     "z": 10.6,
+     "w": 0.4,
+     "d": 1.6,
+     "h": 1.8,
+     "face": "E",
+     "text": "Spare mats, a gourd and a bundle of cloth."
+    },
+    {
+     "objectId": "table:guest",
+     "type": "table",
+     "room": "guest",
+     "x": 3,
+     "z": 11.2,
+     "w": 0.9,
+     "d": 0.6,
+     "h": 0.75,
+     "face": "N",
+     "text": "A small writing table with a clay inkpot."
+    },
+    {
+     "objectId": "chair:guest",
+     "type": "chair",
+     "room": "guest",
+     "x": 3,
+     "z": 10.3,
+     "w": 0.6,
+     "d": 0.6,
+     "h": 0.5,
+     "face": "S",
+     "pose": {
+      "x": 3,
+      "z": 10.3,
+      "face": "S"
+     },
+     "stand": {
+      "x": 3,
+      "z": 9.4
+     }
+    },
+    {
+     "objectId": "shelf:kitchen",
+     "type": "shelf",
+     "room": "kitchen",
+     "x": 13.5,
+     "z": 11.65,
+     "w": 2,
+     "d": 0.4,
+     "h": 1.8,
+     "face": "N",
+     "text": "Cooking pots, ladles and a stack of wooden bowls."
+    },
+    {
+     "objectId": "chest:kitchen",
+     "type": "chest",
+     "room": "kitchen",
+     "x": 15.2,
+     "z": 10.8,
+     "w": 1,
+     "d": 0.6,
+     "h": 0.7,
+     "face": "W",
+     "open": false,
+     "text": "Dried grains and ground pepper in sealed pots."
+    },
+    {
+     "objectId": "table:kitchen",
+     "type": "table",
+     "room": "kitchen",
+     "x": 14,
+     "z": 8.8,
+     "w": 1.6,
+     "d": 0.8,
+     "h": 0.8,
+     "face": "S",
+     "text": "A work table, scarred by years of use."
+    },
+    {
+     "objectId": "stool:kitchen",
+     "type": "stool",
+     "room": "kitchen",
+     "x": 12.9,
+     "z": 9.8,
+     "w": 0.45,
+     "d": 0.45,
+     "h": 0.5,
+     "face": "E",
+     "pose": {
+      "x": 12.9,
+      "z": 9.8,
+      "face": "E"
+     },
+     "stand": {
+      "x": 13.6,
+      "z": 9.8
+     }
+    },
+    {
+     "objectId": "lamp:sitting",
+     "type": "lamp",
+     "room": "sitting",
+     "x": 8,
+     "z": 1.6,
+     "lit": true,
+     "onto": "table:sitting",
+     "y": 0.8
+    },
+    {
+     "objectId": "lamp:bedW",
+     "type": "lamp",
+     "room": "bedW",
+     "x": 3,
+     "z": 0.7,
+     "lit": true,
+     "onto": "table:W",
+     "y": 0.75
+    },
+    {
+     "objectId": "lamp:bedE",
+     "type": "lamp",
+     "room": "bedE",
+     "x": 13,
+     "z": 0.7,
+     "lit": true,
+     "onto": "table:E",
+     "y": 0.75
+    },
+    {
+     "objectId": "lamp:guest",
+     "type": "lamp",
+     "room": "guest",
+     "x": 3,
+     "z": 11.2,
+     "lit": true,
+     "onto": "table:guest",
+     "y": 0.75
+    },
+    {
+     "objectId": "lamp:hall",
+     "type": "lamp",
+     "room": "hall",
+     "x": 10.2,
+     "z": 9.2,
+     "lit": true,
+     "mount": "stand",
+     "w": 0.3,
+     "d": 0.3,
+     "h": 1.1,
+     "y": 1.1
+    },
+    {
+     "objectId": "lamp:court",
+     "type": "lamp",
+     "room": "court",
+     "x": 6.3,
+     "z": 6,
+     "lit": true,
+     "mount": "stand",
+     "w": 0.3,
+     "d": 0.3,
+     "h": 1.1,
+     "y": 1.1
+    },
+    {
+     "objectId": "lamp:kitchen",
+     "type": "lamp",
+     "room": "kitchen",
+     "x": 15.2,
+     "z": 6.8,
+     "lit": true,
+     "mount": "stand",
+     "w": 0.3,
+     "d": 0.3,
+     "h": 1.1,
+     "y": 1.1
     }
-   }
+   ]
   },
   {
    "interiorId": "int:oyo:0002",
@@ -647,8 +1137,498 @@
      "bedroom": 9728074,
      "guest": 10254930,
      "kitchen": 8018492
+    },
+    "wood": 5913122,
+    "mat": 13216106,
+    "clay": 10115638,
+    "flame": 16760928
+   },
+   "objects": [
+    {
+     "objectId": "door:bedW-court",
+     "type": "door",
+     "opening": "bedW-court",
+     "swing": "bedW",
+     "open": false
+    },
+    {
+     "objectId": "door:bedE-court",
+     "type": "door",
+     "opening": "bedE-court",
+     "swing": "bedE",
+     "open": false
+    },
+    {
+     "objectId": "door:guest-court",
+     "type": "door",
+     "opening": "guest-court",
+     "swing": "guest",
+     "open": false
+    },
+    {
+     "objectId": "door:kitchen-court",
+     "type": "door",
+     "opening": "kitchen-court",
+     "swing": "kitchen",
+     "open": false
+    },
+    {
+     "objectId": "win:bedW",
+     "type": "window",
+     "wall": "v",
+     "at": 0,
+     "pos": 3,
+     "width": 0.9,
+     "sill": 1.5,
+     "height": 0.8,
+     "open": false
+    },
+    {
+     "objectId": "win:guest",
+     "type": "window",
+     "wall": "v",
+     "at": 0,
+     "pos": 7.8,
+     "width": 0.9,
+     "sill": 1.5,
+     "height": 0.8,
+     "open": false
+    },
+    {
+     "objectId": "win:sitting",
+     "type": "window",
+     "wall": "h",
+     "at": 0,
+     "pos": 10,
+     "width": 0.9,
+     "sill": 1.5,
+     "height": 0.8,
+     "open": false
+    },
+    {
+     "objectId": "win:bedE",
+     "type": "window",
+     "wall": "v",
+     "at": 16,
+     "pos": 3,
+     "width": 0.9,
+     "sill": 1.5,
+     "height": 0.8,
+     "open": false
+    },
+    {
+     "objectId": "win:kitchen",
+     "type": "window",
+     "wall": "v",
+     "at": 16,
+     "pos": 8.6,
+     "width": 0.9,
+     "sill": 1.5,
+     "height": 0.8,
+     "open": false
+    },
+    {
+     "objectId": "win:hall",
+     "type": "window",
+     "wall": "h",
+     "at": 12,
+     "pos": 10,
+     "width": 0.9,
+     "sill": 1.5,
+     "height": 0.8,
+     "open": false
+    },
+    {
+     "objectId": "shelf:sitting",
+     "type": "shelf",
+     "room": "sitting",
+     "x": 8,
+     "z": 0.35,
+     "w": 2,
+     "d": 0.4,
+     "h": 1.8,
+     "face": "S",
+     "text": "Shelves of clay water jars, a calabash and bundles of dried herbs."
+    },
+    {
+     "objectId": "table:sitting",
+     "type": "table",
+     "room": "sitting",
+     "x": 8,
+     "z": 1.6,
+     "w": 1.6,
+     "d": 0.8,
+     "h": 0.8,
+     "face": "S",
+     "text": "A low table, worn smooth. A carved kola-nut dish sits in the middle."
+    },
+    {
+     "objectId": "chest:hall",
+     "type": "chest",
+     "room": "hall",
+     "x": 6.3,
+     "z": 11.5,
+     "w": 1,
+     "d": 0.6,
+     "h": 0.7,
+     "face": "N",
+     "open": false,
+     "text": "Folded cloth and a few clay bowls."
+    },
+    {
+     "objectId": "stool:hall",
+     "type": "stool",
+     "room": "hall",
+     "x": 9.8,
+     "z": 11.4,
+     "w": 0.45,
+     "d": 0.45,
+     "h": 0.5,
+     "face": "N",
+     "pose": {
+      "x": 9.8,
+      "z": 11.4,
+      "face": "N"
+     },
+     "stand": {
+      "x": 9.8,
+      "z": 10.7
+     }
+    },
+    {
+     "objectId": "bed:W",
+     "type": "bed",
+     "room": "bedW",
+     "x": 1,
+     "z": 1.4,
+     "w": 1.1,
+     "d": 2,
+     "h": 0.5,
+     "face": "S",
+     "text": "A raised mud bed under a woven mat.",
+     "pose": {
+      "x": 1,
+      "z": 1.4,
+      "face": "S"
+     },
+     "stand": {
+      "x": 2.2,
+      "z": 2
+     }
+    },
+    {
+     "objectId": "chest:W",
+     "type": "chest",
+     "room": "bedW",
+     "x": 1,
+     "z": 3.1,
+     "w": 0.9,
+     "d": 0.5,
+     "h": 0.65,
+     "face": "N",
+     "open": false,
+     "text": "A bride’s chest of patterned cloth."
+    },
+    {
+     "objectId": "table:W",
+     "type": "table",
+     "room": "bedW",
+     "x": 3,
+     "z": 0.7,
+     "w": 0.9,
+     "d": 0.6,
+     "h": 0.75,
+     "face": "S",
+     "text": "A small table beside the bed."
+    },
+    {
+     "objectId": "stool:W",
+     "type": "stool",
+     "room": "bedW",
+     "x": 2.6,
+     "z": 3.4,
+     "w": 0.45,
+     "d": 0.45,
+     "h": 0.5,
+     "face": "E",
+     "pose": {
+      "x": 2.6,
+      "z": 3.4,
+      "face": "E"
+     },
+     "stand": {
+      "x": 3.3,
+      "z": 3.4
+     }
+    },
+    {
+     "objectId": "bed:E",
+     "type": "bed",
+     "room": "bedE",
+     "x": 15,
+     "z": 1.4,
+     "w": 1.1,
+     "d": 2,
+     "h": 0.5,
+     "face": "S",
+     "text": "A raised mud bed under a woven mat.",
+     "pose": {
+      "x": 15,
+      "z": 1.4,
+      "face": "S"
+     },
+     "stand": {
+      "x": 13.8,
+      "z": 2
+     }
+    },
+    {
+     "objectId": "chest:E",
+     "type": "chest",
+     "room": "bedE",
+     "x": 15,
+     "z": 3.1,
+     "w": 0.9,
+     "d": 0.5,
+     "h": 0.65,
+     "face": "N",
+     "open": false,
+     "text": "A bride’s chest of patterned cloth."
+    },
+    {
+     "objectId": "table:E",
+     "type": "table",
+     "room": "bedE",
+     "x": 13,
+     "z": 0.7,
+     "w": 0.9,
+     "d": 0.6,
+     "h": 0.75,
+     "face": "S",
+     "text": "A small table beside the bed."
+    },
+    {
+     "objectId": "stool:E",
+     "type": "stool",
+     "room": "bedE",
+     "x": 13.4,
+     "z": 3.4,
+     "w": 0.45,
+     "d": 0.45,
+     "h": 0.5,
+     "face": "W",
+     "pose": {
+      "x": 13.4,
+      "z": 3.4,
+      "face": "W"
+     },
+     "stand": {
+      "x": 12.7,
+      "z": 3.4
+     }
+    },
+    {
+     "objectId": "bed:guest",
+     "type": "bed",
+     "room": "guest",
+     "x": 1,
+     "z": 8,
+     "w": 1.1,
+     "d": 2,
+     "h": 0.5,
+     "face": "S",
+     "text": "A guest bed, freshly swept.",
+     "pose": {
+      "x": 1,
+      "z": 8,
+      "face": "S"
+     },
+     "stand": {
+      "x": 2.2,
+      "z": 8
+     }
+    },
+    {
+     "objectId": "shelf:guest",
+     "type": "shelf",
+     "room": "guest",
+     "x": 0.35,
+     "z": 10.6,
+     "w": 0.4,
+     "d": 1.6,
+     "h": 1.8,
+     "face": "E",
+     "text": "Spare mats, a gourd and a bundle of cloth."
+    },
+    {
+     "objectId": "table:guest",
+     "type": "table",
+     "room": "guest",
+     "x": 3,
+     "z": 11.2,
+     "w": 0.9,
+     "d": 0.6,
+     "h": 0.75,
+     "face": "N",
+     "text": "A small writing table with a clay inkpot."
+    },
+    {
+     "objectId": "chair:guest",
+     "type": "chair",
+     "room": "guest",
+     "x": 3,
+     "z": 10.3,
+     "w": 0.6,
+     "d": 0.6,
+     "h": 0.5,
+     "face": "S",
+     "pose": {
+      "x": 3,
+      "z": 10.3,
+      "face": "S"
+     },
+     "stand": {
+      "x": 3,
+      "z": 9.4
+     }
+    },
+    {
+     "objectId": "shelf:kitchen",
+     "type": "shelf",
+     "room": "kitchen",
+     "x": 13.5,
+     "z": 11.65,
+     "w": 2,
+     "d": 0.4,
+     "h": 1.8,
+     "face": "N",
+     "text": "Cooking pots, ladles and a stack of wooden bowls."
+    },
+    {
+     "objectId": "chest:kitchen",
+     "type": "chest",
+     "room": "kitchen",
+     "x": 15.2,
+     "z": 10.8,
+     "w": 1,
+     "d": 0.6,
+     "h": 0.7,
+     "face": "W",
+     "open": false,
+     "text": "Dried grains and ground pepper in sealed pots."
+    },
+    {
+     "objectId": "table:kitchen",
+     "type": "table",
+     "room": "kitchen",
+     "x": 14,
+     "z": 8.8,
+     "w": 1.6,
+     "d": 0.8,
+     "h": 0.8,
+     "face": "S",
+     "text": "A work table, scarred by years of use."
+    },
+    {
+     "objectId": "stool:kitchen",
+     "type": "stool",
+     "room": "kitchen",
+     "x": 12.9,
+     "z": 9.8,
+     "w": 0.45,
+     "d": 0.45,
+     "h": 0.5,
+     "face": "E",
+     "pose": {
+      "x": 12.9,
+      "z": 9.8,
+      "face": "E"
+     },
+     "stand": {
+      "x": 13.6,
+      "z": 9.8
+     }
+    },
+    {
+     "objectId": "lamp:sitting",
+     "type": "lamp",
+     "room": "sitting",
+     "x": 8,
+     "z": 1.6,
+     "lit": true,
+     "onto": "table:sitting",
+     "y": 0.8
+    },
+    {
+     "objectId": "lamp:bedW",
+     "type": "lamp",
+     "room": "bedW",
+     "x": 3,
+     "z": 0.7,
+     "lit": true,
+     "onto": "table:W",
+     "y": 0.75
+    },
+    {
+     "objectId": "lamp:bedE",
+     "type": "lamp",
+     "room": "bedE",
+     "x": 13,
+     "z": 0.7,
+     "lit": true,
+     "onto": "table:E",
+     "y": 0.75
+    },
+    {
+     "objectId": "lamp:guest",
+     "type": "lamp",
+     "room": "guest",
+     "x": 3,
+     "z": 11.2,
+     "lit": true,
+     "onto": "table:guest",
+     "y": 0.75
+    },
+    {
+     "objectId": "lamp:hall",
+     "type": "lamp",
+     "room": "hall",
+     "x": 10.2,
+     "z": 9.2,
+     "lit": true,
+     "mount": "stand",
+     "w": 0.3,
+     "d": 0.3,
+     "h": 1.1,
+     "y": 1.1
+    },
+    {
+     "objectId": "lamp:court",
+     "type": "lamp",
+     "room": "court",
+     "x": 6.3,
+     "z": 6,
+     "lit": true,
+     "mount": "stand",
+     "w": 0.3,
+     "d": 0.3,
+     "h": 1.1,
+     "y": 1.1
+    },
+    {
+     "objectId": "lamp:kitchen",
+     "type": "lamp",
+     "room": "kitchen",
+     "x": 15.2,
+     "z": 6.8,
+     "lit": true,
+     "mount": "stand",
+     "w": 0.3,
+     "d": 0.3,
+     "h": 1.1,
+     "y": 1.1
     }
-   }
+   ]
   },
   {
    "interiorId": "int:oyo:0003",
@@ -920,8 +1900,498 @@
      "bedroom": 9728074,
      "guest": 10254930,
      "kitchen": 8018492
+    },
+    "wood": 5913122,
+    "mat": 13216106,
+    "clay": 10115638,
+    "flame": 16760928
+   },
+   "objects": [
+    {
+     "objectId": "door:bedW-court",
+     "type": "door",
+     "opening": "bedW-court",
+     "swing": "bedW",
+     "open": false
+    },
+    {
+     "objectId": "door:bedE-court",
+     "type": "door",
+     "opening": "bedE-court",
+     "swing": "bedE",
+     "open": false
+    },
+    {
+     "objectId": "door:guest-court",
+     "type": "door",
+     "opening": "guest-court",
+     "swing": "guest",
+     "open": false
+    },
+    {
+     "objectId": "door:kitchen-court",
+     "type": "door",
+     "opening": "kitchen-court",
+     "swing": "kitchen",
+     "open": false
+    },
+    {
+     "objectId": "win:bedW",
+     "type": "window",
+     "wall": "v",
+     "at": 0,
+     "pos": 3,
+     "width": 0.9,
+     "sill": 1.5,
+     "height": 0.8,
+     "open": false
+    },
+    {
+     "objectId": "win:guest",
+     "type": "window",
+     "wall": "v",
+     "at": 0,
+     "pos": 7.8,
+     "width": 0.9,
+     "sill": 1.5,
+     "height": 0.8,
+     "open": false
+    },
+    {
+     "objectId": "win:sitting",
+     "type": "window",
+     "wall": "h",
+     "at": 0,
+     "pos": 10,
+     "width": 0.9,
+     "sill": 1.5,
+     "height": 0.8,
+     "open": false
+    },
+    {
+     "objectId": "win:bedE",
+     "type": "window",
+     "wall": "v",
+     "at": 16,
+     "pos": 3,
+     "width": 0.9,
+     "sill": 1.5,
+     "height": 0.8,
+     "open": false
+    },
+    {
+     "objectId": "win:kitchen",
+     "type": "window",
+     "wall": "v",
+     "at": 16,
+     "pos": 8.6,
+     "width": 0.9,
+     "sill": 1.5,
+     "height": 0.8,
+     "open": false
+    },
+    {
+     "objectId": "win:hall",
+     "type": "window",
+     "wall": "h",
+     "at": 12,
+     "pos": 10,
+     "width": 0.9,
+     "sill": 1.5,
+     "height": 0.8,
+     "open": false
+    },
+    {
+     "objectId": "shelf:sitting",
+     "type": "shelf",
+     "room": "sitting",
+     "x": 8,
+     "z": 0.35,
+     "w": 2,
+     "d": 0.4,
+     "h": 1.8,
+     "face": "S",
+     "text": "Shelves of clay water jars, a calabash and bundles of dried herbs."
+    },
+    {
+     "objectId": "table:sitting",
+     "type": "table",
+     "room": "sitting",
+     "x": 8,
+     "z": 1.6,
+     "w": 1.6,
+     "d": 0.8,
+     "h": 0.8,
+     "face": "S",
+     "text": "A low table, worn smooth. A carved kola-nut dish sits in the middle."
+    },
+    {
+     "objectId": "chest:hall",
+     "type": "chest",
+     "room": "hall",
+     "x": 6.3,
+     "z": 11.5,
+     "w": 1,
+     "d": 0.6,
+     "h": 0.7,
+     "face": "N",
+     "open": false,
+     "text": "Folded cloth and a few clay bowls."
+    },
+    {
+     "objectId": "stool:hall",
+     "type": "stool",
+     "room": "hall",
+     "x": 9.8,
+     "z": 11.4,
+     "w": 0.45,
+     "d": 0.45,
+     "h": 0.5,
+     "face": "N",
+     "pose": {
+      "x": 9.8,
+      "z": 11.4,
+      "face": "N"
+     },
+     "stand": {
+      "x": 9.8,
+      "z": 10.7
+     }
+    },
+    {
+     "objectId": "bed:W",
+     "type": "bed",
+     "room": "bedW",
+     "x": 1,
+     "z": 1.4,
+     "w": 1.1,
+     "d": 2,
+     "h": 0.5,
+     "face": "S",
+     "text": "A raised mud bed under a woven mat.",
+     "pose": {
+      "x": 1,
+      "z": 1.4,
+      "face": "S"
+     },
+     "stand": {
+      "x": 2.2,
+      "z": 2
+     }
+    },
+    {
+     "objectId": "chest:W",
+     "type": "chest",
+     "room": "bedW",
+     "x": 1,
+     "z": 3.1,
+     "w": 0.9,
+     "d": 0.5,
+     "h": 0.65,
+     "face": "N",
+     "open": false,
+     "text": "A bride’s chest of patterned cloth."
+    },
+    {
+     "objectId": "table:W",
+     "type": "table",
+     "room": "bedW",
+     "x": 3,
+     "z": 0.7,
+     "w": 0.9,
+     "d": 0.6,
+     "h": 0.75,
+     "face": "S",
+     "text": "A small table beside the bed."
+    },
+    {
+     "objectId": "stool:W",
+     "type": "stool",
+     "room": "bedW",
+     "x": 2.6,
+     "z": 3.4,
+     "w": 0.45,
+     "d": 0.45,
+     "h": 0.5,
+     "face": "E",
+     "pose": {
+      "x": 2.6,
+      "z": 3.4,
+      "face": "E"
+     },
+     "stand": {
+      "x": 3.3,
+      "z": 3.4
+     }
+    },
+    {
+     "objectId": "bed:E",
+     "type": "bed",
+     "room": "bedE",
+     "x": 15,
+     "z": 1.4,
+     "w": 1.1,
+     "d": 2,
+     "h": 0.5,
+     "face": "S",
+     "text": "A raised mud bed under a woven mat.",
+     "pose": {
+      "x": 15,
+      "z": 1.4,
+      "face": "S"
+     },
+     "stand": {
+      "x": 13.8,
+      "z": 2
+     }
+    },
+    {
+     "objectId": "chest:E",
+     "type": "chest",
+     "room": "bedE",
+     "x": 15,
+     "z": 3.1,
+     "w": 0.9,
+     "d": 0.5,
+     "h": 0.65,
+     "face": "N",
+     "open": false,
+     "text": "A bride’s chest of patterned cloth."
+    },
+    {
+     "objectId": "table:E",
+     "type": "table",
+     "room": "bedE",
+     "x": 13,
+     "z": 0.7,
+     "w": 0.9,
+     "d": 0.6,
+     "h": 0.75,
+     "face": "S",
+     "text": "A small table beside the bed."
+    },
+    {
+     "objectId": "stool:E",
+     "type": "stool",
+     "room": "bedE",
+     "x": 13.4,
+     "z": 3.4,
+     "w": 0.45,
+     "d": 0.45,
+     "h": 0.5,
+     "face": "W",
+     "pose": {
+      "x": 13.4,
+      "z": 3.4,
+      "face": "W"
+     },
+     "stand": {
+      "x": 12.7,
+      "z": 3.4
+     }
+    },
+    {
+     "objectId": "bed:guest",
+     "type": "bed",
+     "room": "guest",
+     "x": 1,
+     "z": 8,
+     "w": 1.1,
+     "d": 2,
+     "h": 0.5,
+     "face": "S",
+     "text": "A guest bed, freshly swept.",
+     "pose": {
+      "x": 1,
+      "z": 8,
+      "face": "S"
+     },
+     "stand": {
+      "x": 2.2,
+      "z": 8
+     }
+    },
+    {
+     "objectId": "shelf:guest",
+     "type": "shelf",
+     "room": "guest",
+     "x": 0.35,
+     "z": 10.6,
+     "w": 0.4,
+     "d": 1.6,
+     "h": 1.8,
+     "face": "E",
+     "text": "Spare mats, a gourd and a bundle of cloth."
+    },
+    {
+     "objectId": "table:guest",
+     "type": "table",
+     "room": "guest",
+     "x": 3,
+     "z": 11.2,
+     "w": 0.9,
+     "d": 0.6,
+     "h": 0.75,
+     "face": "N",
+     "text": "A small writing table with a clay inkpot."
+    },
+    {
+     "objectId": "chair:guest",
+     "type": "chair",
+     "room": "guest",
+     "x": 3,
+     "z": 10.3,
+     "w": 0.6,
+     "d": 0.6,
+     "h": 0.5,
+     "face": "S",
+     "pose": {
+      "x": 3,
+      "z": 10.3,
+      "face": "S"
+     },
+     "stand": {
+      "x": 3,
+      "z": 9.4
+     }
+    },
+    {
+     "objectId": "shelf:kitchen",
+     "type": "shelf",
+     "room": "kitchen",
+     "x": 13.5,
+     "z": 11.65,
+     "w": 2,
+     "d": 0.4,
+     "h": 1.8,
+     "face": "N",
+     "text": "Cooking pots, ladles and a stack of wooden bowls."
+    },
+    {
+     "objectId": "chest:kitchen",
+     "type": "chest",
+     "room": "kitchen",
+     "x": 15.2,
+     "z": 10.8,
+     "w": 1,
+     "d": 0.6,
+     "h": 0.7,
+     "face": "W",
+     "open": false,
+     "text": "Dried grains and ground pepper in sealed pots."
+    },
+    {
+     "objectId": "table:kitchen",
+     "type": "table",
+     "room": "kitchen",
+     "x": 14,
+     "z": 8.8,
+     "w": 1.6,
+     "d": 0.8,
+     "h": 0.8,
+     "face": "S",
+     "text": "A work table, scarred by years of use."
+    },
+    {
+     "objectId": "stool:kitchen",
+     "type": "stool",
+     "room": "kitchen",
+     "x": 12.9,
+     "z": 9.8,
+     "w": 0.45,
+     "d": 0.45,
+     "h": 0.5,
+     "face": "E",
+     "pose": {
+      "x": 12.9,
+      "z": 9.8,
+      "face": "E"
+     },
+     "stand": {
+      "x": 13.6,
+      "z": 9.8
+     }
+    },
+    {
+     "objectId": "lamp:sitting",
+     "type": "lamp",
+     "room": "sitting",
+     "x": 8,
+     "z": 1.6,
+     "lit": true,
+     "onto": "table:sitting",
+     "y": 0.8
+    },
+    {
+     "objectId": "lamp:bedW",
+     "type": "lamp",
+     "room": "bedW",
+     "x": 3,
+     "z": 0.7,
+     "lit": true,
+     "onto": "table:W",
+     "y": 0.75
+    },
+    {
+     "objectId": "lamp:bedE",
+     "type": "lamp",
+     "room": "bedE",
+     "x": 13,
+     "z": 0.7,
+     "lit": true,
+     "onto": "table:E",
+     "y": 0.75
+    },
+    {
+     "objectId": "lamp:guest",
+     "type": "lamp",
+     "room": "guest",
+     "x": 3,
+     "z": 11.2,
+     "lit": true,
+     "onto": "table:guest",
+     "y": 0.75
+    },
+    {
+     "objectId": "lamp:hall",
+     "type": "lamp",
+     "room": "hall",
+     "x": 10.2,
+     "z": 9.2,
+     "lit": true,
+     "mount": "stand",
+     "w": 0.3,
+     "d": 0.3,
+     "h": 1.1,
+     "y": 1.1
+    },
+    {
+     "objectId": "lamp:court",
+     "type": "lamp",
+     "room": "court",
+     "x": 6.3,
+     "z": 6,
+     "lit": true,
+     "mount": "stand",
+     "w": 0.3,
+     "d": 0.3,
+     "h": 1.1,
+     "y": 1.1
+    },
+    {
+     "objectId": "lamp:kitchen",
+     "type": "lamp",
+     "room": "kitchen",
+     "x": 15.2,
+     "z": 6.8,
+     "lit": true,
+     "mount": "stand",
+     "w": 0.3,
+     "d": 0.3,
+     "h": 1.1,
+     "y": 1.1
     }
-   }
+   ]
   },
   {
    "interiorId": "int:oyo:0004",
@@ -1193,8 +2663,498 @@
      "bedroom": 9728074,
      "guest": 10254930,
      "kitchen": 8018492
+    },
+    "wood": 5913122,
+    "mat": 13216106,
+    "clay": 10115638,
+    "flame": 16760928
+   },
+   "objects": [
+    {
+     "objectId": "door:bedW-court",
+     "type": "door",
+     "opening": "bedW-court",
+     "swing": "bedW",
+     "open": false
+    },
+    {
+     "objectId": "door:bedE-court",
+     "type": "door",
+     "opening": "bedE-court",
+     "swing": "bedE",
+     "open": false
+    },
+    {
+     "objectId": "door:guest-court",
+     "type": "door",
+     "opening": "guest-court",
+     "swing": "guest",
+     "open": false
+    },
+    {
+     "objectId": "door:kitchen-court",
+     "type": "door",
+     "opening": "kitchen-court",
+     "swing": "kitchen",
+     "open": false
+    },
+    {
+     "objectId": "win:bedW",
+     "type": "window",
+     "wall": "v",
+     "at": 0,
+     "pos": 3,
+     "width": 0.9,
+     "sill": 1.5,
+     "height": 0.8,
+     "open": false
+    },
+    {
+     "objectId": "win:guest",
+     "type": "window",
+     "wall": "v",
+     "at": 0,
+     "pos": 7.8,
+     "width": 0.9,
+     "sill": 1.5,
+     "height": 0.8,
+     "open": false
+    },
+    {
+     "objectId": "win:sitting",
+     "type": "window",
+     "wall": "h",
+     "at": 0,
+     "pos": 10,
+     "width": 0.9,
+     "sill": 1.5,
+     "height": 0.8,
+     "open": false
+    },
+    {
+     "objectId": "win:bedE",
+     "type": "window",
+     "wall": "v",
+     "at": 16,
+     "pos": 3,
+     "width": 0.9,
+     "sill": 1.5,
+     "height": 0.8,
+     "open": false
+    },
+    {
+     "objectId": "win:kitchen",
+     "type": "window",
+     "wall": "v",
+     "at": 16,
+     "pos": 8.6,
+     "width": 0.9,
+     "sill": 1.5,
+     "height": 0.8,
+     "open": false
+    },
+    {
+     "objectId": "win:hall",
+     "type": "window",
+     "wall": "h",
+     "at": 12,
+     "pos": 10,
+     "width": 0.9,
+     "sill": 1.5,
+     "height": 0.8,
+     "open": false
+    },
+    {
+     "objectId": "shelf:sitting",
+     "type": "shelf",
+     "room": "sitting",
+     "x": 8,
+     "z": 0.35,
+     "w": 2,
+     "d": 0.4,
+     "h": 1.8,
+     "face": "S",
+     "text": "Shelves of clay water jars, a calabash and bundles of dried herbs."
+    },
+    {
+     "objectId": "table:sitting",
+     "type": "table",
+     "room": "sitting",
+     "x": 8,
+     "z": 1.6,
+     "w": 1.6,
+     "d": 0.8,
+     "h": 0.8,
+     "face": "S",
+     "text": "A low table, worn smooth. A carved kola-nut dish sits in the middle."
+    },
+    {
+     "objectId": "chest:hall",
+     "type": "chest",
+     "room": "hall",
+     "x": 6.3,
+     "z": 11.5,
+     "w": 1,
+     "d": 0.6,
+     "h": 0.7,
+     "face": "N",
+     "open": false,
+     "text": "Folded cloth and a few clay bowls."
+    },
+    {
+     "objectId": "stool:hall",
+     "type": "stool",
+     "room": "hall",
+     "x": 9.8,
+     "z": 11.4,
+     "w": 0.45,
+     "d": 0.45,
+     "h": 0.5,
+     "face": "N",
+     "pose": {
+      "x": 9.8,
+      "z": 11.4,
+      "face": "N"
+     },
+     "stand": {
+      "x": 9.8,
+      "z": 10.7
+     }
+    },
+    {
+     "objectId": "bed:W",
+     "type": "bed",
+     "room": "bedW",
+     "x": 1,
+     "z": 1.4,
+     "w": 1.1,
+     "d": 2,
+     "h": 0.5,
+     "face": "S",
+     "text": "A raised mud bed under a woven mat.",
+     "pose": {
+      "x": 1,
+      "z": 1.4,
+      "face": "S"
+     },
+     "stand": {
+      "x": 2.2,
+      "z": 2
+     }
+    },
+    {
+     "objectId": "chest:W",
+     "type": "chest",
+     "room": "bedW",
+     "x": 1,
+     "z": 3.1,
+     "w": 0.9,
+     "d": 0.5,
+     "h": 0.65,
+     "face": "N",
+     "open": false,
+     "text": "A bride’s chest of patterned cloth."
+    },
+    {
+     "objectId": "table:W",
+     "type": "table",
+     "room": "bedW",
+     "x": 3,
+     "z": 0.7,
+     "w": 0.9,
+     "d": 0.6,
+     "h": 0.75,
+     "face": "S",
+     "text": "A small table beside the bed."
+    },
+    {
+     "objectId": "stool:W",
+     "type": "stool",
+     "room": "bedW",
+     "x": 2.6,
+     "z": 3.4,
+     "w": 0.45,
+     "d": 0.45,
+     "h": 0.5,
+     "face": "E",
+     "pose": {
+      "x": 2.6,
+      "z": 3.4,
+      "face": "E"
+     },
+     "stand": {
+      "x": 3.3,
+      "z": 3.4
+     }
+    },
+    {
+     "objectId": "bed:E",
+     "type": "bed",
+     "room": "bedE",
+     "x": 15,
+     "z": 1.4,
+     "w": 1.1,
+     "d": 2,
+     "h": 0.5,
+     "face": "S",
+     "text": "A raised mud bed under a woven mat.",
+     "pose": {
+      "x": 15,
+      "z": 1.4,
+      "face": "S"
+     },
+     "stand": {
+      "x": 13.8,
+      "z": 2
+     }
+    },
+    {
+     "objectId": "chest:E",
+     "type": "chest",
+     "room": "bedE",
+     "x": 15,
+     "z": 3.1,
+     "w": 0.9,
+     "d": 0.5,
+     "h": 0.65,
+     "face": "N",
+     "open": false,
+     "text": "A bride’s chest of patterned cloth."
+    },
+    {
+     "objectId": "table:E",
+     "type": "table",
+     "room": "bedE",
+     "x": 13,
+     "z": 0.7,
+     "w": 0.9,
+     "d": 0.6,
+     "h": 0.75,
+     "face": "S",
+     "text": "A small table beside the bed."
+    },
+    {
+     "objectId": "stool:E",
+     "type": "stool",
+     "room": "bedE",
+     "x": 13.4,
+     "z": 3.4,
+     "w": 0.45,
+     "d": 0.45,
+     "h": 0.5,
+     "face": "W",
+     "pose": {
+      "x": 13.4,
+      "z": 3.4,
+      "face": "W"
+     },
+     "stand": {
+      "x": 12.7,
+      "z": 3.4
+     }
+    },
+    {
+     "objectId": "bed:guest",
+     "type": "bed",
+     "room": "guest",
+     "x": 1,
+     "z": 8,
+     "w": 1.1,
+     "d": 2,
+     "h": 0.5,
+     "face": "S",
+     "text": "A guest bed, freshly swept.",
+     "pose": {
+      "x": 1,
+      "z": 8,
+      "face": "S"
+     },
+     "stand": {
+      "x": 2.2,
+      "z": 8
+     }
+    },
+    {
+     "objectId": "shelf:guest",
+     "type": "shelf",
+     "room": "guest",
+     "x": 0.35,
+     "z": 10.6,
+     "w": 0.4,
+     "d": 1.6,
+     "h": 1.8,
+     "face": "E",
+     "text": "Spare mats, a gourd and a bundle of cloth."
+    },
+    {
+     "objectId": "table:guest",
+     "type": "table",
+     "room": "guest",
+     "x": 3,
+     "z": 11.2,
+     "w": 0.9,
+     "d": 0.6,
+     "h": 0.75,
+     "face": "N",
+     "text": "A small writing table with a clay inkpot."
+    },
+    {
+     "objectId": "chair:guest",
+     "type": "chair",
+     "room": "guest",
+     "x": 3,
+     "z": 10.3,
+     "w": 0.6,
+     "d": 0.6,
+     "h": 0.5,
+     "face": "S",
+     "pose": {
+      "x": 3,
+      "z": 10.3,
+      "face": "S"
+     },
+     "stand": {
+      "x": 3,
+      "z": 9.4
+     }
+    },
+    {
+     "objectId": "shelf:kitchen",
+     "type": "shelf",
+     "room": "kitchen",
+     "x": 13.5,
+     "z": 11.65,
+     "w": 2,
+     "d": 0.4,
+     "h": 1.8,
+     "face": "N",
+     "text": "Cooking pots, ladles and a stack of wooden bowls."
+    },
+    {
+     "objectId": "chest:kitchen",
+     "type": "chest",
+     "room": "kitchen",
+     "x": 15.2,
+     "z": 10.8,
+     "w": 1,
+     "d": 0.6,
+     "h": 0.7,
+     "face": "W",
+     "open": false,
+     "text": "Dried grains and ground pepper in sealed pots."
+    },
+    {
+     "objectId": "table:kitchen",
+     "type": "table",
+     "room": "kitchen",
+     "x": 14,
+     "z": 8.8,
+     "w": 1.6,
+     "d": 0.8,
+     "h": 0.8,
+     "face": "S",
+     "text": "A work table, scarred by years of use."
+    },
+    {
+     "objectId": "stool:kitchen",
+     "type": "stool",
+     "room": "kitchen",
+     "x": 12.9,
+     "z": 9.8,
+     "w": 0.45,
+     "d": 0.45,
+     "h": 0.5,
+     "face": "E",
+     "pose": {
+      "x": 12.9,
+      "z": 9.8,
+      "face": "E"
+     },
+     "stand": {
+      "x": 13.6,
+      "z": 9.8
+     }
+    },
+    {
+     "objectId": "lamp:sitting",
+     "type": "lamp",
+     "room": "sitting",
+     "x": 8,
+     "z": 1.6,
+     "lit": true,
+     "onto": "table:sitting",
+     "y": 0.8
+    },
+    {
+     "objectId": "lamp:bedW",
+     "type": "lamp",
+     "room": "bedW",
+     "x": 3,
+     "z": 0.7,
+     "lit": true,
+     "onto": "table:W",
+     "y": 0.75
+    },
+    {
+     "objectId": "lamp:bedE",
+     "type": "lamp",
+     "room": "bedE",
+     "x": 13,
+     "z": 0.7,
+     "lit": true,
+     "onto": "table:E",
+     "y": 0.75
+    },
+    {
+     "objectId": "lamp:guest",
+     "type": "lamp",
+     "room": "guest",
+     "x": 3,
+     "z": 11.2,
+     "lit": true,
+     "onto": "table:guest",
+     "y": 0.75
+    },
+    {
+     "objectId": "lamp:hall",
+     "type": "lamp",
+     "room": "hall",
+     "x": 10.2,
+     "z": 9.2,
+     "lit": true,
+     "mount": "stand",
+     "w": 0.3,
+     "d": 0.3,
+     "h": 1.1,
+     "y": 1.1
+    },
+    {
+     "objectId": "lamp:court",
+     "type": "lamp",
+     "room": "court",
+     "x": 6.3,
+     "z": 6,
+     "lit": true,
+     "mount": "stand",
+     "w": 0.3,
+     "d": 0.3,
+     "h": 1.1,
+     "y": 1.1
+    },
+    {
+     "objectId": "lamp:kitchen",
+     "type": "lamp",
+     "room": "kitchen",
+     "x": 15.2,
+     "z": 6.8,
+     "lit": true,
+     "mount": "stand",
+     "w": 0.3,
+     "d": 0.3,
+     "h": 1.1,
+     "y": 1.1
     }
-   }
+   ]
   }
  ]
 }
